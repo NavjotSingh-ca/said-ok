@@ -680,7 +680,7 @@ git clone https://github.com/NavjotSingh-ca/said-ok && cd said-ok
 ## Know before you rely on it
 
 - A result is true for the exact versions in its record. Another version, another system, or other options can give another answer.
-- So far everything ran on one system, Ubuntu 24.04. Alpine (BusyBox tools), Debian and macOS are next, and their answers may differ.
+- Ubuntu 24.04, Debian 12 and Alpine 3.21 (where most tools are BusyBox) are tested; macOS only for server errors, cut downloads and failing steps. Windows is not tested. The same command can give another answer on another system, and often does.
 - Only the faults listed in [METHOD.md](METHOD.md) were tried. "Honest" means honest under those faults, not under every fault.
 - "Lie" is a short word for "said 0 when the job was not done". It does not say the makers did anything wrong.
 

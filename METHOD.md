@@ -89,9 +89,9 @@ GitHub's macOS machines have no Docker and no strace. There the breaker runs dir
 
 - server errors and cut connections: the proof is our own server's log, as everywhere;
 - a step that fails because its input is missing or its target already exists: the proof is that the cause was arranged just before the run;
-- a disk that fills up: a 4 MiB RAM disk; the proof is that it was nearly full before the run and full after it.
+- a disk that fills up: a 16 MiB RAM disk, with Spotlight kept off it and checked to be empty before each case; the proof is that it was nearly full before the run and full after it.
 
-The exit code is still read two ways: from the process, and by a separate shell that started the command. All other cases are recorded as "not applicable" on macOS. As a check of this mode, we ran four Ubuntu cases in it with strace switched off (curl -o on a 404, cat in a pipe, node console.log and cp on a full disk); each gave the same verdict as with strace.
+The exit code is still read two ways: from the process, and by a separate shell that started the command. All other cases are recorded as "not applicable" on macOS. On the first macOS run the 4 MiB disk was already full before most cases (we did not find out what filled it), so every full-disk case there broke and none was published. As a check of this mode, we ran four Ubuntu cases in it with strace switched off (curl -o on a 404, cat in a pipe, node console.log and cp on a full disk); each gave the same verdict as with strace.
 
 ## The sweep (stage 5)
 
