@@ -35,6 +35,14 @@ def best_cure(e):
         md(c["label"]), c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"])
 
 
+def hook_numbers():
+    p = os.path.join(ROOT, "data", "hook-rate.json")
+    if not os.path.exists(p):
+        return {"hook_corpus": "?", "hook_spoke": "?"}
+    h = json.load(open(p))
+    return {"hook_corpus": "{:,}".format(h["corpus"]["commands"]), "hook_spoke": h["spoke"]}
+
+
 def numbers(doc):
     s = doc["summary"]
     entries = doc["entries"]
@@ -48,6 +56,7 @@ def numbers(doc):
         "lie_runs_of": sum(e["runs"] for e in lies),
         "documented": sum(1 for e in lies if e["documented"] == "documented"),
         "systems": ", ".join(s["systems"]),
+        **hook_numbers(),
     }
 
 

@@ -155,6 +155,33 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 <!--/table-->
 
+## Use it
+
+**Look up a command.** It needs Node.js 18 or newer and no network:
+
+```bash
+npx -y github:NavjotSingh-ca/said-ok "pg_dump mydb | gzip > dump.gz"
+```
+
+It reads real command lines with options, pipes, `&&`, `;`, loops, `sudo` and `bash -c '...'`. It answers from the tested data only: when the command lies, what to check instead, or "not tested". It never runs the command.
+
+**Claude Code.** The plugin adds a skill, the MCP server and a hook:
+
+```
+/plugin marketplace add NavjotSingh-ca/said-ok
+/plugin install said-ok@said-ok
+```
+
+The hook speaks only after a command ended with 0, when that command is known to lie in an ordinary situation (a server error, a failing step in a pipe or loop, a test runner that found no tests), and when nothing on the line checks the result. For test runners and `apt-get update` it speaks only when the output shows the problem. On all <!--n:hook_corpus-->31,216<!--/--> example commands of [tldr-pages](https://github.com/tldr-pages/tldr), it spoke <!--n:hook_spoke-->18<!--/--> times. If anything goes wrong inside it, it stays silent.
+
+**Any agent with MCP:**
+
+```json
+{ "mcpServers": { "said-ok": { "command": "npx", "args": ["-y", "github:NavjotSingh-ca/said-ok", "mcp"] } } }
+```
+
+Two tools: `check_command` (look up a command line) and `list_lies`.
+
 ## How it is tested
 
 Every result follows the rules in [METHOD.md](METHOD.md). In short:
