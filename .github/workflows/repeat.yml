@@ -17,6 +17,9 @@ on:
       shards:
         description: "Split the cases over this many machines per system (for 'all')"
         default: "1"
+      tag:
+        description: "Optional word for the results branch name (results-<tag>-<env>-<shard>)"
+        default: ""
 
 permissions:
   contents: write
@@ -62,16 +65,19 @@ jobs:
       - name: Keep the raw records
         uses: actions/upload-artifact@v4
         with:
-          name: raw-${{ matrix.env }}-${{ matrix.shard }}
+          name: raw-${{ github.event.inputs.tag || 'run' }}-${{ matrix.env }}-${{ matrix.shard }}
           path: data/raw/${{ matrix.env }}
-      - name: Keep the raw records on the branch results-${{ matrix.env }}-${{ matrix.shard }}
+      - name: Keep the raw records on a results branch
+        env:
+          TAG: ${{ github.event.inputs.tag || '' }}
         run: |
           set -eu
+          BR="results-${TAG:+$TAG-}${{ matrix.env }}-${{ matrix.shard }}"
           git config user.name "said-ok repeat"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tmp="$(mktemp -d)"
           cp -r "data/raw/${{ matrix.env }}" "$tmp/raw"
-          git checkout --orphan "results-${{ matrix.env }}-${{ matrix.shard }}"
+          git checkout --orphan "$BR"
           git rm -rqf --cached .
           git clean -fdxq -e .git
           mkdir -p "data/raw"
@@ -79,7 +85,7 @@ jobs:
           printf 'Raw records from GitHub Actions run %s on %s.\n' "$GITHUB_RUN_ID" "${{ matrix.env }}" > README.md
           git add data README.md
           git commit -qm "Raw records: ${{ matrix.env }}, run $GITHUB_RUN_ID"
-          git push -f origin "results-${{ matrix.env }}-${{ matrix.shard }}"
+          git push -f origin "$BR"
           git checkout -q main
           mkdir -p "data/raw/${{ matrix.env }}"
           cp -rT "$tmp/raw" "data/raw/${{ matrix.env }}"
