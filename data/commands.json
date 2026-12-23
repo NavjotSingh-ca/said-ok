@@ -12284,6 +12284,132 @@
    "tested": "2026-12-23T07:01:19Z"
   },
   {
+   "id": "tesseract-file--disk-full",
+   "env": "ubuntu",
+   "tool": "tesseract",
+   "family": "media",
+   "command": "tesseract scan.png {outdir}/page",
+   "shown": "tesseract scan.png page",
+   "promise": "tesseract writes the text it reads to page.txt.",
+   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "fault": "disk-full",
+   "fault_description": "The output goes to a small disk that is already full.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, said nothing about the failed write, and ended with 0.",
+   "short": "Leaves page.txt empty on a full disk and ends with 0.",
+   "cures": [
+    {
+     "label": "check that page.txt is there and not empty",
+     "kind": "safer form",
+     "command": "tesseract scan.png {outdir}/page && [ -s {outdir}/page.txt ]",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "tesseract 5.3.4",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "/small/e1bdda011c7d/page.txt holds 0 bytes, expected 117 (sha256 e3b0c44298fc1c14, expected a221a70bd6689b59)",
+    "proof": "free bytes before run: 0, after: 0"
+   },
+   "repeat": "./break run tesseract-file--disk-full --env ubuntu",
+   "raw": "data/raw/ubuntu/tesseract-file--disk-full.json",
+   "tested": "2026-12-23T21:23:01Z"
+  },
+  {
+   "id": "tesseract-stdout--dev-full",
+   "env": "ubuntu",
+   "tool": "tesseract",
+   "family": "media",
+   "command": "tesseract scan.png stdout > {out}",
+   "shown": "tesseract scan.png stdout > out.txt",
+   "promise": "tesseract writes the text it reads to standard output.",
+   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "fault": "dev-full",
+   "fault_description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "what_happened": "Standard output was /dev/full, so every write failed. tesseract said nothing about it and ended with 0; no text came out.",
+   "short": "The text could not be written, but tesseract ends with 0.",
+   "cures": [
+    {
+     "label": "set -o pipefail, and pipe through cat, which reports write errors",
+     "kind": "safer form",
+     "command": "set -o pipefail; tesseract scan.png stdout | cat > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "tesseract 5.3.4",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "0 of 117 bytes reached /dev/full (it accepts none)",
+    "proof": "149   write(1</dev/full>, \"Said OK tests commands under faults.\\nThe quick brown fox jumps o\"..., 117) = -1 ENOSPC (No space left on device)"
+   },
+   "repeat": "./break run tesseract-stdout--dev-full --env ubuntu",
+   "raw": "data/raw/ubuntu/tesseract-stdout--dev-full.json",
+   "tested": "2026-12-23T21:22:36Z"
+  },
+  {
    "id": "tsc--disk-full-middle",
    "env": "alpine",
    "tool": "tsc",
@@ -20981,7 +21107,7 @@
    "checker_selftests_passed": 5,
    "documented": "not documented",
    "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, printed only its usual line about the resolution, and ended with 0.",
+   "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, said nothing about the failed write, and ended with 0.",
    "short": "Leaves page.txt empty on a full disk and ends with 0.",
    "cures": [
     {
@@ -21022,69 +21148,6 @@
    "tested": "2026-12-23T20:57:10Z"
   },
   {
-   "id": "tesseract-file--disk-full",
-   "env": "ubuntu",
-   "tool": "tesseract",
-   "family": "media",
-   "command": "tesseract scan.png {outdir}/page",
-   "shown": "tesseract scan.png page",
-   "promise": "tesseract writes the text it reads to page.txt.",
-   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "fault": "disk-full",
-   "fault_description": "The output goes to a small disk that is already full.",
-   "status": "ok",
-   "result": "Quiet lie",
-   "lies": 5,
-   "runs": 5,
-   "not_a_test": 0,
-   "counts": {
-    "Quiet lie": 5
-   },
-   "good_runs_passed": 5,
-   "checker_selftests_passed": 5,
-   "documented": "not documented",
-   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, printed only its usual line about the resolution, and ended with 0.",
-   "short": "Leaves page.txt empty on a full disk and ends with 0.",
-   "cures": [
-    {
-     "label": "check that page.txt is there and not empty",
-     "kind": "safer form",
-     "command": "tesseract scan.png {outdir}/page && [ -s {outdir}/page.txt ]",
-     "caught": 5,
-     "under_fault": 5,
-     "false_alarms": 0,
-     "good_runs": 5,
-     "works": true
-    }
-   ],
-   "versions": {
-    "tool": "tesseract 5.3.4",
-    "os": "Ubuntu 24.04.5 LTS",
-    "os_id": "ubuntu",
-    "kernel": "Linux 6.18.44-fc-v5705",
-    "arch": "x86_64",
-    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
-    "strace": "strace -- version 6.8",
-    "image": "saidok-ubuntu",
-    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
-    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
-    "uid": 1000,
-    "locale": "unset (C)",
-    "runner": "local"
-   },
-   "example": {
-    "exit_code": 0,
-    "verdict": "Quiet lie",
-    "stderr": "Estimating resolution as 366\n",
-    "checker": "/small/6525652609a6/page.txt holds 0 bytes, expected 117 (sha256 e3b0c44298fc1c14, expected a221a70bd6689b59)",
-    "proof": "free bytes before run: 0, after: 0"
-   },
-   "repeat": "./break run tesseract-file--disk-full --env ubuntu",
-   "raw": "data/raw/ubuntu/tesseract-file--disk-full.json",
-   "tested": "2026-12-23T20:49:42Z"
-  },
-  {
    "id": "tesseract-stdout--dev-full",
    "env": "debian",
    "tool": "tesseract",
@@ -21107,7 +21170,7 @@
    "checker_selftests_passed": 5,
    "documented": "not documented",
    "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "what_happened": "Standard output was /dev/full, so every write failed. tesseract printed its usual line about the resolution and ended with 0; no text came out.",
+   "what_happened": "Standard output was /dev/full, so every write failed. tesseract said nothing about it and ended with 0; no text came out.",
    "short": "The text could not be written, but tesseract ends with 0.",
    "cures": [
     {
@@ -21146,69 +21209,6 @@
    "repeat": "./break run tesseract-stdout--dev-full --env debian",
    "raw": "data/raw/debian/tesseract-stdout--dev-full.json",
    "tested": "2026-12-23T20:57:00Z"
-  },
-  {
-   "id": "tesseract-stdout--dev-full",
-   "env": "ubuntu",
-   "tool": "tesseract",
-   "family": "media",
-   "command": "tesseract scan.png stdout > {out}",
-   "shown": "tesseract scan.png stdout > out.txt",
-   "promise": "tesseract writes the text it reads to standard output.",
-   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "fault": "dev-full",
-   "fault_description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
-   "status": "ok",
-   "result": "Quiet lie",
-   "lies": 5,
-   "runs": 5,
-   "not_a_test": 0,
-   "counts": {
-    "Quiet lie": 5
-   },
-   "good_runs_passed": 5,
-   "checker_selftests_passed": 5,
-   "documented": "not documented",
-   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
-   "what_happened": "Standard output was /dev/full, so every write failed. tesseract printed its usual line about the resolution and ended with 0; no text came out.",
-   "short": "The text could not be written, but tesseract ends with 0.",
-   "cures": [
-    {
-     "label": "set -o pipefail, and pipe through cat, which reports write errors",
-     "kind": "safer form",
-     "command": "set -o pipefail; tesseract scan.png stdout | cat > {out}",
-     "caught": 5,
-     "under_fault": 5,
-     "false_alarms": 0,
-     "good_runs": 5,
-     "works": true
-    }
-   ],
-   "versions": {
-    "tool": "tesseract 5.3.4",
-    "os": "Ubuntu 24.04.5 LTS",
-    "os_id": "ubuntu",
-    "kernel": "Linux 6.18.44-fc-v5705",
-    "arch": "x86_64",
-    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
-    "strace": "strace -- version 6.8",
-    "image": "saidok-ubuntu",
-    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
-    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
-    "uid": 1000,
-    "locale": "unset (C)",
-    "runner": "local"
-   },
-   "example": {
-    "exit_code": 0,
-    "verdict": "Quiet lie",
-    "stderr": "Estimating resolution as 366\n",
-    "checker": "0 of 117 bytes reached /dev/full (it accepts none)",
-    "proof": "1937  write(1</dev/full>, \"Said OK tests commands under faults.\\nThe quick brown fox jumps o\"..., 117) = -1 ENOSPC (No space left on device)"
-   },
-   "repeat": "./break run tesseract-stdout--dev-full --env ubuntu",
-   "raw": "data/raw/ubuntu/tesseract-stdout--dev-full.json",
-   "tested": "2026-12-23T20:49:19Z"
   },
   {
    "id": "while-read-gzip--step-fails",
