@@ -29,7 +29,11 @@ from cases import Cure as _Cure  # noqa: E402
 
 CAT_CURE_FOR = ["comm--disk-full-middle", "factor--dev-full", "factor--disk-full-middle",
                 "md5sum--dev-full", "md5sum--disk-full", "sha1sum--disk-full", "sha256sum--disk-full",
-                "sha512sum--dev-full", "sha512sum--disk-full", "wc-l--disk-full", "wc-l--dev-full"]
+                "sha512sum--dev-full", "sha512sum--disk-full", "wc-l--disk-full", "wc-l--dev-full",
+                "awk-NR--dev-full", "awk-NR--disk-full-middle", "grep-l--dev-full", "grep-l--disk-full",
+                "grep-n--dev-full", "grep-n--disk-full-middle", "hexdump-C--dev-full", "hexdump-C--disk-full-middle",
+                "id--dev-full", "id--disk-full", "ls-R--dev-full", "ls-R--disk-full",
+                "uname-a--dev-full", "uname-a--disk-full", "wc-w--dev-full", "wc-w--disk-full"]
 for _i in CAT_CURE_FOR:
     _c = BY_ID[_i]
     if not _c.cures and _c.command.endswith(" > {out}"):
