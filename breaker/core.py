@@ -226,7 +226,8 @@ def recorder_selftest(workroot):
              ("python3 -c 'import os; os.abort()'", 134),
              ("kill -9 $$", 137)]
     results = []
-    for runner in (run_traced, run_untraced):
+    runners = (run_untraced,) if os.environ.get("SAIDOK_NO_STRACE") == "1" else (run_traced, run_untraced)
+    for runner in runners:
         for command, expected in cases:
             d = tempfile.mkdtemp(prefix="recorder-", dir=workroot)
             r = runner(command, d, time_limit=20)
@@ -282,13 +283,15 @@ def environment():
             osr[k] = v.strip('"')
     except OSError:
         pass
+    if not osr and sh("uname -s") == "Darwin":
+        osr = {"PRETTY_NAME": "macOS " + sh("sw_vers -productVersion"), "ID": "macos"}
     return {
         "os": osr.get("PRETTY_NAME", "unknown"),
         "os_id": osr.get("ID", "unknown"),
         "kernel": sh("uname -sr"),
         "arch": sh("uname -m"),
         "bash": sh("bash --version | head -1"),
-        "strace": sh("strace -V | head -1"),
+        "strace": "none (not used on this system)" if os.environ.get("SAIDOK_NO_STRACE") == "1" else sh("strace -V | head -1"),
         "python": sh("python3 --version"),
         "busybox": sh("command -v busybox >/dev/null && busybox 2>&1 | head -1 || echo none"),
         "uid": os.getuid(),

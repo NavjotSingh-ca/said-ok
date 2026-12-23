@@ -83,6 +83,16 @@ A result counts only if all of these are true. The test program enforces each on
 
 Faults added in stage 3: `disk-full-middle` (the disk fills up part way through), `http-500`, `http-cut-no-length` (the server sends no length and closes early), `read-only-dir`, `input-cut` and `input-byte-changed` (the input is damaged), `bad-statement` (one statement in the middle of a database script is wrong), `db-missing`, `tests-not-found` and `test-renamed` (a test runner finds no tests), and `mirror-down` (a package mirror is unreachable). Each case's raw record holds its own proof lines.
 
+## macOS (no Docker, no strace)
+
+GitHub's macOS machines have no Docker and no strace. There the breaker runs directly on the machine (`.github/workflows/macos.yml`), as the runner's ordinary user, each run in a new empty folder, and only for faults whose proof needs no trace:
+
+- server errors and cut connections: the proof is our own server's log, as everywhere;
+- a step that fails because its input is missing or its target already exists: the proof is that the cause was arranged just before the run;
+- a disk that fills up: a 4 MiB RAM disk; the proof is that it was nearly full before the run and full after it.
+
+The exit code is still read two ways: from the process, and by a separate shell that started the command. All other cases are recorded as "not applicable" on macOS. As a check of this mode, we ran four Ubuntu cases in it with strace switched off (curl -o on a 404, cat in a pipe, node console.log and cp on a full disk); each gave the same verdict as with strace.
+
 ## The sweep (stage 5)
 
 The main tests choose one realistic fault per case. The sweep asks a wider question: if any one system call on the command's own data fails, does the command say so?
@@ -112,4 +122,5 @@ A result is true for the exact versions, system and settings in its record. Anot
 
 - 2026-12-23: first version, written before any test.
 - 2026-12-23: the proof for `step-fails` may also be a step's non-zero exit, where the cause is not a failed call. Commands that need sudo run without strace (sudo cannot work under strace); their exit code is still read two ways, and the proof comes from our own server's log.
+- 2026-12-23: added the macOS mode (no strace; only faults whose proof needs no trace), before running it on macOS.
 - 2026-12-23: added the sweep (stage 5). Written after a trial on two commands (cat, gzip) and before the full run.

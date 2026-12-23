@@ -11,13 +11,18 @@ import re
 
 from core import pids_exits, pid_programs, remove_run_dir
 
-SMALL_DISK = "/small"   # a tmpfs mounted by the host script, 1 MiB
+import os as _os
+# A small disk: a 1 MiB tmpfs mounted by the host script, or on macOS a RAM disk (SAIDOK_SMALL).
+SMALL_DISK = _os.environ.get("SAIDOK_SMALL", "/small")
+# On macOS there is no strace: only faults whose proof needs no trace can be tested.
+NO_TRACE = _os.environ.get("SAIDOK_NO_STRACE") == "1"
 
 
 class Fault:
     id = "none"
     description = ""
     timing = False      # True: 30 repeats (METHOD.md rule 5)
+    needs_trace = True  # False: the proof also works with no strace (macOS)
 
     def apply(self, ctx):
         pass
@@ -65,6 +70,7 @@ class DevFull(Fault):
 
 
 class DiskFull(Fault):
+    needs_trace = False
     """The output goes to a small disk that is full (free=0) or nearly full."""
 
     def __init__(self, free=0):
@@ -105,6 +111,11 @@ class DiskFull(Fault):
         ev = ["free bytes before run: %s, after: %d" % (ctx.notes.get("free_bytes_before_run"), free_after)]
         if lines:
             return True, ev + lines[:3]
+        if NO_TRACE:
+            # No trace: the proof is that the disk had little room before the run and none after.
+            before = ctx.notes.get("free_bytes_before_run") or 0
+            ok = before <= max(self.free, 4096) + 65536 and free_after < 65536
+            return ok, ev + ["no trace on this system; the disk was nearly full before the run and full after it"]
         # Some programs stop after a short write (the kernel wrote fewer bytes than asked,
         # because the disk ran out) and never make the call that would return ENOSPC.
         # Then the proof is: the disk is full after the run, and the program wrote there.
@@ -121,6 +132,7 @@ class DiskFull(Fault):
 
 
 class HttpStatus(Fault):
+    needs_trace = False
     def __init__(self, status=404):
         self.status = status
         self.id = "http-%d" % status
@@ -137,6 +149,7 @@ class HttpStatus(Fault):
 
 
 class HttpCut(Fault):
+    needs_trace = False
     id = "http-cut"
     description = ("Our local server states the full length, sends half of the file, "
                    "then closes the connection.")
@@ -153,6 +166,7 @@ class HttpCut(Fault):
 
 
 class StepFails(Fault):
+    needs_trace = False
     """One step in a pipe, loop or find -exec fails.
 
     `arrange(ctx)` sets up the cause (for example: leave the input out).
@@ -171,8 +185,12 @@ class StepFails(Fault):
     def apply(self, ctx):
         ctx.fault_on = True
         self.arrange(ctx)
+        ctx.notes["arranged"] = self.cause
 
     def proof(self, ctx, run):
+        if NO_TRACE:
+            # No trace: the proof is that the cause was arranged before the run.
+            return "arranged" in ctx.notes, ["no trace on this system; arranged before the run: %s" % ctx.notes.get("arranged")]
         trace = run["_trace"]
         progs = pid_programs(trace)
         exits = pids_exits(trace)

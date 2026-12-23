@@ -720,6 +720,7 @@ def download_cases():
 
 
 class HttpCutNoLength(F.HttpCut):
+    needs_trace = False
     id = "http-cut-no-length"
     description = ("Our local server sends half of the file without stating its length, "
                    "then closes the connection.")

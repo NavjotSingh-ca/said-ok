@@ -1,0 +1,67 @@
+name: macos
+
+# Repeats the cases whose proof needs no strace on GitHub's macOS machines.
+# macOS has no Docker and no strace, so only these faults are tested there:
+# server errors and cut connections (proof: our own server's log), a step that
+# fails because its input is missing (proof: arranged before the run), and a
+# small disk that fills up (a RAM disk; proof: nearly full before, full after).
+# Each run still happens in a new empty folder, with the network unused: every
+# server is our own, on 127.0.0.1.
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "Case ids separated by spaces, or 'all'"
+        default: "all"
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: A small disk (RAM disk, 4 MiB)
+        run: |
+          set -eu
+          dev="$(hdiutil attach -nomount ram://8192 | awk '{print $1}')"
+          diskutil erasevolume HFS+ saidoksmall "$dev"
+          chmod 1777 /Volumes/saidoksmall
+          df -h /Volumes/saidoksmall
+      - name: Run the cases
+        env:
+          SAIDOK_NO_STRACE: "1"
+          SAIDOK_SMALL: /Volumes/saidoksmall
+          SAIDOK_RUNNER: github-actions-macos
+          SAIDOK_IMAGE: "none (macOS runner, no container)"
+          CASES: ${{ github.event.inputs.cases || 'all' }}
+        run: |
+          set -u
+          export SAIDOK_BREAKER_VERSION="$(git rev-parse --short HEAD)"
+          mkdir -p out
+          if [ "$CASES" = "all" ]; then
+            python3 -I breaker/run_case.py --out out --all || true
+          else
+            python3 -I breaker/run_case.py --out out $CASES || true
+          fi
+          ls out | wc -l
+      - name: Keep the raw records on the branch results-macos
+        run: |
+          set -eu
+          git config user.name "said-ok repeat"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tmp="$(mktemp -d)"
+          cp -r out "$tmp/raw"
+          git checkout --orphan results-macos
+          git rm -rqf --cached .
+          git clean -fdxq -e .git
+          mkdir -p data/raw
+          cp -r "$tmp/raw" data/raw/macos
+          printf 'Raw records from GitHub Actions run %s on macOS.\n' "$GITHUB_RUN_ID" > README.md
+          git add data README.md
+          git commit -qm "Raw records: macos, run $GITHUB_RUN_ID"
+          git push -f origin results-macos

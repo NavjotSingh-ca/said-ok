@@ -58,7 +58,7 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         command = ctx.render(command_template or case.command)
         # Environment values may name a path or address that the fault changed ({out}, {url}).
         ctx.env = {k: ctx.render(v) for k, v in ctx.env.items()}
-        if getattr(case, "traced", True):
+        if getattr(case, "traced", True) and os.environ.get("SAIDOK_NO_STRACE") != "1":
             run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
                                   shell=case.shell, extra_calls=getattr(case, "extra_calls", None))
         else:
@@ -112,6 +112,10 @@ def run_case(case, server, repeats=None):
         record["trial"] = case.trial
     import shutil as _sh
     missing = [p for p in case.programs() if not _sh.which(p)]
+    if not missing and os.environ.get("SAIDOK_NO_STRACE") == "1" and getattr(case.fault, "needs_trace", True):
+        record["status"] = "not applicable"
+        record["problems"] = ["the proof for this fault needs strace, which this system does not have"]
+        return record
     if missing:
         # Not on this system (for example apt-get on Alpine): nothing to test, nothing published.
         record["status"] = "not applicable"
