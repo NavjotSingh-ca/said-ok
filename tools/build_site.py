@@ -23,7 +23,7 @@ SYS = {"ubuntu": "Ubuntu 24.04", "debian": "Debian 12", "alpine": "Alpine 3.21",
 LIES = ("Silent lie", "Quiet lie")
 FAULT_ORDER = ["http-404", "http-403", "http-429", "http-500", "step-fails", "bad-statement", "db-missing", "tests-not-found", "test-renamed",
                "input-cut", "input-byte-changed", "http-cut", "dev-full", "disk-full", "disk-full-middle",
-               "read-only-dir", "file-size-limit", "open-files-limit", "http-cut-no-length", "http-login-page", "mirror-down"]
+               "read-only-dir", "file-size-limit", "open-files-limit", "http-cut-no-length", "http-login-page", "mirror-down", "bad-command", "program-dies"]
 FAULT_SHORT = {
     "http-403": "server answers 403", "http-429": "server answers 429 (too many requests)",
     "http-login-page": "server sends a sign-in page with 200", "file-size-limit": "file size limit",
@@ -34,6 +34,7 @@ FAULT_SHORT = {
     "input-cut": "input cut short", "input-byte-changed": "one byte of input changed", "step-fails": "one step fails",
     "bad-statement": "one bad SQL statement", "db-missing": "database file missing",
     "tests-not-found": "tests not found", "test-renamed": "test renamed",
+    "bad-command": "one bad command", "program-dies": "program dies at once",
 }
 
 e = html.escape

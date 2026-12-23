@@ -69,6 +69,29 @@ Not every lie has a check that we tested. The data says "no tested check yet" fo
 
 We looked at the site in a real browser on GitHub's machines (`.github/workflows/site-check.yml`, served from the machine itself): at phone and desktop width it does not scroll sideways, the search finds pg_dump, every keyboard stop we checked shows a focus outline, the page loads nothing from outside, and axe-core found no WCAG 2 A or AA problems. **Open:** no test with a screen reader by a person.
 
+## 13. Second attack, on the stage 10 entries (2026-12-23)
+
+**The fault hit the wrong thing once.** For `soffice --convert-to` with a read-only output folder, the first proof was a refused write to LibreOffice's own file in `/usr/lib/libreoffice`, not to the output folder. LibreOffice's error message did name the output folder, but the proof must not lean on the program's own words. That case now needs a refused call on the output folder itself, and it was run again (it still lies). We then read the proof of every published lie with a read-only folder, a file size limit or an open files limit: each names a file in the run's own folder.
+
+**The lookup mixed up two forms.** `docker run -d --name web nginx` got the result for `docker compose up -d`. Docker's forms are now told apart (`run -d`, `run`, `compose up -d`, `compose up`, `build`), and a test checks it.
+
+**The macOS full-disk cases broke three times**, and none was published. The last cause was ours: the code that fills the disk left a half-written buffer, which Python wrote again, and failed on, when the file was closed. See METHOD.md.
+
+**Test keys in the raw records.** A secret scanner finds "BEGIN OPENSSH PRIVATE KEY" in three `ssh-keygen -f` records. Those lines are the first 64 bytes of a write that failed, copied by strace: the fixed header of the key file format, made in a throwaway container, with no key material. We left them, because they are part of the proof. No other key, token or password is in the files or the git history; the only email addresses are GitHub's no-reply addresses and made-up `example.invalid` ones. One path from the build machine (`/home/claude/said-ok/bin/said-ok.mjs`) is in `tools/agent_trial/README.md`, because it is the exact text the agents in stage 8 were given.
+
+**The best defence of ten of the worst lies:**
+
+1. `docker run -d` and `docker compose up -d`: "Detached means it does not wait." Right. Both are marked documented, and the check (`--wait`, or asking Docker a moment later) is given.
+2. `go test ./...`, `cargo test -q parse`, `node --test` with no tests: "Running zero tests is not a failure, and we print it." The count is printed, so the entries say so. But a script that runs tests to decide whether to deploy reads 0 as "tests passed". We keep them.
+3. `mysql --force`: "You asked it to go on after errors." Partly right: `--force` asks to continue. The docs do not say it should then end with 0, so it stays "not documented", and the entry says that the error is printed.
+4. `psql -f` with a bad statement: "ON_ERROR_STOP is off by default, and the docs say so." Right; marked documented.
+5. `./app > out.txt` for C, C++, Fortran and Nim: "The program must check for write errors, not the language." Right. The entries describe the program ("a C program that prints with printf and returns 0"), not the compiler.
+6. `curl -s -o` on a connection cut with no length sent: "curl cannot know the file is short." Right; the entry says no short check exists, and only a checksum catches it.
+7. `soffice --convert-to`: "It printed Error." True, and the entry is a quiet lie, which says so. It still ends with 0 and writes no PDF, so a script goes on.
+8. `tesseract` on a full disk: we found no defence. The write failed with "no space left on device" and tesseract ended with 0.
+9. `redis-cli < commands.txt`: "Without -e, errors are replies, not failures." Right, and documented; but `-e` did not help when commands come from a file (0 of 5 caught). We keep it.
+10. `openssl dgst > out.txt` on a full output: we found no defence. OpenSSL is a security tool, but this is the digest output failing to be written, not a check saying "verified", so it is published.
+
 ## What would change our mind
 
 - A lie that does not repeat on the newest release of the tool: we would mark it "fixed in version X".

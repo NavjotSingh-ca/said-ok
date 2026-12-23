@@ -136,7 +136,7 @@ SYS = {"ubuntu": "Ubuntu", "debian": "Debian", "alpine": "Alpine", "macos": "mac
 # Faults that happen in ordinary work come first; a full disk next; the HTTP edge case last.
 FAULT_ORDER = ["http-404", "http-403", "http-429", "http-500", "step-fails", "input-cut", "input-byte-changed", "http-cut",
                "dev-full", "disk-full", "disk-full-middle", "read-only-dir", "file-size-limit", "open-files-limit",
-               "http-cut-no-length", "http-login-page"]
+               "http-cut-no-length", "http-login-page", "bad-command", "program-dies"]
 
 
 def grouped(doc, lies):
