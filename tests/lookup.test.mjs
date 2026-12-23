@@ -219,3 +219,11 @@ test("every published lie is found when its own command is looked up", () => {
   }
   assert.deepEqual([...missed], []);
 });
+
+test("docker run -d, docker run and docker compose up are different forms", () => {
+  const known = (c) => lookup(c).known.filter((k) => k.lies).flatMap((k) => k.evidence.map((e) => e.command));
+  assert.ok(known("docker run -d --name web nginx").length && known("docker run -d --name web nginx").every((c) => /docker run -d/.test(c)));
+  assert.deepEqual(known("docker run --rm alpine echo hi"), []);
+  assert.deepEqual(known("docker compose up"), []);
+  assert.ok(known("docker compose up -d").length && known("docker compose up -d").every((c) => /compose up -d/.test(c)));
+});

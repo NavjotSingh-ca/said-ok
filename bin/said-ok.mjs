@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { findings, sameForm } from "./rules.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ENV_NAMES = { ubuntu: "Ubuntu", debian: "Debian", alpine: "Alpine", macos: "macOS" };
+const ENV_NAMES = { ubuntu: "Ubuntu", debian: "Debian", alpine: "Alpine", macos: "macOS", runner: "Ubuntu on a GitHub machine, no container" };
 const LIES = new Set(["Silent lie", "Quiet lie"]);
 
 let DATA = null;
@@ -28,7 +28,7 @@ export function data() {
 
 function results(ids) {
   const { byId } = data();
-  const order = { ubuntu: 0, debian: 1, alpine: 2, macos: 3 };
+  const order = { ubuntu: 0, debian: 1, alpine: 2, macos: 3, runner: 4 };
   return ids.flatMap((id) => byId.get(id) || []).filter((e) => e.status === "ok")
     .sort((a, b) => (order[a.env] ?? 9) - (order[b.env] ?? 9));
 }

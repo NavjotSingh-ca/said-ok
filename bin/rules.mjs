@@ -27,6 +27,16 @@ function redirectsToFile(c) {
 const SUBCOMMANDS = new Set(["openssl", "git", "npm", "pnpm", "yarn", "pip", "pip3", "cargo", "go", "uv", "7z", "apt", "apt-get"]);
 
 function modeOf(name, args) {
+  if (name === "docker") {
+    // "docker run -d" and "docker run" are different jobs (the second waits for the program),
+    // and so are "docker compose up -d", "docker compose up" and "docker build".
+    const words = args.filter((x) => !x.startsWith("-"));
+    const detached = args.some((x) => x === "-d" || x === "--detach" || /^-[a-zA-Z]*d[a-zA-Z]*$/.test(x));
+    const sub = words[0] || "";
+    if (sub === "compose") return "compose " + (words.find((w) => ["up", "down", "build", "run", "start", "pull"].includes(w)) || "") + (detached ? " -d" : "");
+    if (sub === "run" || (sub === "container" && words[1] === "run")) return "run" + (detached ? " -d" : "");
+    return sub;
+  }
   if (SUBCOMMANDS.has(name)) {
     for (let i = 0; i < args.length; i++) {
       if (name === "git" && (args[i] === "-C" || args[i] === "-c")) { i++; continue; }
