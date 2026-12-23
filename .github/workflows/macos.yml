@@ -25,25 +25,20 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-      - name: A small disk (RAM disk, 16 MiB, not indexed)
+      - name: A small disk (RAM disk, 16 MiB, FAT)
         run: |
           set -eu
           dev="$(hdiutil attach -nomount ram://32768 | awk '{print $1}')"
-          diskutil erasevolume HFS+ saidoksmall "$dev"
-          # Spotlight and the file system event log write to a new volume; keep them off it,
-          # so that only our own files fill the disk.
-          sudo mdutil -i off /Volumes/saidoksmall || true
-          touch /Volumes/saidoksmall/.metadata_never_index
-          sudo rm -rf /Volumes/saidoksmall/.fseventsd
-          sudo mkdir /Volumes/saidoksmall/.fseventsd
-          sudo touch /Volumes/saidoksmall/.fseventsd/no_log
-          chmod 1777 /Volumes/saidoksmall
-          df -h /Volumes/saidoksmall
-          ls -la /Volumes/saidoksmall
+          # FAT, not HFS+: on a small HFS+ disk, once a file had filled it, new files could not be
+          # created even after that file was deleted, so every full-disk case broke (runs 51269710252
+          # and 51377277911). FAT has no such catalog to grow.
+          diskutil erasevolume MS-DOS SAIDOK "$dev"
+          df -h /Volumes/SAIDOK
+          ls -la /Volumes/SAIDOK
       - name: Run the cases
         env:
           SAIDOK_NO_STRACE: "1"
-          SAIDOK_SMALL: /Volumes/saidoksmall
+          SAIDOK_SMALL: /Volumes/SAIDOK
           SAIDOK_RUNNER: github-actions-macos
           SAIDOK_IMAGE: "none (macOS runner, no container)"
           CASES: ${{ github.event.inputs.cases || 'all' }}

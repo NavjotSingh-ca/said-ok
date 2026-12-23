@@ -2,7 +2,7 @@
  "about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
  "schema": "data/schema.json",
  "summary": {
-  "cases": 1519,
+  "cases": 1522,
   "commands": 309,
   "tools": 177,
   "faults": 21,
@@ -12,12 +12,12 @@
    "Ubuntu 24.04.5 LTS",
    "macOS 26.7.3"
   ],
-  "runs": 8730,
-  "lying_cases": 342,
+  "runs": 8735,
+  "lying_cases": 343,
   "honest_cases": 1149,
   "lying_commands": 84,
-  "cures_tested": 371,
-  "cures_working": 347
+  "cures_tested": 373,
+  "cures_working": 349
  },
  "entries": [
   {
@@ -170,11 +170,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798013070.835}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798046502.088}"
    },
    "repeat": "./break run curl-o--http-cut-no-length --env macos",
    "raw": "data/raw/macos/curl-o--http-cut-no-length.json",
-   "tested": "2026-12-23T08:04:31Z"
+   "tested": "2026-12-23T17:21:42Z"
   },
   {
    "id": "curl-o--http-cut-no-length",
@@ -378,11 +378,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798013072.189}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798046503.857}"
    },
    "repeat": "./break run wget-O--http-cut-no-length --env macos",
    "raw": "data/raw/macos/wget-O--http-cut-no-length.json",
-   "tested": "2026-12-23T08:04:32Z"
+   "tested": "2026-12-23T17:21:44Z"
   },
   {
    "id": "wget-O--http-cut-no-length",
@@ -2186,6 +2186,79 @@
   },
   {
    "id": "curl-o--http-404",
+   "env": "macos",
+   "tool": "curl",
+   "family": "downloads",
+   "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
+   "promise": "curl -o saves the content at the address into the named file.",
+   "promise_url": "https://curl.se/docs/manpage.html#-o",
+   "fault": "http-404",
+   "fault_description": "Our local server answers 404 with a short HTML error page.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
+   "what_happened": "The server answered 404 Not Found. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.",
+   "short": "Saved the 404 error page as the file. No message.",
+   "cures": [
+    {
+     "label": "add --fail (-f)",
+     "kind": "safer form",
+     "command": "curl -sf -o {out} {url}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    },
+    {
+     "label": "add --fail-with-body",
+     "kind": "safer form",
+     "command": "curl -s --fail-with-body -o {out} {url}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "file.txt holds 120 bytes, expected 280000 (sha256 83b3165f1d3a9e89, expected daac35a17a7a2b0d)",
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798042037.262}"
+   },
+   "repeat": "./break run curl-o--http-404 --env macos",
+   "raw": "data/raw/macos/curl-o--http-404.json",
+   "tested": "2026-12-23T16:07:18Z"
+  },
+  {
+   "id": "curl-o--http-404",
    "env": "ubuntu",
    "tool": "curl",
    "family": "downloads",
@@ -2659,11 +2732,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 120 bytes, expected 280000 (sha256 2ae937c9c08f8e02, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798008619.533}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798042038.333}"
    },
    "repeat": "./break run curl-o--http-500 --env macos",
    "raw": "data/raw/macos/curl-o--http-500.json",
-   "tested": "2026-12-23T06:50:20Z"
+   "tested": "2026-12-23T16:07:18Z"
   },
   {
    "id": "curl-o--http-500",
@@ -3319,11 +3392,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 120 bytes, expected 280000 (sha256 83b3165f1d3a9e89, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013069.747}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046500.673}"
    },
    "repeat": "./break run curl-remote-name--http-404 --env macos",
    "raw": "data/raw/macos/curl-remote-name--http-404.json",
-   "tested": "2026-12-23T08:04:30Z"
+   "tested": "2026-12-23T17:21:41Z"
   },
   {
    "id": "curl-remote-name--http-404",
@@ -12998,11 +13071,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "10 of 10 files wrong, first: pkg/file00.txt missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013072.987}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046504.913}"
    },
    "repeat": "./break run wget-qO-pipe-tar--http-404 --env macos",
    "raw": "data/raw/macos/wget-qO-pipe-tar--http-404.json",
-   "tested": "2026-12-23T08:04:33Z"
+   "tested": "2026-12-23T17:21:45Z"
   },
   {
    "id": "apt-get-update--http-500",
@@ -13443,7 +13516,7 @@
    },
    "repeat": "./break run background-wait--step-fails --env macos",
    "raw": "data/raw/macos/background-wait--step-fails.json",
-   "tested": "2026-12-23T08:06:01Z"
+   "tested": "2026-12-23T17:23:47Z"
   },
   {
    "id": "background-wait--step-fails",
@@ -14073,7 +14146,7 @@
    },
    "repeat": "./break run command-substitution--step-fails --env macos",
    "raw": "data/raw/macos/command-substitution--step-fails.json",
-   "tested": "2026-12-23T08:04:23Z"
+   "tested": "2026-12-23T17:21:33Z"
   },
   {
    "id": "command-substitution--step-fails",
@@ -14570,11 +14643,11 @@
     "verdict": "Quiet lie",
     "stderr": "curl: (22) The requested URL returned error: 404\n",
     "checker": "installed.txt is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013068.649}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046499.416}"
    },
    "repeat": "./break run curl-fsSL-pipe-bash--http-404 --env macos",
    "raw": "data/raw/macos/curl-fsSL-pipe-bash--http-404.json",
-   "tested": "2026-12-23T08:04:29Z"
+   "tested": "2026-12-23T17:21:40Z"
   },
   {
    "id": "curl-fsSL-pipe-bash--http-404",
@@ -15107,7 +15180,7 @@
    },
    "repeat": "./break run find-exec-semicolon--step-fails --env macos",
    "raw": "data/raw/macos/find-exec-semicolon--step-fails.json",
-   "tested": "2026-12-23T08:03:53Z"
+   "tested": "2026-12-23T17:20:54Z"
   },
   {
    "id": "find-exec-semicolon--step-fails",
@@ -15578,7 +15651,7 @@
    },
    "repeat": "./break run for-loop-gzip--step-fails --env macos",
    "raw": "data/raw/macos/for-loop-gzip--step-fails.json",
-   "tested": "2026-12-23T08:03:54Z"
+   "tested": "2026-12-23T17:20:54Z"
   },
   {
    "id": "for-loop-gzip--step-fails",
@@ -15777,7 +15850,7 @@
    },
    "repeat": "./break run ksh-pipe-cat-gzip--step-fails --env macos",
    "raw": "data/raw/macos/ksh-pipe-cat-gzip--step-fails.json",
-   "tested": "2026-12-23T08:06:01Z"
+   "tested": "2026-12-23T17:23:46Z"
   },
   {
    "id": "ksh-pipe-cat-gzip--step-fails",
@@ -16218,7 +16291,7 @@
    },
    "repeat": "./break run make-pipe--step-fails --env macos",
    "raw": "data/raw/macos/make-pipe--step-fails.json",
-   "tested": "2026-12-23T08:04:27Z"
+   "tested": "2026-12-23T17:21:38Z"
   },
   {
    "id": "make-pipe--step-fails",
@@ -17664,7 +17737,7 @@
    },
    "repeat": "./break run pipe-cat-gzip--step-fails --env macos",
    "raw": "data/raw/macos/pipe-cat-gzip--step-fails.json",
-   "tested": "2026-12-23T08:03:51Z"
+   "tested": "2026-12-23T17:20:52Z"
   },
   {
    "id": "pipe-cat-gzip--step-fails",
@@ -17956,7 +18029,7 @@
    },
    "repeat": "./break run pipe-cat-sort--step-fails --env macos",
    "raw": "data/raw/macos/pipe-cat-sort--step-fails.json",
-   "tested": "2026-12-23T08:03:52Z"
+   "tested": "2026-12-23T17:20:53Z"
   },
   {
    "id": "pipe-cat-sort--step-fails",
@@ -18218,7 +18291,7 @@
    },
    "repeat": "./break run pipe-tee--step-fails --env macos",
    "raw": "data/raw/macos/pipe-tee--step-fails.json",
-   "tested": "2026-12-23T08:04:24Z"
+   "tested": "2026-12-23T17:21:34Z"
   },
   {
    "id": "pipe-tee--step-fails",
@@ -18930,7 +19003,7 @@
    },
    "repeat": "./break run semicolon-then-echo--step-fails --env macos",
    "raw": "data/raw/macos/semicolon-then-echo--step-fails.json",
-   "tested": "2026-12-23T08:04:22Z"
+   "tested": "2026-12-23T17:21:32Z"
   },
   {
    "id": "semicolon-then-echo--step-fails",
@@ -19182,7 +19255,7 @@
    },
    "repeat": "./break run set-e-if--step-fails --env macos",
    "raw": "data/raw/macos/set-e-if--step-fails.json",
-   "tested": "2026-12-23T08:06:02Z"
+   "tested": "2026-12-23T17:23:47Z"
   },
   {
    "id": "set-e-if--step-fails",
@@ -19434,7 +19507,7 @@
    },
    "repeat": "./break run set-e-pipe--step-fails --env macos",
    "raw": "data/raw/macos/set-e-pipe--step-fails.json",
-   "tested": "2026-12-23T08:04:24Z"
+   "tested": "2026-12-23T17:21:35Z"
   },
   {
    "id": "set-e-pipe--step-fails",
@@ -19686,7 +19759,7 @@
    },
    "repeat": "./break run sh-pipe--step-fails --env macos",
    "raw": "data/raw/macos/sh-pipe--step-fails.json",
-   "tested": "2026-12-23T08:04:25Z"
+   "tested": "2026-12-23T17:21:35Z"
   },
   {
    "id": "sh-pipe--step-fails",
@@ -19938,7 +20011,7 @@
    },
    "repeat": "./break run source-script--step-fails --env macos",
    "raw": "data/raw/macos/source-script--step-fails.json",
-   "tested": "2026-12-23T08:06:03Z"
+   "tested": "2026-12-23T17:23:48Z"
   },
   {
    "id": "source-script--step-fails",
@@ -20379,7 +20452,7 @@
    },
    "repeat": "./break run while-read-gzip--step-fails --env macos",
    "raw": "data/raw/macos/while-read-gzip--step-fails.json",
-   "tested": "2026-12-23T08:04:26Z"
+   "tested": "2026-12-23T17:21:36Z"
   },
   {
    "id": "while-read-gzip--step-fails",
@@ -21765,7 +21838,7 @@
    },
    "repeat": "./break run zsh-pipe-cat-gzip--step-fails --env macos",
    "raw": "data/raw/macos/zsh-pipe-cat-gzip--step-fails.json",
-   "tested": "2026-12-23T08:06:00Z"
+   "tested": "2026-12-23T17:23:45Z"
   },
   {
    "id": "zsh-pipe-cat-gzip--step-fails",
@@ -23180,7 +23253,7 @@
    },
    "repeat": "./break run and-then-echo--step-fails --env macos",
    "raw": "data/raw/macos/and-then-echo--step-fails.json",
-   "tested": "2026-12-23T08:04:23Z"
+   "tested": "2026-12-23T17:21:33Z"
   },
   {
    "id": "and-then-echo--step-fails",
@@ -23644,11 +23717,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013073.369}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046505.449}"
    },
    "repeat": "./break run aria2c--http-404 --env macos",
    "raw": "data/raw/macos/aria2c--http-404.json",
-   "tested": "2026-12-23T08:04:33Z"
+   "tested": "2026-12-23T17:21:45Z"
   },
   {
    "id": "aria2c--http-404",
@@ -24008,11 +24081,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798013074.588}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798046507.205}"
    },
    "repeat": "./break run aria2c--http-cut --env macos",
    "raw": "data/raw/macos/aria2c--http-cut.json",
-   "tested": "2026-12-23T08:04:35Z"
+   "tested": "2026-12-23T17:21:48Z"
   },
   {
    "id": "aria2c--http-cut",
@@ -31496,11 +31569,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798008621.902}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798042041.101}"
    },
    "repeat": "./break run curl-o--http-cut --env macos",
    "raw": "data/raw/macos/curl-o--http-cut.json",
-   "tested": "2026-12-23T06:50:22Z"
+   "tested": "2026-12-23T16:07:22Z"
   },
   {
    "id": "curl-o--http-cut",
@@ -31860,11 +31933,11 @@
     "verdict": "Honest",
     "stderr": "tar: Error opening archive: Unrecognized archive format\n",
     "checker": "10 of 10 files wrong, first: pkg/file00.txt missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798008623.903}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798042043.161}"
    },
    "repeat": "./break run curl-pipe-tar--http-404 --env macos",
    "raw": "data/raw/macos/curl-pipe-tar--http-404.json",
-   "tested": "2026-12-23T06:50:24Z"
+   "tested": "2026-12-23T16:07:23Z"
   },
   {
    "id": "curl-pipe-tar--http-404",
@@ -32536,11 +32609,11 @@
     "verdict": "Honest",
     "stderr": "sh: line 1: syntax error near unexpected token `<'\nsh: line 1: `<!doctype html><html><head><title>404</title></head><body><h1>Error 404</h1><p>This is an error page.</p></body></html>'\n",
     "checker": "installed.txt is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013069.469}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046500.318}"
    },
    "repeat": "./break run curl-sSL-pipe-sh--http-404 --env macos",
    "raw": "data/raw/macos/curl-sSL-pipe-sh--http-404.json",
-   "tested": "2026-12-23T08:04:29Z"
+   "tested": "2026-12-23T17:21:40Z"
   },
   {
    "id": "curl-sSL-pipe-sh--http-404",
@@ -47880,7 +47953,7 @@
    },
    "repeat": "./break run make-plain--step-fails --env macos",
    "raw": "data/raw/macos/make-plain--step-fails.json",
-   "tested": "2026-12-23T08:04:28Z"
+   "tested": "2026-12-23T17:21:39Z"
   },
   {
    "id": "make-plain--step-fails",
@@ -50630,13 +50703,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "npm error code E404\nnpm error 404 Not Found - GET http://127.0.0.1:49164/r/238655c69b69/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error 404\nnpm error 404  The requested resource 'saidokpkg@http://127.0.0.1:49164/r/238655c69b69/saidokpkg/-/saidokpkg-1.0.0.tgz' could not be found or you do not have permission to access it.\nnpm error 404\nnpm error 404 Note that you can also install from a\nnpm error 404 tar",
+    "stderr": "npm error code E404\nnpm error 404 Not Found - GET http://127.0.0.1:49164/r/1e94b88aa458/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error 404\nnpm error 404  The requested resource 'saidokpkg@http://127.0.0.1:49164/r/1e94b88aa458/saidokpkg/-/saidokpkg-1.0.0.tgz' could not be found or you do not have permission to access it.\nnpm error 404\nnpm error 404 Note that you can also install from a\nnpm error 404 tar",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013177.527}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046647.783}"
    },
    "repeat": "./break run npm-ci--http-404 --env macos",
    "raw": "data/raw/macos/npm-ci--http-404.json",
-   "tested": "2026-12-23T08:06:18Z"
+   "tested": "2026-12-23T17:24:09Z"
   },
   {
    "id": "npm-ci--http-404",
@@ -50838,13 +50911,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "npm error code E500\nnpm error 500 Internal Server Error - GET http://127.0.0.1:49164/r/da8b53dcdcdf/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error A complete log of this run can be found in: /Users/runner/work/run-s00ftixb/.npm-cache/_logs/2026-12-23T08_06_38_189Z-debug-0.log\n",
+    "stderr": "npm error code E500\nnpm error 500 Internal Server Error - GET http://127.0.0.1:49164/r/0c14cc240f4a/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error A complete log of this run can be found in: /Users/runner/work/run-0i6lygwt/.npm-cache/_logs/2026-12-23T17_24_24_592Z-debug-0.log\n",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013198.384}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046664.804}"
    },
    "repeat": "./break run npm-ci--http-500 --env macos",
    "raw": "data/raw/macos/npm-ci--http-500.json",
-   "tested": "2026-12-23T08:06:39Z"
+   "tested": "2026-12-23T17:24:26Z"
   },
   {
    "id": "npm-ci--http-500",
@@ -51048,11 +51121,11 @@
     "verdict": "Honest",
     "stderr": "npm error code ECONNRESET\nnpm error network aborted\nnpm error network This is a problem related to network connectivity.\nnpm error network In most cases you are behind a proxy or have bad network settings.\nnpm error network\nnpm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'\nnpm error A complete log of this run can be found",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798013263.16}"
+    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798046749.341}"
    },
    "repeat": "./break run npm-ci--http-cut --env macos",
    "raw": "data/raw/macos/npm-ci--http-cut.json",
-   "tested": "2026-12-23T08:07:52Z"
+   "tested": "2026-12-23T17:26:01Z"
   },
   {
    "id": "npm-ci--http-cut",
@@ -51254,13 +51327,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "npm error code E404\nnpm error 404 Not Found - GET http://127.0.0.1:49164/r/912ed97a7fb2/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error 404\nnpm error 404  The requested resource 'saidokpkg@http://127.0.0.1:49164/r/912ed97a7fb2/saidokpkg/-/saidokpkg-1.0.0.tgz' could not be found or you do not have permission to access it.\nnpm error 404\nnpm error 404 Note that you can also install from a\nnpm error 404 tar",
+    "stderr": "npm error code E404\nnpm error 404 Not Found - GET http://127.0.0.1:49164/r/cc03062f0a7b/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error 404\nnpm error 404  The requested resource 'saidokpkg@http://127.0.0.1:49164/r/cc03062f0a7b/saidokpkg/-/saidokpkg-1.0.0.tgz' could not be found or you do not have permission to access it.\nnpm error 404\nnpm error 404 Note that you can also install from a\nnpm error 404 tar",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013091.663}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046533.623}"
    },
    "repeat": "./break run npm-install--http-404 --env macos",
    "raw": "data/raw/macos/npm-install--http-404.json",
-   "tested": "2026-12-23T08:04:52Z"
+   "tested": "2026-12-23T17:22:15Z"
   },
   {
    "id": "npm-install--http-404",
@@ -51462,13 +51535,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "npm error code E500\nnpm error 500 Internal Server Error - GET http://127.0.0.1:49164/r/9e5754827272/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error A complete log of this run can be found in: /Users/runner/work/run-agq99ozn/.npm-cache/_logs/2026-12-23T08_04_59_396Z-debug-0.log\n",
+    "stderr": "npm error code E500\nnpm error 500 Internal Server Error - GET http://127.0.0.1:49164/r/097a8787268d/saidokpkg/-/saidokpkg-1.0.0.tgz\nnpm error A complete log of this run can be found in: /Users/runner/work/run-icf05147/.npm-cache/_logs/2026-12-23T17_22_24_946Z-debug-0.log\n",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013099.588}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046545.218}"
    },
    "repeat": "./break run npm-install--http-500 --env macos",
    "raw": "data/raw/macos/npm-install--http-500.json",
-   "tested": "2026-12-23T08:05:00Z"
+   "tested": "2026-12-23T17:22:26Z"
   },
   {
    "id": "npm-install--http-500",
@@ -51672,11 +51745,11 @@
     "verdict": "Honest",
     "stderr": "npm error code ECONNRESET\nnpm error network aborted\nnpm error network This is a problem related to network connectivity.\nnpm error network In most cases you are behind a proxy or have bad network settings.\nnpm error network\nnpm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'\nnpm error A complete log of this run can be found",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798013138.886}"
+    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798046598.083}"
    },
    "repeat": "./break run npm-install--http-cut --env macos",
    "raw": "data/raw/macos/npm-install--http-cut.json",
-   "tested": "2026-12-23T08:05:47Z"
+   "tested": "2026-12-23T17:23:30Z"
   },
   {
    "id": "npm-install--http-cut",
@@ -56974,13 +57047,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/b9b308ec44b6/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641ad26299b58f0ed1c8b3d8c82d830cb3507d613376acfedca7657 (from http://127.0.0.1:49164/r/b9b308ec44b6/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg from http://127.0.0.1:49164/r/b9b308ec44b6/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641ad2629",
+    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/17b0630a4647/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba8f9212f9bf32b25efe5be79f18f5f1ab1ec21e3c755ce4e6795 (from http://127.0.0.1:49164/r/17b0630a4647/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg from http://127.0.0.1:49164/r/17b0630a4647/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba8f921",
     "checker": "dl/saidokpkg-1.0-py3-none-any.whl is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013173.862}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046642.612}"
    },
    "repeat": "./break run pip-download--http-404 --env macos",
    "raw": "data/raw/macos/pip-download--http-404.json",
-   "tested": "2026-12-23T08:06:15Z"
+   "tested": "2026-12-23T17:24:04Z"
   },
   {
    "id": "pip-download--http-404",
@@ -57184,11 +57257,11 @@
     "verdict": "Honest",
     "stderr": "ERROR: Exception:\npip._vendor.urllib3.exceptions.ResponseError: too many 500 error responses\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/opt/homebrew/lib/python3.15/site-packages/pip/_vendor/requests/adapters.py\", line 696, in send\n    resp = conn.urlopen(\n        method=request.method,\n    ...<9 lines>...\n        chunked=chunk",
     "checker": "dl/saidokpkg-1.0-py3-none-any.whl is missing",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013194.69}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046660.438}"
    },
    "repeat": "./break run pip-download--http-500 --env macos",
    "raw": "data/raw/macos/pip-download--http-500.json",
-   "tested": "2026-12-23T08:06:36Z"
+   "tested": "2026-12-23T17:24:22Z"
   },
   {
    "id": "pip-download--http-500",
@@ -57392,11 +57465,11 @@
     "verdict": "Honest",
     "stderr": "  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 1)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 2)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 3)\n  WA",
     "checker": "dl/saidokpkg-1.0-py3-none-any.whl is missing",
-    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798013241.94}"
+    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798046723.676}"
    },
    "repeat": "./break run pip-download--http-cut --env macos",
    "raw": "data/raw/macos/pip-download--http-cut.json",
-   "tested": "2026-12-23T08:07:33Z"
+   "tested": "2026-12-23T17:25:37Z"
   },
   {
    "id": "pip-download--http-cut",
@@ -57598,13 +57671,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/72073943c68e/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641ad26299b58f0ed1c8b3d8c82d830cb3507d613376acfedca7657 (from http://127.0.0.1:49164/r/72073943c68e/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg from http://127.0.0.1:49164/r/72073943c68e/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641ad2629",
+    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/dfb346f96225/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba8f9212f9bf32b25efe5be79f18f5f1ab1ec21e3c755ce4e6795 (from http://127.0.0.1:49164/r/dfb346f96225/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg from http://127.0.0.1:49164/r/dfb346f96225/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba8f921",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013087.208}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046528.396}"
    },
    "repeat": "./break run pip-install--http-404 --env macos",
    "raw": "data/raw/macos/pip-install--http-404.json",
-   "tested": "2026-12-23T08:04:48Z"
+   "tested": "2026-12-23T17:22:10Z"
   },
   {
    "id": "pip-install--http-404",
@@ -57806,13 +57879,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "ERROR: Could not install packages due to an OSError: HTTPConnectionPool(host='127.0.0.1', port=49164): Max retries exceeded with url: /r/edc1fad46274/files/saidokpkg-1.0-py3-none-any.whl (Caused by ResponseError('too many 500 error responses'))\n\n",
+    "stderr": "ERROR: Could not install packages due to an OSError: HTTPConnectionPool(host='127.0.0.1', port=49164): Max retries exceeded with url: /r/7a19cf7f410b/files/saidokpkg-1.0-py3-none-any.whl (Caused by ResponseError('too many 500 error responses'))\n\n",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013095.902}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046539.494}"
    },
    "repeat": "./break run pip-install--http-500 --env macos",
    "raw": "data/raw/macos/pip-install--http-500.json",
-   "tested": "2026-12-23T08:04:57Z"
+   "tested": "2026-12-23T17:22:22Z"
   },
   {
    "id": "pip-install--http-500",
@@ -58016,11 +58089,11 @@
     "verdict": "Honest",
     "stderr": "  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 1)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 2)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 3)\n  WA",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798013116.624}"
+    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798046568.399}"
    },
    "repeat": "./break run pip-install--http-cut --env macos",
    "raw": "data/raw/macos/pip-install--http-cut.json",
-   "tested": "2026-12-23T08:05:28Z"
+   "tested": "2026-12-23T17:23:05Z"
   },
   {
    "id": "pip-install--http-cut",
@@ -58222,13 +58295,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/a9a8f9266e3c/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641ad26299b58f0ed1c8b3d8c82d830cb3507d613376acfedca7657 (from http://127.0.0.1:49164/r/a9a8f9266e3c/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg==1.0 from http://127.0.0.1:49164/r/a9a8f9266e3c/files/saidokpkg-1.0-py3-none-any.whl#sha256=699563e36641a",
+    "stderr": "  ERROR: HTTP error 404 while getting http://127.0.0.1:49164/r/e7e7d99c457a/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba8f9212f9bf32b25efe5be79f18f5f1ab1ec21e3c755ce4e6795 (from http://127.0.0.1:49164/r/e7e7d99c457a/simple/saidokpkg/)\nERROR: Could not install requirement saidokpkg==1.0 from http://127.0.0.1:49164/r/e7e7d99c457a/files/saidokpkg-1.0-py3-none-any.whl#sha256=b0583680807ba",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013169.826}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046635.937}"
    },
    "repeat": "./break run pip-install-r--http-404 --env macos",
    "raw": "data/raw/macos/pip-install-r--http-404.json",
-   "tested": "2026-12-23T08:06:11Z"
+   "tested": "2026-12-23T17:23:58Z"
   },
   {
    "id": "pip-install-r--http-404",
@@ -58430,13 +58503,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "ERROR: Could not install packages due to an OSError: HTTPConnectionPool(host='127.0.0.1', port=49164): Max retries exceeded with url: /r/5d43ec9b46c2/files/saidokpkg-1.0-py3-none-any.whl (Caused by ResponseError('too many 500 error responses'))\n\n",
+    "stderr": "ERROR: Could not install packages due to an OSError: HTTPConnectionPool(host='127.0.0.1', port=49164): Max retries exceeded with url: /r/a162c57c12da/files/saidokpkg-1.0-py3-none-any.whl (Caused by ResponseError('too many 500 error responses'))\n\n",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013190.425}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046655.454}"
    },
    "repeat": "./break run pip-install-r--http-500 --env macos",
    "raw": "data/raw/macos/pip-install-r--http-500.json",
-   "tested": "2026-12-23T08:06:32Z"
+   "tested": "2026-12-23T17:24:17Z"
   },
   {
    "id": "pip-install-r--http-500",
@@ -58640,11 +58713,11 @@
     "verdict": "Honest",
     "stderr": "  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 1)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 2)\n  WARNING: Connection interrupted while downloading.\n  WARNING: Attempting to resume incomplete download (100 kB/200 kB, attempt 3)\n  WA",
     "checker": "saidokpkg is not installed in the venv",
-    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798013217.356}"
+    "proof": "{'event': 'cut', 'sent': 100498, 'promised': 200997, 'length_header': True, 'range': None, 't': 1798046690.32}"
    },
    "repeat": "./break run pip-install-r--http-cut --env macos",
    "raw": "data/raw/macos/pip-install-r--http-cut.json",
-   "tested": "2026-12-23T08:07:09Z"
+   "tested": "2026-12-23T17:25:07Z"
   },
   {
    "id": "pip-install-r--http-cut",
@@ -65872,7 +65945,7 @@
    },
    "repeat": "./break run sha256sum-c--file-missing --env macos",
    "raw": "data/raw/macos/sha256sum-c--file-missing.json",
-   "tested": "2026-12-23T08:06:04Z"
+   "tested": "2026-12-23T17:23:49Z"
   },
   {
    "id": "sha256sum-c--file-missing",
@@ -74088,7 +74161,7 @@
    },
    "repeat": "./break run trap-exit--step-fails --env macos",
    "raw": "data/raw/macos/trap-exit--step-fails.json",
-   "tested": "2026-12-23T08:06:02Z"
+   "tested": "2026-12-23T17:23:48Z"
   },
   {
    "id": "trap-exit--step-fails",
@@ -77360,11 +77433,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798008624.343}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798042043.542}"
    },
    "repeat": "./break run wget-O--http-404 --env macos",
    "raw": "data/raw/macos/wget-O--http-404.json",
-   "tested": "2026-12-23T06:50:24Z"
+   "tested": "2026-12-23T16:07:23Z"
   },
   {
    "id": "wget-O--http-404",
@@ -77724,11 +77797,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798008626.173}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798042045.568}"
    },
    "repeat": "./break run wget-O--http-cut --env macos",
    "raw": "data/raw/macos/wget-O--http-cut.json",
-   "tested": "2026-12-23T08:03:47Z"
+   "tested": "2026-12-23T17:20:47Z"
   },
   {
    "id": "wget-O--http-cut",
@@ -78560,7 +78633,7 @@
    },
    "repeat": "./break run xargs-gzip--step-fails --env macos",
    "raw": "data/raw/macos/xargs-gzip--step-fails.json",
-   "tested": "2026-12-23T08:03:54Z"
+   "tested": "2026-12-23T17:20:55Z"
   },
   {
    "id": "xargs-gzip--step-fails",
@@ -80322,13 +80395,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "(node:24726) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: http://127.0.0.1:49164/r/746fadffffee/saidokpkg/-/saidokpkg-1.0.0.tgz: Request failed ",
+    "stderr": "(node:21504) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: http://127.0.0.1:49164/r/68bf10347a87/saidokpkg/-/saidokpkg-1.0.0.tgz: Request failed ",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013180.352}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046651.007}"
    },
    "repeat": "./break run yarn-install--http-404 --env macos",
    "raw": "data/raw/macos/yarn-install--http-404.json",
-   "tested": "2026-12-23T08:06:27Z"
+   "tested": "2026-12-23T17:24:12Z"
   },
   {
    "id": "yarn-install--http-404",
@@ -80530,13 +80603,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "(node:25605) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: http://127.0.0.1:49164/r/db11479291e7/saidokpkg/-/saidokpkg-1.0.0.tgz: Request failed ",
+    "stderr": "(node:22034) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: http://127.0.0.1:49164/r/ae0af3d8ae9c/saidokpkg/-/saidokpkg-1.0.0.tgz: Request failed ",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798013201.332}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046667.992}"
    },
    "repeat": "./break run yarn-install--http-500 --env macos",
    "raw": "data/raw/macos/yarn-install--http-500.json",
-   "tested": "2026-12-23T08:06:42Z"
+   "tested": "2026-12-23T17:24:29Z"
   },
   {
    "id": "yarn-install--http-500",
@@ -80738,13 +80811,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "(node:28625) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: aborted\n    at Socket.socketCloseListener (node:_http_client:751:19)\n    at Socket.emi",
+    "stderr": "(node:25580) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\nerror Error: aborted\n    at Socket.socketCloseListener (node:_http_client:751:19)\n    at Socket.emi",
     "checker": "node_modules/saidokpkg is missing",
-    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798013280.386}"
+    "proof": "{'event': 'cut', 'sent': 212, 'promised': 425, 'length_header': True, 'range': None, 't': 1798046770.184}"
    },
    "repeat": "./break run yarn-install--http-cut --env macos",
    "raw": "data/raw/macos/yarn-install--http-cut.json",
-   "tested": "2026-12-23T08:14:10Z"
+   "tested": "2026-12-23T17:32:22Z"
   },
   {
    "id": "yarn-install--http-cut",
@@ -82244,7 +82317,7 @@
    "example": null,
    "repeat": "./break run base64--disk-full-middle --env macos",
    "raw": "data/raw/macos/base64--disk-full-middle.json",
-   "tested": "2026-12-23T08:03:57Z"
+   "tested": "2026-12-23T17:20:58Z"
   },
   {
    "id": "base64-d--disk-full-middle",
@@ -82288,7 +82361,51 @@
    "example": null,
    "repeat": "./break run base64-d--disk-full-middle --env macos",
    "raw": "data/raw/macos/base64-d--disk-full-middle.json",
-   "tested": "2026-12-23T08:14:12Z"
+   "tested": "2026-12-23T17:32:24Z"
+  },
+  {
+   "id": "base64-w0--disk-full-middle",
+   "env": "macos",
+   "tool": "base64",
+   "family": "data",
+   "command": "base64 -w0 data.txt > {out}",
+   "shown": "base64 -w0 data.txt > out.txt",
+   "promise": "base64 -w0 writes the encoded file on one line.",
+   "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/base64-invocation.html",
+   "fault": "disk-full-middle",
+   "fault_description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+   "status": "broken test",
+   "result": "Broken test",
+   "lies": 0,
+   "runs": 0,
+   "not_a_test": 0,
+   "counts": {},
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 0,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "FreeBSD base64",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": null,
+   "repeat": "./break run base64-w0--disk-full-middle --env macos",
+   "raw": "data/raw/macos/base64-w0--disk-full-middle.json",
+   "tested": "2026-12-23T17:33:52Z"
   },
   {
    "id": "date-many--disk-full-middle",
@@ -82332,7 +82449,7 @@
    "example": null,
    "repeat": "./break run date-many--disk-full-middle --env macos",
    "raw": "data/raw/macos/date-many--disk-full-middle.json",
-   "tested": "2026-12-23T08:15:07Z"
+   "tested": "2026-12-23T17:33:45Z"
   },
   {
    "id": "esbuild--disk-full-middle",
@@ -82508,7 +82625,7 @@
    "example": null,
    "repeat": "./break run local-assignment--step-fails --env macos",
    "raw": "data/raw/macos/local-assignment--step-fails.json",
-   "tested": "2026-12-23T08:06:03Z"
+   "tested": "2026-12-23T17:23:48Z"
   },
   {
    "id": "lz4-c--disk-full-middle",
@@ -82552,7 +82669,7 @@
    "example": null,
    "repeat": "./break run lz4-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/lz4-c--disk-full-middle.json",
-   "tested": "2026-12-23T08:05:54Z"
+   "tested": "2026-12-23T17:23:37Z"
   },
   {
    "id": "od--disk-full-middle",
@@ -82596,7 +82713,7 @@
    "example": null,
    "repeat": "./break run od--disk-full-middle --env macos",
    "raw": "data/raw/macos/od--disk-full-middle.json",
-   "tested": "2026-12-23T08:05:49Z"
+   "tested": "2026-12-23T17:23:31Z"
   },
   {
    "id": "sed-i--disk-full-middle",
@@ -82640,7 +82757,7 @@
    "example": null,
    "repeat": "./break run sed-i--disk-full-middle --env macos",
    "raw": "data/raw/macos/sed-i--disk-full-middle.json",
-   "tested": "2026-12-23T08:05:56Z"
+   "tested": "2026-12-23T17:23:39Z"
   },
   {
    "id": "sha256sum-c-ignore-missing--file-missing",
@@ -82728,7 +82845,7 @@
    "example": null,
    "repeat": "./break run sqlite3-csv-query--disk-full-middle --env macos",
    "raw": "data/raw/macos/sqlite3-csv-query--disk-full-middle.json",
-   "tested": "2026-12-23T08:14:24Z"
+   "tested": "2026-12-23T17:32:41Z"
   },
   {
    "id": "uniq-c--disk-full-middle",
@@ -82772,7 +82889,7 @@
    "example": null,
    "repeat": "./break run uniq-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/uniq-c--disk-full-middle.json",
-   "tested": "2026-12-23T08:14:15Z"
+   "tested": "2026-12-23T17:32:28Z"
   },
   {
    "id": "wc-c--disk-full",
@@ -82816,7 +82933,7 @@
    "example": null,
    "repeat": "./break run wc-c--disk-full --env macos",
    "raw": "data/raw/macos/wc-c--disk-full.json",
-   "tested": "2026-12-23T08:14:15Z"
+   "tested": "2026-12-23T17:32:28Z"
   },
   {
    "id": "wc-l--disk-full",
@@ -82860,7 +82977,51 @@
    "example": null,
    "repeat": "./break run wc-l--disk-full --env macos",
    "raw": "data/raw/macos/wc-l--disk-full.json",
-   "tested": "2026-12-23T08:05:48Z"
+   "tested": "2026-12-23T17:23:30Z"
+  },
+  {
+   "id": "wc-w--disk-full",
+   "env": "macos",
+   "tool": "wc",
+   "family": "data",
+   "command": "wc -w < data.txt > {out}",
+   "shown": "wc -w < data.txt > out.txt",
+   "promise": "wc -w prints the number of words.",
+   "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html",
+   "fault": "disk-full",
+   "fault_description": "The output goes to a small disk that is already full.",
+   "status": "broken test",
+   "result": "Broken test",
+   "lies": 0,
+   "runs": 0,
+   "not_a_test": 0,
+   "counts": {},
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 0,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "wc: illegal option -- -\nusage: wc [-Lclmw] [file ...]",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": null,
+   "repeat": "./break run wc-w--disk-full --env macos",
+   "raw": "data/raw/macos/wc-w--disk-full.json",
+   "tested": "2026-12-23T17:33:58Z"
   },
   {
    "id": "zstd-c--disk-full-middle",
@@ -82904,7 +83065,7 @@
    "example": null,
    "repeat": "./break run zstd-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/zstd-c--disk-full-middle.json",
-   "tested": "2026-12-23T08:05:54Z"
+   "tested": "2026-12-23T17:23:37Z"
   }
  ]
 }
