@@ -96,6 +96,15 @@ def setup_noisy(ctx):
     ctx.expected = NOISY
 
 
+def setup_many_files(ctx):
+    d = os.path.join(ctx.dir, "files")
+    os.mkdir(d)
+    names = ["f%05d.txt" % i for i in range(5000)]
+    for name in names:
+        open(os.path.join(d, name), "wb").close()
+    ctx.expected = "".join(n + "\n" for n in sorted(names)).encode()
+
+
 def setup_json_file(ctx):
     import json
     value = {"items": [{"id": i, "name": "item %d" % i} for i in range(3000)]}
@@ -116,8 +125,17 @@ def writer_cases():
                 setup, checker = setup_json_file, C.JsonEquals()
             else:
                 setup, checker = (lambda e: (lambda ctx: (setup_text(ctx), setattr(ctx, "expected", e))))(expected), C.OutputEquals()
+            cures = []
+            if cid in ("awk", "grep"):
+                # BusyBox awk and grep do not report write errors; BusyBox cat does.
+                cures = [Cure(cmd.replace(" > {out}", " | cat > {out}"), "pipe through cat, which reports write errors")]
             out.append(Case("%s--%s" % (cid, fid), tool, "data", cmd, promise, url, fault, checker,
-                            setup, ver, out="out.txt"))
+                            setup, ver, out="out.txt", cures=cures))
+    for fault, fid in ((F.DevFull(), "dev-full"), (F.DiskFull(8192), "disk-full-middle")):
+        out.append(Case("ls-1--%s" % fid, "ls", "data", "ls -1 files > {out}",
+                        "ls lists the folder's entries on standard output.", COREUTILS + "ls-invocation.html",
+                        fault, C.OutputEquals(), setup_many_files, "ls --version 2>&1 | head -1", out="list.txt",
+                        cures=[Cure("ls -1 files | cat > {out}", "pipe through cat, which reports write errors")]))
     for cid, tool, cmd, decode, promise, url, ver, name in COMPRESSORS:
         setup = setup_gz_input if cid == "gunzip-c" else setup_noisy
         for fault, fid in ((F.DevFull(), "dev-full"), (F.DiskFull(8192), "disk-full-middle")):

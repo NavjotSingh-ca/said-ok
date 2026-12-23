@@ -61,7 +61,8 @@ def entry(env, rec, notes):
     e = rec.get("environment", {})
     runs = rec.get("fault_runs", [])
     ex = first(runs, lambda r: r.get("verdict") == result) or (runs[0] if runs else None)
-    note = notes.get(rec["case"], {})
+    # A note can be for one system ("id@alpine") or for every system ("id").
+    note = notes.get("%s@%s" % (rec["case"], env)) or notes.get(rec["case"], {})
     out = {
         "id": rec["case"],
         "env": env,

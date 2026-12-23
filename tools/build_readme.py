@@ -51,17 +51,35 @@ def numbers(doc):
     }
 
 
+SYS = {"ubuntu": "Ubuntu", "debian": "Debian", "alpine": "Alpine", "macos": "macOS"}
+
+
+# Faults that happen in ordinary work come first; a full disk next; the HTTP edge case last.
+FAULT_ORDER = ["http-404", "http-500", "step-fails", "input-cut", "input-byte-changed", "http-cut",
+               "dev-full", "disk-full", "disk-full-middle", "read-only-dir", "http-cut-no-length"]
+
+
+def grouped(doc, lies):
+    """One row per command and fault; the systems side by side."""
+    rows = {}
+    order = {f: i for i, f in enumerate(FAULT_ORDER)}
+    for e in sorted(doc["entries"], key=lambda x: (order.get(x["fault"], 50), x["family"], x["id"])):
+        if (e["result"] in LIES) != lies:
+            continue
+        rows.setdefault((e["shown"], e["fault"]), []).append(e)
+    return rows
+
+
 def lies_table(doc):
     rows = ["| Command | What broke | What happened | Said 0 | A check that works |",
             "| --- | --- | --- | --- | --- |"]
-    for e in doc["entries"]:
-        if e["result"] not in LIES:
-            continue
-        rows.append("| `%s` | %s | %s | %d of %d runs | %s |" % (
-            md(e["shown"]),
-            md(e["fault_description"].rstrip(".")),
+    for (shown, _), es in grouped(doc, True).items():
+        e = es[0]
+        said = "; ".join("%s %d of %d" % (SYS.get(x["env"], x["env"]), x["lies"], x["runs"]) for x in es)
+        rows.append("| `%s` | %s | %s | %s | %s |" % (
+            md(shown), md(e["fault_description"].rstrip(".")),
             md(e.get("short") or first_sentence(e.get("what_happened") or e["result"])),
-            e["lies"], e["runs"], best_cure(e)))
+            said, best_cure(e)))
     return "\n".join(rows)
 
 
@@ -72,13 +90,13 @@ def first_sentence(text):
 
 def honest_table(doc):
     rows = ["| Command | What broke | Result |", "| --- | --- | --- |"]
-    for e in doc["entries"]:
-        if e["result"] in LIES:
-            continue
-        rows.append("| `%s` | %s | %s in %d of %d runs |" % (
-            md(e["shown"]),
-            md(e["fault_description"].rstrip(".")), e["result"],
-            e["counts"].get(e["result"], 0), e["runs"]))
+    lying_keys = set(grouped(doc, True))
+    for key, es in grouped(doc, False).items():
+        res = "; ".join("%s: %s in %d of %d runs" % (SYS.get(x["env"], x["env"]), x["result"].lower(),
+                                                       x["counts"].get(x["result"], 0), x["runs"]) for x in es)
+        if key in lying_keys:
+            res += " (said 0 on another system, see above)"
+        rows.append("| `%s` | %s | %s |" % (md(key[0]), md(es[0]["fault_description"].rstrip(".")), res))
     return "\n".join(rows)
 
 
