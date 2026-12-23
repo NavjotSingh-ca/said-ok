@@ -49,9 +49,12 @@ class ShellLimit(F.Fault):
         ctx.command_prefix = "ulimit -%s %d; " % (self.flag, self.value)
 
     def proof(self, ctx, run):
-        # Only failures on the command's own files count, not on a runtime's own files
-        # (the JVM, for one, writes a performance file under /tmp).
-        lines = [l for l in F._lines(run["_trace"], self.evidence) if ctx.dir in l or "killed by" in l]
+        # For the size limit, only failures on the command's own files count, not on a runtime's
+        # own files (the JVM writes a performance file under /tmp). Any EMFILE counts: every open
+        # failed for lack of descriptors, and some strace builds print relative paths only.
+        lines = F._lines(run["_trace"], self.evidence)
+        if self.flag == "f":
+            lines = [l for l in lines if ctx.dir in l or "killed by" in l]
         return bool(lines), lines[:3]
 
 
