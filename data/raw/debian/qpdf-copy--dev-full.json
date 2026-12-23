@@ -1,0 +1,468 @@
+{
+ "case": "qpdf-copy--dev-full",
+ "command": "qpdf in.pdf {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; qpdf in.pdf - | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "all 400 rows are in the PDF",
+      "done": true
+     },
+     "command": "set -o pipefail; qpdf in.pdf - | cat > out.pdf",
+     "duration_s": 0.094,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; qpdf in.pdf - | cat > /dev/full",
+     "duration_s": 0.08,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "8657  write(1</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n\", 15)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat (qpdf writes to standard output with -)",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:620f85e6dd514511cf23fca3163d3092673c576f432047ec58624062dd022cc4",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "media",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "qpdf in.pdf /dev/full",
+   "duration_s": 0.068,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8635  write(4</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n1 0 obj\\n<< /Pages 2 0 R /Type /Catalog >>\\nendobj\\n\"..., 1711) = -1 ENOSPC (No space left on device)",
+    "8635  write(4</dev/full>, \"endstream\\nendobj\\n14 0 obj\\n<< /BaseFont /Helvetica /Subtype /Type\"..., 315) = -1 ENOSPC (No space left on device)",
+    "8635  write(4</dev/full>, \"endstream\\nendobj\\n16 0 obj\\n<< /Length 176 /Filter /FlateDecode >>\"..., 248) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "qpdf in.pdf /dev/full",
+   "duration_s": 0.088,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8639  write(4</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n1 0 obj\\n<< /Pages 2 0 R /Type /Catalog >>\\nendobj\\n\"..., 1711) = -1 ENOSPC (No space left on device)",
+    "8639  write(4</dev/full>, \"endstream\\nendobj\\n14 0 obj\\n<< /BaseFont /Helvetica /Subtype /Type\"..., 315) = -1 ENOSPC (No space left on device)",
+    "8639  write(4</dev/full>, \"endstream\\nendobj\\n16 0 obj\\n<< /Length 176 /Filter /FlateDecode >>\"..., 248) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "qpdf in.pdf /dev/full",
+   "duration_s": 0.072,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8643  write(4</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n1 0 obj\\n<< /Pages 2 0 R /Type /Catalog >>\\nendobj\\n\"..., 1711) = -1 ENOSPC (No space left on device)",
+    "8643  write(4</dev/full>, \"endstream\\nendobj\\n14 0 obj\\n<< /BaseFont /Helvetica /Subtype /Type\"..., 315) = -1 ENOSPC (No space left on device)",
+    "8643  write(4</dev/full>, \"endstream\\nendobj\\n16 0 obj\\n<< /Length 176 /Filter /FlateDecode >>\"..., 248) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "qpdf in.pdf /dev/full",
+   "duration_s": 0.08,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8647  write(4</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n1 0 obj\\n<< /Pages 2 0 R /Type /Catalog >>\\nendobj\\n\"..., 1711) = -1 ENOSPC (No space left on device)",
+    "8647  write(4</dev/full>, \"endstream\\nendobj\\n14 0 obj\\n<< /BaseFont /Helvetica /Subtype /Type\"..., 315) = -1 ENOSPC (No space left on device)",
+    "8647  write(4</dev/full>, \"endstream\\nendobj\\n16 0 obj\\n<< /Length 176 /Filter /FlateDecode >>\"..., 248) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "qpdf in.pdf /dev/full",
+   "duration_s": 0.069,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8651  write(4</dev/full>, \"%PDF-1.4\\n%\\277\\367\\242\\376\\n1 0 obj\\n<< /Pages 2 0 R /Type /Catalog >>\\nendobj\\n\"..., 1711) = -1 ENOSPC (No space left on device)",
+    "8651  write(4</dev/full>, \"endstream\\nendobj\\n14 0 obj\\n<< /BaseFont /Helvetica /Subtype /Type\"..., 315) = -1 ENOSPC (No space left on device)",
+    "8651  write(4</dev/full>, \"endstream\\nendobj\\n16 0 obj\\n<< /Length 176 /Filter /FlateDecode >>\"..., 248) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T06:12:52Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "all 400 rows are in the PDF",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "280 of 400 rows missing from the PDF, first: b'Row 0120'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "qpdf in.pdf out.pdf",
+   "duration_s": 0.083,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the PDF",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "280 of 400 rows missing from the PDF, first: b'Row 0120'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "qpdf in.pdf out.pdf",
+   "duration_s": 0.068,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the PDF",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "280 of 400 rows missing from the PDF, first: b'Row 0120'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "qpdf in.pdf out.pdf",
+   "duration_s": 0.073,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the PDF",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "280 of 400 rows missing from the PDF, first: b'Row 0120'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "qpdf in.pdf out.pdf",
+   "duration_s": 0.069,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the PDF",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "280 of 400 rows missing from the PDF, first: b'Row 0120'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "qpdf in.pdf out.pdf",
+   "duration_s": 0.069,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.pdf",
+ "problems": [],
+ "programs": "qpdf -> /usr/bin/qpdf",
+ "promise": "qpdf writes a copy of the PDF.",
+ "promise_url": "https://qpdf.readthedocs.io/en/stable/cli.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:12:51Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "qpdf",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "qpdf version 11.3.0"
+}
