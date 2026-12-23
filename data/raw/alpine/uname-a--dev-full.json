@@ -1,0 +1,494 @@
+{
+ "case": "uname-a--dev-full",
+ "command": "uname -a > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; uname -a | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+      "done": true
+     },
+     "command": "set -o pipefail; uname -a | cat > out.txt",
+     "duration_s": 0.013,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; uname -a | cat > /dev/full",
+     "duration_s": 0.013,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "1964  write(1</dev/full>, \"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., 95) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "92d55c2",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:3fdf2967d4b57dccf1328abcb8a5ef0823d8f8133ba4ca027fc6353f426e1193",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "uname -a > /dev/full",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1928  writev(1</dev/full>, [{iov_base=\"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., iov_len=94}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABF6K2sC/71Wa2+iQBT9vr/ihv2irbx8oCalGxepa2qlQRu76W7ICGM7KYLLgNqH/30HChX72m6jNVEH5t5z7tx7z8zIzXIdAC+xPccFThwTTxwjesWV4IJLBxxvx7+Rh6YYeASHIDp4Lk4i1+V+l0Ba1icTZyw7tWqlIoG4Bw2Yo4DCnlgEFaQvckLhz7DHCHBoi67DTyPq8suGYilVYYbCmMawzLbR7/28N6xey+zoR92ezsZaz9DPdS2G4mXQ+4beH0Kh7wON7CuYEBeDH4BDAmyHfnBT3KRzyTj+Bhg5LvGwQH2hsSuuiAai69vI/XzWj/JVDl71F8qHKZHt+hQX3jZ9odKppWdHAcV0EVsqn5b6z2P9KN9mPjf8hdpbqX9q+kLqY3mG4U0ax8hkzH2j/71naMf5gB6Xfd411qtmzsRO1o0cJ8CUZqumIQoLnMBQ72hoTX0HqwOre9Tumvfsf9Dptu+luiSVmKFFyS1Wq1JTKYEgCKt8jA8wuZLR3KaTbCY2rmBcqyPpf+vyDHoXyDsJd9uYWw8yh7dRfVPvsKrXauuq12tKpVF9XvcJsm3WTSgsF1pD66itjdoH4pU/xWIQeR4OxIUfXMdjPrgls+b8T/OQnTp54nPLOC4Bc9ZbmqYPBttFN99Azx1eM0TpwnmvxNcezySdmypC/vNUKjtSXHKeb7aH0tyO5LYOvZuAtw66/TDzgP/QXUNq1OXyVnWXMe9IeBn8q8prbJxoyYUz1t3ITHWnmXpryP6H5llfy+uQZV9RlFSDme9hCvmowMeJTf1Bjn7jYpzFe8FlI45H2RXYaTaRVKmMJ8kVWJaf3YEZ2iIgIZ4X5Bw1Q7sj/tximxBWuR7xoiVQRBz/GuqCJEi8LJWrPLqNAgxfyzX+bBx5YQSDk1M4NXX95HQII+xAG9sAZeBY8UsQ47nYU5vVFeuaNfovj1tPyisWeHndloNT7aEtZ4id/i6ehOB76WWg+JgNElqXgR/NCtLTnGWZ+5ba7u/vJ/YsuAUJr0CK36Q9w/M8DLod7UevzbqasP699Hw1fcM6mlh23Odar23p592h/vBuRhw1xk4eovhBSvY+5s/EElH14SEKyRSr2UQyXsWMKfe711B/bQ1/ATtp1CIzDQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "uname -a > /dev/full",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1935  writev(1</dev/full>, [{iov_base=\"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., iov_len=94}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABF6K2sC/71WbW+iQBD+fr9iwn2xV3kt+JIULx7SnqkVgzZ66V0IwtJuimBY0L7+91soVKxtr9doTdSFnXme2Zl5dldsHsgA6Bo5C1Rh+CkO+KlNLpkqnDP5gGGd9DcJ7BkC1oYW8C5a8F7i+8yfKgjXdc9zPFE6QHJdAP4bNGBhRwS+8XuggvBFzCjCOQooAYod3nfZWUJ89rpRs2oyN7fjlMawzI7R7/26N6xe2zzWj7o9nY61nqFPdC2FYkXQ+4beH0GlHwJJnEvwsI8gjMDFEXLiMLrZW6fz8TT9Rsh2fRwgjoRcY1dcCYl4P3Rs//NZP8p3cPiqPye1ciLHDwmqvG36QqVzy8BJIoLIMrWsfVrqP4/1o3zr+Vzz55S3Uv/c9IXUp/KM45s8jrFJmftG/0fP0E7KAT0te9I1VqumztjJ1m27boQIKVZNYjuuMBxFvSOxNQtdpA6t7lGna97T/+Fxt3Mv1AWhSg0tgm+RKgvNWhU4jnsox/gIUyoZKW062Wbiua7SVBqO8L912YDeBfJOwt025taDLOGtVd/Uj2nVFWVV9bpSO2jIm3X3bMeh3WTHUqU9so462rhzyF+GM8RHSRCgiF+G0VU6ZtHUv5IDyW3RU6dMPLGMkypQZ72tafpwuF108w300uE1twlZuu+V+MpjQ9KlqT0of55LZUeKy87z9faoT7cjua1D7ybgrYNuP8wy4D901xAadVHaqu4K5h0Jr4B/VXnK2omWXThT3Y3NXHeaqbdH9H9knvW1sg5p9mu1Wq7BwreVQz4p8GliXX9Qol+7GBfxnjPFiGHt4grcQIrgNutTL7sCi+LGHZiiLSMco0VFLFFTtDscLiy6CSGV6eEguQZiYze8gjoncAIrCpLM2rdJhOCrpLBn0ySIExieDmBg6vrpYARj5EIHOQASMLT4VUjxfBSoTfmBds0K/XfArCbFBxq4tGrL4UB7bMu5TU9/H3kxhEF+Gdh7ygaOrYsoTOYV4XnOisx9z2339/czexrcEseXIKRv8p5hWRaG3WPtZ69DuxrT/r0IQjV/QzsaW07a51qvY+mT7kh/fDfHrppiZw9J+iBkex/1p2JJiPr4kMR4htRiIhs/pIw597vXIL+2hr+84X0EMw0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "uname -a > /dev/full",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1942  writev(1</dev/full>, [{iov_base=\"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., iov_len=94}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABF6K2sC/71WbW+iQBD+fr9iwn2xV3mzipoULx5Sz9SKQZv20ruQFda6KYJhQfv6329BUKxtr9doTdSFnXme2Zl5dleul2UAfIvtOS5w4oh44gjRCVeEKy4dcLwd/0YemmLgETRAdPBcHEeuy/0pgnRbHY/tmoNQfYQkEL9BDeYooPBNPAAVpC9yQuHPsMcIcGiLrsNPI+rytzXFUsrCDIUxjWGZLaPX/fVoWN2m2dZPOl2djbWuoV/qWgzFy6D3DL03hELPBxrZExgTF4MfgEMCbId+cHewSeeSUfwNMHJc4mGB+kJtX1wRDUTXt5H7+awf5Ts6ftVfKDVSItv1KS68bfpCpVNLz44CiukitlQ+LfWfx/pRvs18bvgLlbdS/9z0hdTH8gzDuzSOC5Mx94zej66hneYDWi37smOsV82ciZ2sGzlOgCnNVk1DFBY4gaE+0NCa+g5WB1bnpNUxH9n/oN1pPUpVSSoyQ4uSe6yWpbpSBEEQnvIxLmFyJaO5TSfZTJx6pY4dBvW/ddmC3gfyXsLdNebOg8zhbVTf1Nus6pXKuurVinJUK2/XfYxsm3UTCkuF5tA6aWkXrWNx4k+xGESehwNx4Qc38ZiX5OmNbE+iBjt18sSXlnFaBOasNzVNHwx2i26+gZ47vGaI0oXzXomvPbYknZs6gPznuVT2pLjkPN9sj8p4N5LbOfR+At456O7DzAP+Q3c1qVaVSzvVXca8J+Fl8K8qr7RxoiUXzlh3F2aqO83Um0P2PzTPe1pehyz7iqKkGsx8GynkSoGriU39QY5+42KcxXvFZSOOR9kVuC4fSQpSRuPkCizLW3dghrYISIjnBTlHzdAeiD+32CaEVa5LvOgWKCKOfwNVQRIkXpZKZR7dRwGGr6UKfz6KvDCCwVkf+qaun/WHcIEdaGEboAQcK34RYjwXe2q9/MS6Zo3+2+PWk/ITC7y0bstBX1u25Qyx09/F4xB8L70MHKyyQULrOvCjWUF6nrMsc99T28PDw8SeBbcg4QSk+E3aMzzPw6DT1n52W6yrCevfa89X0zeso4llx32udVuWftkZ6st3M+KoMXbyEMUPUrL3MX8mloiqy4coJFOsZhPJ+ClmTLnfvQb5tTX8BXuwePIzDQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "uname -a > /dev/full",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1949  writev(1</dev/full>, [{iov_base=\"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., iov_len=94}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABF6K2sC/71WbXOaQBD+3l+xQ7+YROBARTJT0kmRWCdWHDSTdNoOc8KZ3BTB4UDTNv73HggR89aX0TijHtzu8+zt7nN3ynFTByC3xFuQmiBPaChPMLsR6vBFKAaC6GW/aYhnBEQMJyD7ZCFP0yAQvtUB3banU+I32zrCCgL5EHRY4JjBoXwABqA3Sk4RzUnICUjiyYEvzlIWiLe65mpNaY6TjMZ2nY496H++s93+qdO1znp9i4/Nvm1dWWYGJSpgDWxrMIbaIAKWejcwpQGBKAafxsRLovjHwTZdQCfZNybYD2hIJBZJ+r64UhbLQeTh4PVZ/5ev8e5Zf0k9KYi8IGKk9rLpE5UuLEMvjRlhy8xSe7XUvx7r//Jt53PLX2q9lPqHpk+kPpNnkvwo4rh0OPPAHnzo2+Z5NaD7ZV/17M2quTP18nVj348JY+WqWYKTmiBx1F8scWeRT4yR2zvr9Jw7/j/q9jp3qI1QnRu6jP4kRhMda3WQJGlVjXENUykZq2w6681kQghWGir617o8gt4H8l7C3TXmzoOs4G1V37G6vOqt1qbq7ZbW0JuP6z7Fnse7CSdq7XTsnnXMy847+SaaETlOw5DE8jKKv2djsdVQGsoMLU74qVMlvnLt8zpwZ+vUNK3RaLfozgvolcNrjhlb+n8r8Y3HI0lXpg6g+nkolT0pLj/Pt9tDVXYjuZ1D7yfgnYPuPswq4B90pyO9rag71V3JvCfhlfDPKu9460TLL5yZ7i6dQnemY52O+f/YuRiYVR3y7GuaVmiw9D0pIO8VeD+xrT+o0G9djMt4vwjlSBBxeQVuaRPcaKqTaX4FVpRHd2COtoxpQhY1pULN0X7RaOHyTYgYQp+G6S0wTP3oO7QlJCFRQWpTxD/TmMBbtSVeTNIwSWH0aQhDx7I+DcdwSXzoEA9ABYEXvw4ZXkBC47i54l2zQf8aCptJZcUDVzdtORqa67acY376B2SaQBQWl4GD+2zQxL2Oo3ReQw9zVmbufWF7dHSU2/PgljS5AZS9KXpGFEUY9brmx36HdzXl/XsdRkbxhnc0db2sz81+x7WuemNr/W5OfSPDzh/S7AHlex/352JJmbF+SBM6I0Y5kY9XGWPB/ddr0J9bw28p0YGNMw0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 95 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "uname -a > /dev/full",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1956  writev(1</dev/full>, [{iov_base=\"Linux saidok 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 \"..., iov_len=94}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABF6K2sC/71WbW+iQBD+fr9iwn2xrcBiBTUpvfSQ9kytNGjTXnoXssLSbg7BsKB9/e+3UKjYt+s1WhN1YWeeZ3Zmnt1VOqoKQK6IOyM1QR7TUB5jdinU4VwoBoLoZr9piCcERAy7IHtkJvtpEAi/64CuWr5PVE3xG8RFIG9CG2Y4ZrApb4AO6IuSU0RTEnICkrhy4ImTlAXiVVtztKY0xUlGYzl21xr0f95ZTn/PPjD3e32Tj42+ZZ6ZRgYlKmAOLHMwgtogApa6l+DTgEAUg0dj4iZRfL2xTBfQcfaNCfYCGhKJRVJ7XVwpi+UgcnHw+awf5dveedVfauwWRG4QMVJ72/SFSheWoZvGjLB5Zql9Wuo/j/WjfMv5XPKX1LdS/9T0hdRn8kyS6yKOU5szD6zB975lHFYDelz2Wc9arJo7UzdfN/a8mDBWrpolOKkJEke9ZYkziTyiD53efrdn3/H/4UGve4daCNW5ocPoDdGbqKPVQZKk+2qMDzCVkrHKppNvJi5Sx9sdTND/1uUZ9DqQ1xLuqjFXHmQFb6n6tnnAq66qi6q3VG273Xxedx+7Lu8mnDRqeyNnv2ucdnfky2hC5DgNQxLL8yj+k43F+Rz5mAXJLj91qsRnjnVYB+5s7hmGORyuFt1+A71yeE0xY3PvvRJfeDyTdGVqA6qfp1JZk+Ly83y5PTreaiS3cuj1BLxy0NWHWQX8h+7aqN1SGivVXcm8JuGV8K8qT1s60fILZ6a7U7vQnWGbeyP+P7JPBkZVhzz7mqYVGix9dwvIRwU+TizrDyr0SxfjMt5zoRwJIi6vwB3kjRW8PfbzK7CiPLsDc7R5TBMyqykVao52S6OZwzchogt9GqZXwDD1oj/QkpCERAU1miK+SWMCXxuqeDJOwySF4dExHNumeXQ8glPiQZe4AA0QePHrkOEFJNQ7zXveNQv0X6GwmFTueeCNRVsOj42HtpxifvoHxE8gCovLwMZjNmjiXMRROq2hpzkrM/etsN3a2srteXBzmlwCyt4UPSOKIgx7B8aPfpd3NeX9exFGevGGdzR13KzPjX7XMc96I/Ph3ZR6eoadP6TZA8r3Pu7PxZIy/eEhTeiE6OVEPr7PGAvud69BfW0NfwGFAlbrMw0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:36:49Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 47 bytes, expected 95 (sha256 7590f6816280a6de, expected 14199d614e8faada)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "uname -a > out.txt",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 47 bytes, expected 95 (sha256 7590f6816280a6de, expected 14199d614e8faada)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "uname -a > out.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 47 bytes, expected 95 (sha256 7590f6816280a6de, expected 14199d614e8faada)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "uname -a > out.txt",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 47 bytes, expected 95 (sha256 7590f6816280a6de, expected 14199d614e8faada)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "uname -a > out.txt",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 95 bytes (sha256 14199d614e8faada)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 47 bytes, expected 95 (sha256 7590f6816280a6de, expected 14199d614e8faada)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "uname -a > out.txt",
+   "duration_s": 0.012,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 14199d614e8faada)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "uname -> /bin/busybox",
+ "promise": "uname -a prints the system's details.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/uname-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:36:48Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "uname",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "uname: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: uname [-amnrspvio]\n\nPrint system information\n\n\t-a\tPrint all\n\t-m\tMachine (hardware) type\n\t-n\tHostname\n\t-r\tKernel release\n\t-s\tKernel name (default)\n\t-p\tProcessor type\n\t-v\tKernel version\n\t-i\tHardware platform\n\t-o\tOS name"
+}

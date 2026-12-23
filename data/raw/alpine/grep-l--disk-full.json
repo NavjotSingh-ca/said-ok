@@ -1,0 +1,511 @@
+{
+ "case": "grep-l--disk-full",
+ "command": "grep -l fox files/*.txt > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; grep -l fox files/*.txt | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+      "done": true
+     },
+     "command": "set -o pipefail; grep -l fox files/*.txt | cat > out.txt",
+     "duration_s": 0.028,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/ab618e688b4f/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+      "done": false
+     },
+     "command": "set -o pipefail; grep -l fox files/*.txt | cat > /small/ab618e688b4f/out.txt",
+     "duration_s": 0.027,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 0, after: 0",
+      "553  write(1</small/ab618e688b4f/out.txt>, \"files/f00.txt\\n\", 14)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 0,
+      "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "92d55c2",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:3fdf2967d4b57dccf1328abcb8a5ef0823d8f8133ba4ca027fc6353f426e1193",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to a small disk that is already full.",
+  "id": "disk-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/5f544b508cf8/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+    "done": false
+   },
+   "command": "grep -l fox files/*.txt > /small/5f544b508cf8/out.txt",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "512   writev(1</small/5f544b508cf8/out.txt>, [{iov_base=\"files/f00.txt\", iov_len=13}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "512   writev(1</small/5f544b508cf8/out.txt>, [{iov_base=\"files/f01.txt\\nfiles/f02.txt\\nfiles/f03.txt\\nfiles/f04.txt\\nfiles/f0\"..., iov_len=406}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0,
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAAB6K2sC/72Z72+iSBiAv99fMfGT7SrwvgpqsvbSU9oza/Si3bSb3QuhOLbkqBhA6/bH/36DpRXH6rSdsU2qMMy87zMMMw+CCUAIoQvqzWmxoF/6E/3Sja8LJfKzkG0Uyl76eRXRKSkHZBwuyNgPaKwfaskiIUdEj2/cINDNsVmtXppG3RvX9XCWpEcL/5aIsaiNxyPPMC9dr2YQ/ZDUydyNYnKoH5AmMf4wlwzhlE4YAU08PRiVb2ZxUF7ULceqalM3STn6zqDd73V/PPSd7vHg1D7pdG223er27Qu7lYYqA7F7fbt3Roq9kMQz73pJSsKIjPyIekkY/T5YTxf4l+l/RN1R4E+oFodafV+5ZnGkB6HnBp+f9aP5Kl+3ttfwKEvkBWFMi7urvjLSWc2JN4tiGt+mNa1PO/Wfl/Wj+dbP51p7zdx16vmqr5z6EZ3rSfI74zgfsMy9fu+vbr/1LQ/00u2LTn/Va9bY95b9dkejiMbxc6/jxE2KBY1FvY8T5yYc0ebQ6Zy0O4MH9j087bQfjJphlFhFJ/bvaLNqNKwS0TTtMc/4FCY3ZHFuVVouJmP06IhWLOO947IReh+R94KrOqZyyFy8tdEf2Kds1E1zNeo106rUq5vjPnY9j11NboLF4zPnpN06b3/Vr8MbqkezyYRG+m0Y/Zdulx28s6L5XfWIaSmf+MLpfysR1tg+brXs4VBt9MGO6Dl5Td04vh29dYqvWmxM6dyhA5L/49M+2ViYkW2xqWi3zvqDH1n2nf3Xl3E3sN7SZnM672lVSG9K1q9gNNWsCqoj7wVXdUzlkLl4glWhbtRrgEpXhSzxnlaFLPq2VQFXq8KO2+N0zp4PsjnbGtjHZ+z7bPC918rPYTYYlmVlc3Z7tKMs7ctU3VE1j7l2959162ch2yiUg/ST3fUvv5ZLzdgwMvqXAuALkC+o8AVVvsDkCyy+oMYX1PmCBlcAPCnwpMCTAk8KPCnwpMCTAk8KPCnwpMiTIk+KPCnypMiTIk+KPCnypMiTYiP/S86smTXPbFyOl7/k2CTifsohp6XVtfKand7uoedAzxf5beQndF6EnVc5u47v/XDuMIPT5gZQeiSgkyZUHtnytKr3a5I/+Mg6jqvlb/hP62n5m7rsJjig44SEk+ye+ICfgO/p1/YTCKpOILy6Sryn7XZIVAWJEpAogKyogqxIQFYEkFVVkFUJyKoA0lQFaUpAmgJISxWkJQFpCSBrqiBrEpA1AWRdFWRdArIugGyogmxIQDZ2Q4IqG4LxcUgQGAdUGQckjAMC44Aq44CEcUBgHFBlHJAwDgiMA6qMAxLGAYFxQJVxQMI4IDAOqDIOSBgHBMYBVcYBCeOAwDigyjggYRwQGAdUGQckjAMC46Aq46CEcVBgHFRlHJQwDgqMg6qMgxLGQYFxUJVxUMI4KDAOqjIOShgHBcZBVcZBCeOgwDioyjgoYRwUGAdVGQcljIMC46Aq46CEcVBgHFRlHJQwDm4aR+Jp3HLR/TVZe4Sz2q2s71bXdwuapq0e1VUNa+1BXu97t7s6anzgQR5d+IlzFYWzadFYfwe3ehf3Z1b3y5cvy/p0RG795JoYaUn2mqFcLpNh57T1d7dN7mPfif2rSdjMSkqElXjpm5FWt+3YF50z+6ls6o+aZvpOhG3P2DYYy9dkrHniJrO4+bQzS/wb2nw+sNx+TBNmqd/aBdjahf8By+RTHyMkAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/08554f89b34b/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+    "done": false
+   },
+   "command": "grep -l fox files/*.txt > /small/08554f89b34b/out.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "520   writev(1</small/08554f89b34b/out.txt>, [{iov_base=\"files/f00.txt\", iov_len=13}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "520   writev(1</small/08554f89b34b/out.txt>, [{iov_base=\"files/f01.txt\\nfiles/f02.txt\\nfiles/f03.txt\\nfiles/f04.txt\\nfiles/f0\"..., iov_len=406}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0,
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAAB6K2sC/72Z70+jSBiAv99fMemn6lrgfQuUJlsvXotus017qW50s3shSKdKDksD1B+n/u83IFo61Y46oya2MAzvPMPMvA8FC9qEEHpNg0tar+mn4Uw/9dPz2g75VSs3ao0g/zxL6Jw0IjKNr8k0jGiqb2vZdUZ2iZ5e+FGkG45lmVOnfdo0T/V4keVHa//sEOO6NZ0GTssxzcAwiL5NHHLpJynZ1rdIhxh/WAVDPKczRkCzQI8mjYtFGjWuHduzTW3uZznHyBv3RsPBz7uRN9gbH7j7/YHLtruDkXvidvNQDSDucOQOj0h9GJN0EZwXpCROyCRMaJDFyc3WanNReJr/J9SfROGMammsOR/V1iJN9CgO/OjzW31ve82vL56v4W7ZUBDFKa1vrvrMSJc1Z8EiSWl6lde0P+3Sf16r721v9XqunK9Zmy49X/WZSz+hl3qW3ZQcx2PW8nA0/Gsw6n6vAj11+6Q/WvaanRwGRb/9ySShafrY6zTzs3pNY1Fv08y7iCe0c+j193v98R37Pjzo9+6MlmHssIpeGv5HO6bRtneIpmn3VcaHMJUhSytZqUgmUx9YsjHAeOu4rIX+iMgfgqs6pnLISryV0R+7B2zULWs56i3Lbjrm+rhP/SBgs8nPsL535O33use9r/p5fEH1ZDGb0US/ipN/8+2GdxFa5oTe7DItVRs+8Ubfdwg72d3rdt3DQ7XRxxuiV+Q199P0avLaJb48Y21JVw5tkeof3+yDjYUtsi22FN3u0Wj8s2x9Y//1Iu4a1mvOWV/OH5QV8puSlRlsTg01WUF15A/BVR1TOWQlniArOIbTAlSaFcqGPygrlNFfyApoLLPChtvjfM0ej8s12x27e0fs+2j8Y9itrmE2GLZtl2v25Wi7ZbNPS3VD1Srmyt1/2a1ftXKj1ojyT3bXX3wVqYbNh5L+qQD4AuQLmnyByRdYfIHNF7T4AocvaHMFwJMCTwo8KfCkwJMCTwo8KfCkwJMCT4o8KfKkyJMiT4o8KfKkyJMiT4o8Kbarv+Rsawq+459Oi19yANxPucq85+fKc3Z6vYceAz1O8qskzOhlHTbOcjaPb8P40mMGp501oPxIRGcdaN6z9LSs93tWPXjPOo7L9Hf4d/ch/c19dhMc0WlG4ll5T7zFL8C39OvlCwiqLiA8myXecu7LkKgKEiUgUQDZVAXZlIBsCiBNVZCmBKQpgLRUQVoSkJYA0lYFaUtA2gLIlirIlgRkSwDpqIJ0JCAdAWRbFWRbArK9GRJU2RCM90OCwDigyjggYRwQGAdUGQckjAMC44Aq44CEcUBgHFBlHJAwDgiMA6qMAxLGAYFxQJVxQMI4IDAOqDIOSBgHBMYBVcYBCeOAwDigyjggYRwQGAdVGQcljIMC46Aq46CEcVBgHFRlHJQwDgqMg6qMgxLGQYFxUJVxUMI4KDAOqjIOShgHBcZBVcZBCeOgwDioyjgoYRwUGAdVGQcljIMC46Aq46CEcXDdOBJP44qk+3u28ghnudtc3TVXd2uapi0f1ZmGvfIgb/hjMFgeNd7xII9eh5l3lsSLed1YfQe3fBf3Z1n3y5cvRX06IVdhdk6MvKR8zdBoNMhh/6D7bdAjt2nopeHZLO6UJTuElQT5m5HuoOe5J/0j96FsHk46LHaxvWDbYBgPO/nLlUXaKY9k4QXtPB4otu/zBsumX9mFou7zXfgfTIBQoCMkAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/7c46273255ee/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+    "done": false
+   },
+   "command": "grep -l fox files/*.txt > /small/7c46273255ee/out.txt",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "528   writev(1</small/7c46273255ee/out.txt>, [{iov_base=\"files/f00.txt\", iov_len=13}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "528   writev(1</small/7c46273255ee/out.txt>, [{iov_base=\"files/f01.txt\\nfiles/f02.txt\\nfiles/f03.txt\\nfiles/f04.txt\\nfiles/f0\"..., iov_len=406}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0,
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAAB6K2sC/72Z70/iSBiAv99fMeETutD2faE/SBYvHlSXLIELutHN7oXUMmhzlZK2KJ76v9+0VimDMuqMmgjtdOZ9n+l05imtiTYhhC6pf0WrFf0smOlnXnJRqZFflWKjUvezz/OYzkk9JNNoSaZBSBN9V0uXKdkjenLphaFu+00L7QaaJqV6tEizo5V/asRY2tOpb7QAqeUbRN8lDrny4oTs6jukTYw/zJwhmtMZI6Cpr4eT+uUiCetLxxpbTW3upRnHcDzqDgf9n3fDcX9/dOge9Pou2+70h+6p28lC1YG4g6E7OCbVQUSShX+Rk5IoJpMgpn4axTc76+nC4Cz7j6k3CYMZ1ZJIcz4q1yKJ9TDyvfDzs743X+Pri+013CsS+WGU0Or2qs+MdFFz5i/ihCbXWU3r007952V9b77187nWXjO3nXq+6jOnfkKv9DS9KThORizzYDj4qz/sfC8DPXX7tDdc9Zo1Dvy8395kEtMkeex1knpptaKxqLdJOr6MJrR9NO4ddHujO/Z9dNjr3hm2YdRYxXES/EfbTaNl1YimafdlxocwpSFLSqtSvphMqUVZoDPjreOyEfojIn8IruqYyiFL8dZGf+QeslE3zdWo26bVcJqb4z71fJ9dTV6K1f3j8UG3c9L9ql9El1SPF7MZjfXrKP43266fm/Mz5/zG2WNaKic+HQ+/1whr7O53Ou7Rkdrooy3RS/Kae0lyPXntFF+12JjSpUM7pPzHp32wsTAj22JT0e0cD0c/i+xb+6/ncTewXtNmczp/0KqQ3ZSUr2BrOvXUrAqqI38IruqYyiFL8QSrgmM4NqDSVaFI/EGrQhH9pVXBWa0KW26Pszl7MirmbGfk7h+z7+PRj0GnPIfZYFiWVczZl6PtFWmfpuqWqmXMtbv/olu/KsVGpR5mn+yuP//Kl5qpYRT0TwXAFyBf0OALmnyByRdYfIHNFzh8QYsrAJ4UeFLgSYEnBZ4UeFLgSYEnBZ4UeFLkSZEnRZ4UeVLkSZEnRZ4UeVLkSbFV/iVn+RY4Ezyb5r/kAPifcg6npdW18pydXu+hx0CPF/l1HKT0qgpbr3J2Hd8G0dWYGZy2N4CyIyGdtaFxz5anVb3fs/LBe9ZxXC1/R393Hpa/ucdugkM6TUk0K+6Jd/gJ+JZ+vXwCQdUJhGdXibe0fRkSVUGiBCQKIBuqIBsSkA0BZFMVZFMCsimANFVBmhKQpgDSUgVpSUBaAkhbFaQtAWkLIB1VkI4EpCOAbKmCbElAtrZDgiobgvF+SBAYB1QZBySMAwLjgCrjgIRxQGAcUGUckDAOCIwDqowDEsYBgXFAlXFAwjggMA6oMg5IGAcExgFVxgEJ44DAOKDKOCBhHBAYB1QZBySMAwLjoCrjoIRxUGAcVGUclDAOCoyDqoyDEsZBgXFQlXFQwjgoMA6qMg5KGAcFxkFVxkEJ46DAOKjKOChhHBQYB1UZByWMgwLjoCrjoIRxUGAcVGUclDAObhpH4mlcvuj+nq09wlntNtZ3m+u7FU3TVo/qmoa19iBv8KPfXx013vEgjy6DdHweR4t51Vh/B7d6F/dnUffLly95fToh10F6QYyspHjNUK/XyVHvsPOt3yW3STBOgvNZ1C5KaoSV+NmbkU6/O3ZPe8fuQ9k8mLRZ7Hx7wbbByF+Tseaply6S9sPOIg0uafvxQL59nyUsUr+2C/aLXfgf0sOgTyMkAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/5cfd309cf055/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+    "done": false
+   },
+   "command": "grep -l fox files/*.txt > /small/5cfd309cf055/out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "536   writev(1</small/5cfd309cf055/out.txt>, [{iov_base=\"files/f00.txt\", iov_len=13}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "536   writev(1</small/5cfd309cf055/out.txt>, [{iov_base=\"files/f01.txt\\nfiles/f02.txt\\nfiles/f03.txt\\nfiles/f04.txt\\nfiles/f0\"..., iov_len=406}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0,
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAAB6K2sC/72ZYU+jSBiAv9+vmPRTXS3wvgVKk60Xr0W32aa9VDe62b00FKYrOSwNUHVP/e83IFo61Y46o020wzC87zMMMw8Fq2kRQug19S9pvaZPw7k+9dLz2h75USsLtYaf//+V0AVpRGQWX5NZGNFU/6Rl1xnZJ3p64UWRbvmzoGm0/ZlhWXq8zPK9tX/2iHHdmrFP0HIQAoPon4hDLr0kJZ/0HdIhxh9WwRAv6JwR0MzXo6BxsUyjxrVjT2xTW3hZzjGajHuj4eD77WgyOBgfuYf9gcvK3cHIPXO7eagGEHc4cocnpD6MSbr0zwtSEickCBPqZ3Hye2c9XRRO87+EekEUzqmWxprzXrmWaaJHse9FH5/1rfman589XsP9MpEfxSmtb2/6xEiXLef+MklpepW3tD/s1H9c1rfmWz+fa8dr1rZTzzd94tQH9FLPst8lx+mYZR6Ohn8NRt2vVaDHbp/1R6tes4NDv+i3FwQJTdOHXqeZl9VrGot6k2aTizigneNJ/7DXH9+y7+Ojfu/WaBnGHms4ScP/aMc02vYe0TTtrsp4H6YyZGllVSoWExqYhtOc+sZrx2Uj9HtEfhdc1TGVQ1birY3+2D1io25Zq1FvWXbTMTfHfeb5PruavAzrByeTw173tPdZP48vqJ4s53Oa6Fdx8m9ebsSpcR43TXOfaama+Gwy+rpH2MHuQbfrHh+rjT7eEr0ir4WXplfBS6f46oiNKV3ZtUOqHz7tvY2FGVmJTUW3ezIafy+zb+2/XsTdwHrJMZvT+Z1WhfymZP0K9qZqVgXVkd8FV3VM5ZCVeIJVwTGcFqDSVaFM/E6rQhn9uVXBXq0KW26P8zl7Oi7nbHfsHpyw75Pxt2G3OofZYNi2Xc7Z56Ptl2kfp+qWplXMtbv/sls/amWh1ojy/+yuv/gqlpqZYZT0jxXAVyBf0eQrTL7C4itsvqLFVzh8RZurAJ4UeFLgSYEnBZ4UeFLgSYEnBZ4UeFLkSZEnRZ4UeVLkSZEnRZ4UeVLkSbFd/SVn+lN0gtZ0VvySA+B/ytmcllbXylN2ermHHgI9XORXSZjRyzpsvcrZdXwTxpcTZnDa2QDK90R03oHmHVueVu1+zqs771jHcbX8Hf/dvV/+Fh67CY7oLCPxvLwn3uEn4Gv69fwJBFUnEJ5cJV5z7POQqAoSJSBRANlUBdmUgGwKIE1VkKYEpCmAtFRBWhKQlgDSVgVpS0DaAsiWKsiWBGRLAOmognQkIB0BZFsVZFsCsr0dElTZEIy3Q4LAOKDKOCBhHBAYB1QZBySMAwLjgCrjgIRxQGAcUGUckDAOCIwDqowDEsYBgXFAlXFAwjggMA6oMg5IGAcExgFVxgEJ44DAOKDKOCBhHBAYB1UZByWMgwLjoCrjoIRxUGAcVGUclDAOCoyDqoyDEsZBgXFQlXFQwjgoMA6qMg5KGAcFxkFVxkEJ46DAOKjKOChhHBQYB1UZByWMgwLjoCrjoIRxcNM4Ek/jikX353ztEc5qs7m+aa5v1jRNWz2qMw177UHe8NtgsNprvOFBHr0Os8mvJF4u6sb6O7jVu7g/y7a7u7tFexqQqzA7J0ZeU75maDQa5Lh/1P0y6JGbNJyk4a953Clr9gir8fM3I91Bb+Ke9U/c+7pFGHRY7KK8ZGUwitdk7PDMy5Zp535jmYUXtPOwoyjf5QnL1C/tgvVsF/4H4C65diMkAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/7b118db45634/out.txt holds 0 bytes, expected 420 (sha256 e3b0c44298fc1c14, expected 4476207607ebbe1a)",
+    "done": false
+   },
+   "command": "grep -l fox files/*.txt > /small/7b118db45634/out.txt",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "544   writev(1</small/7b118db45634/out.txt>, [{iov_base=\"files/f00.txt\", iov_len=13}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "544   writev(1</small/7b118db45634/out.txt>, [{iov_base=\"files/f01.txt\\nfiles/f02.txt\\nfiles/f03.txt\\nfiles/f04.txt\\nfiles/f0\"..., iov_len=406}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0,
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAAB6K2sC/72ZYXOiOBiAv9+vyPjJtgq8ERBn1t70lPacdfRG3Wl3dm8YxNhyR8UFtPba/vcLlFaM1bRN2s5UISTv+4SQPAiGXkMIkRXxlqRcUsf+TB278VWpgn6U8o1S1Us/LyMyR9UATcMVmvoBidVDJVkl6Bip8bUbBGp9DGBNxrph1nQ1XCTp0dLfFaSt6tOpNyamVTNAQ+ohstDSjWJ0qB6gJtJ+MzKGcE5mlIAknhpMqteLOKiuLNMxdWXuJilH3xm0+73u9/u+0z0ZnNmnna5Nt1vdvn1ht9JQVUB2r2/3RqjcC1G88K4yUhRGaOJHxEvC6PZgM13gj9P/iLiTwJ8RJQ4V66NyLeJIDULPDT4/63vz1b7sbK/g4zyRF4QxKe+v+sJI5zVn3iKKSXyT1jQ/7dR/Xtb35ts8nxvtFWPfqWervnDqJ2SpJsltznE+oJl7/d4f3X7raxHoudsXnf6617Sx72X9dieTiMTxU6/jxE3KJYVGvYsT5zqckObQ6Zy2O4N7+j0867TvtbqmVWhFJ/b/I01da5gVpCjKQ5HxMUxhyOLCqpQvJvWxDmZDe+u4bIX+iMgfgis7pnTIQryN0R/YZ3TUDWM96nUqCEvfHvep63n0anITXD4ZOaft1nn7i3oVXhM1WsxmJFJvwujfdLt6Gy3r/6y8X8dUS8XEF07/awXRxvZJq2UPh3KjD/ZEL8hr7sbxzeS1U3zdYmtKFw4doOIfm/bRxtyMdItORbs16g++59n39l/N4m5hvabN9nT+oFUhvSnZvIINS86qIDvyh+DKjikdshCPsypYmlUHLHVVyBN/0KqQR9+1KujrVWHP7XE6Z88H+ZxtDeyTEf0eDb71WsU5TAfDNM18zu6OdpynfZ6qe6oWMTfu/vNu/SjlG6VqkH7Su/7sK1tqppqW0z8XAFuA2YIaW6CzBQZbYLIFdbbAYgsaTAGwpMCSAksKLCmwpMCSAksKLCmwpMCSYpYUs6SYJcUsKWZJMUuKWVLMkmKWFDeKv+SIV9OmUzKeZr/kANifcjqjpfW18pKdXu+hp0BPF/lN5CdkWYa9Vzm9ju/8cOlQg5PmFlB6JCCzJtQe6PK0rvdzVjz4QDuO18vf8K/W4/I3d+lNcECmCQpn+T3xATsB39Kv3ScQZJ1AeHGVeEvb3ZBYFiQWgMQcyJosyJoAZI0DqcuC1AUgdQ6kIQvSEIA0OJCmLEhTANLkQNZlQdYFIOscSEsWpCUAaXEgG7IgGwKQjf2QIMuGoL0fEjjGAVnGAQHjAMc4IMs4IGAc4BgHZBkHBIwDHOOALOOAgHGAYxyQZRwQMA5wjAOyjAMCxgGOcUCWcUDAOMAxDsgyDggYBzjGAVnGAQHjAMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBxMMc4WJZxsIBx8LZxBJ7GZYvuz9nGI5z1bm1zV9/cLSmKsn5Up2vmxoO83rdud31Ue8eDPLLyE+cyChfzsrb5Dm79Lu73vO7R0VFWn0zQjZ9cIS0tyV8zVKtVNOyctf7sttFd7DuxfzkLm3lJBdESL30z0uq2HfuiM7Ify+b+pEljZ9sLug1a9pqMNk/cZBE3H3cWiX9Nmk8Hsu2HNGGe+rVdqO3swv/qT/8mIyQAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:36:32Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 210 bytes, expected 420 (sha256 6f71fa3fb69d50d8, expected 4476207607ebbe1a)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "grep -l fox files/*.txt > out.txt",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 210 bytes, expected 420 (sha256 6f71fa3fb69d50d8, expected 4476207607ebbe1a)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "grep -l fox files/*.txt > out.txt",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 210 bytes, expected 420 (sha256 6f71fa3fb69d50d8, expected 4476207607ebbe1a)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "grep -l fox files/*.txt > out.txt",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 210 bytes, expected 420 (sha256 6f71fa3fb69d50d8, expected 4476207607ebbe1a)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "grep -l fox files/*.txt > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 420 bytes (sha256 4476207607ebbe1a)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 210 bytes, expected 420 (sha256 6f71fa3fb69d50d8, expected 4476207607ebbe1a)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "grep -l fox files/*.txt > out.txt",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 4476207607ebbe1a)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "grep -> /bin/busybox",
+ "promise": "grep -l prints the names of the files that match.",
+ "promise_url": "https://www.gnu.org/software/grep/manual/grep.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:36:32Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "grep",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "grep: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: grep [-HhnlLoqvsrRiwFE] [-m N] [-A|B|C N] { PATTERN | -e PATTERN... | -f FILE... } [FILE]...\n\nSearch for PATTERN in FILEs (or stdin)\n\n\t-H\tAdd 'filename:' prefix\n\t-h\tDo not add 'filename:' prefix\n\t-n\tAdd 'line_no:' prefix\n\t-l\tShow only names of files that match\n\t-L\tShow only names of files that don't match\n\t-c\tShow only count of matching lines\n\t-o\tShow only the matching part of line\n\t-q\tQuiet. Return 0 if PATTERN is found, 1 otherwise\n\t-v\tSelect non-matching lines\n\t-s\tSuppress open and read errors\n\t-r\tRecurse\n\t-R\tRecurse and dereference symlinks\n\t-i\tIgnore case\n\t-w\tMatch whole words only\n\t-x\tMatch whole lines only\n\t-F\tPATTERN is a literal (not regexp)\n\t-E\tPATTERN is an extended regexp\n\t-m N\tMatch up to N times per file\n\t-A N\tPrint N lines of trailing context\n\t-B N\tPrint N lines of leading context\n\t-C N\tSame as '-A N -B N'\n\t-e PTRN\tPattern to match\n\t-f FILE\tRead pattern from file"
+}

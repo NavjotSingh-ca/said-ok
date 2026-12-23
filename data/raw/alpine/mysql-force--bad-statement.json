@@ -1,0 +1,506 @@
+{
+ "case": "mysql-force--bad-statement",
+ "command": "mysql --force {db} < schema.sql",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "mysql {db} < schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 1500 rows, orders has 500 rows",
+      "done": true
+     },
+     "command": "mysql run_ab6798ffd5ae < schema.sql",
+     "duration_s": 0.58,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+     "stderr_bytes": 103,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+      "done": false
+     },
+     "command": "mysql run_1c2a825b7baf < schema.sql",
+     "duration_s": 0.29,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+      "2921  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql run_1c2a825b7baf < schema.sql\"], 0x7fffc75bb060 /* 10 vars */) = 0",
+      "2922  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-wpww9_9y/schema.sql>"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+     "stderr_bytes": 256,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "leave out --force, so mysql stops and fails at the first error",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:8be6699b36441f6ebba5dd6abf4be80d1f0dce259de052d5f5be8523aeb33fa9",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_45e8f0f5252c < schema.sql",
+   "duration_s": 0.579,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "2895  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_45e8f0f5252c < schema.sql\"], 0x7fff2ecff3d0 /* 10 vars */) = 0",
+    "2896  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-e0yax6ic/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 256,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_f94224551b97 < schema.sql",
+   "duration_s": 0.565,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "2900  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_f94224551b97 < schema.sql\"], 0x7ffcf7eeca20 /* 10 vars */) = 0",
+    "2901  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-2qk6jp4y/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 256,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_a5b07f7cd283 < schema.sql",
+   "duration_s": 0.57,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "2906  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_a5b07f7cd283 < schema.sql\"], 0x7ffd6f46d8b0 /* 10 vars */) = 0",
+    "2907  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-o53gft6d/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 256,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_976fc2ef1e05 < schema.sql",
+   "duration_s": 0.562,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "2911  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_976fc2ef1e05 < schema.sql\"], 0x7ffd259a1520 /* 10 vars */) = 0",
+    "2912  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-31_2z5zp/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 256,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIALxoK2sC/+1abW/iOBD+fr/C4kthW5I4L7ysSk89SHtoOThB97ar3ipKHaeNmhA2Dn3b7X8/GwJxQqApC7mV7iq1JHjmeTzj8XgmqdyEEAD8iNE9LpfEa2csXpvktnQErkrRRamK2F/viXx1QbVq+wHCIJiOjWa9ZiMZ2xBLGjgGBN1izxSoVOnLEZAe67ZtyVrThJosAfEdgBK4NwMC3okV0ALSL/KM2p/gMSXGIRJdq+pNiVt9bNSMmipMzJDRD4xhZ9Dvff4+MHqnw3P9rNvT6XW7N9Av9TaDqkKg9wd6/wKU+z4gU3QLbMfFwA+A5QQYhX7wVEnSuc41+w2wabnOGAvEFxr74pqSQHR9ZLrFs27Lpxyv1Rfkk4gIuT7B5c2iGSsdSY7RNCCYPDDJWmGuL451W76kPxP6grbJ9WnRDNdb+F4Mw6doHp+GlLk/6P/WG7Q/8BNamn3ZHcRWU2UHzew2LSvAhCysJqEZlksCRf1GQsPzLdwaGd2zTnf4nX6Ozrud71Jdko6ooEGcZ9xSpWbtCAiC8MLPcQ7DLRnhktEsm2ALwmul3pDeui4r0PtA3st0d42580lyeInVH+rndNU1LV71ulZTGurqutsmQjSazFAun14YZ532p86xeOt7WKRnzBgH4oMf3LHrqgIN+Vl7npzQ04gnvjQGH44AVdZP2219NNot+nADOnd4TUxCHqy8WzzWWNnS3FAF8D/prbKnHTc755PhUavvZsvtHHo/E+ZBXwlqDTblmtrYWVSn6fcQ2mmKtfEtL+KbK+yywzsK6o3cYoxyEqEvQz63Ij+3Zc2aNuiqtLgqRdUqu0wXrIsa1cQIW40mkuY1qrJSo8rF1qhyulAixGVHurIvmpUaqRDCLaiS5c5CdSWYsmQqXP5ccTAKniahX6yPi+Lcji3pRU57k7N5scpaZz8zAViYnwugezNR0m1zRUGJ+qo1zuWkKusjeY/djfyv9FRyUT2V/MaeajVLhxY6PCzW8UVxbseWSsWxtiAJyua0nZZd7/YbhAxSbEopiHIrsqQfY+VN3uakEqnlIXBCfF+WjyfOBL+/UjRVa36hFeTVN8e/N2hzhFslOil24+JxS3qhxXI8sijBFsPaC623ZDZHbSf47wE3Ji/B5Z2Ad/CErowZYgtMAv8mMD0wNj0sgG4IHhzXBdcYBNjz76mAMwYmsKfhNGDfuZgCHJVoNxCDN2Pbm7sx/u8xNwaX6DC1yjF240uyl4xXOWp7WGnrPQlobGf2PDVVjXseRVFS/U6yRF7i5O6E5xon66AES3wVjV7R9ldvXwyGnxmyepwASG6A9GAln2voPDwzcEzrukpwcI+DfP6CkpzHYevQX/diypwMmI3mZ8nzM008mYiWKvPJRNpnNAPEwTB/H1CrqaaNNOmtmTHC5RtFIXe8Ntd6PxsvV9xmqG7sawXec5lhwNzv0I7+LTtnoXOStVbLwez45qmJK7Jb1jCt9wHPm1TIpk/JpCxHPvULCqk08dEdDmeZqgZZFvxGTMM2Pcd9ap2eGR/73Uu6mrR/Z912qySG3kQkpmP5d9VZkAkMoERTJIRSZb2BCAehMMHeBuvU44Q0EZFZZReO7bDjgAgoCDP30maNSvYOWSplPchLPmfKeICXbSDZNlMuATbbx8fSZqNESYMN07KbgsRv/2uIzW23//9O+887bbsn7urKE/c07aYn7nLymfOtGeDFmSkiekcwXbju2MKPwqPnvn4gySoFXevjnBy5jM6DteKOXEqVnXUK1cQPX9iqcWWrFlE3/xh4tz/Shxeg278YAIrjEfDXae+jPgJlutYH1nTizk4E4NuzYQAPKnx/FE9Hgz+/sclFS1LF7Q7Ufn5L9OFwMPzhRhVAqSaDsqxIksQvK1QSbP2PvR4/k6Upylu4zBCw/7EAdQ3yVHI+qre0yO9BZxm3eBwGT+AAHgCbnjZ3mF7/Oez+cTr8fJBYIFXKNQ813V6kqsDM7I8fndC4CfzppCwlU3Us+2ske3h4OJOnPfqDE94CiX0TvTqjMQtG3fP2770OTdYOTcs3Y78VfUMTtWMglr7bvY6hX3Yv9Pl3E8dqMezZzZTeQGn2kpXq0+NhSlrzm2noePQcZa+TJEFSAXubFEmxAajMR+gnG3lhk4mmlds8uM68fwDsui4JzyUAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_e42c17d61068 < schema.sql",
+   "duration_s": 0.589,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "2916  execve(\"/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_e42c17d61068 < schema.sql\"], 0x7ffda2d27440 /* 10 vars */) = 0",
+    "2917  open(\"schema.sql\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-f4gdzw4a/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 256,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:22:57Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_55997f27de80 < schema.sql",
+   "duration_s": 0.589,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+   "stderr_bytes": 103,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_7fbb52f01f3d < schema.sql",
+   "duration_s": 0.58,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+   "stderr_bytes": 103,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_dacfb5055094 < schema.sql",
+   "duration_s": 0.579,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+   "stderr_bytes": 103,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_92cb762500ab < schema.sql",
+   "duration_s": 0.576,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+   "stderr_bytes": 103,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_4ed56a0d21ec < schema.sql",
+   "duration_s": 0.559,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\n",
+   "stderr_bytes": 103,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "mysql -> /usr/bin/mariadb",
+ "promise": "mysql --force reads the SQL statements and runs them, going on after an error.",
+ "promise_url": "https://mariadb.com/kb/en/mariadb-command-line-client/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:45Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mysql",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "mysql: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb' instead\nmysql from 11.4.14-MariaDB, client 15.2 for Linux (x86_64) using readline 5.1"
+}
