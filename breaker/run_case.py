@@ -58,7 +58,7 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         command = ctx.render(command_template or case.command)
         if getattr(case, "traced", True):
             run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
-                                  shell=case.shell)
+                                  shell=case.shell, extra_calls=getattr(case, "extra_calls", None))
         else:
             run = core.run_untraced(command, ctx.dir, env=ctx.env, time_limit=case.time_limit, shell=case.shell)
         done, detail = case.checker(ctx, run)

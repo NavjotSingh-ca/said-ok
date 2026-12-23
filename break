@@ -5,6 +5,8 @@
     ./break run CASE_ID [CASE_ID...]  repeat cases and print the raw result
     ./break all                       repeat every case
     ./break run CASE_ID --env debian  choose the system (ubuntu, debian, alpine)
+    ./break sweep CASE_ID [...]       fail each kind of system call in turn (stage 5)
+    ./break sweep --all               sweep one case of every command
 
 Each batch runs in a new throwaway container with the network switched off.
 Raw records are written to data/raw/<env>/<case>.json.
@@ -61,7 +63,7 @@ def breaker_version():
     return (head or "unknown") + ("+changes" if dirty else "")
 
 
-def run(env, ids, all_cases=False, repeats=None, build_args=()):
+def run(env, ids, all_cases=False, repeats=None, build_args=(), sweep=False):
     tag, image_id = ensure_image(env, build_args)
     outdir = tempfile.mkdtemp(prefix="saidok-out-")
     os.chmod(outdir, 0o777)
@@ -73,19 +75,19 @@ def run(env, ids, all_cases=False, repeats=None, build_args=()):
             "-e", "SAIDOK_BASE_DIGEST=" + base_digest(env),
             "-e", "SAIDOK_RUNNER=" + os.environ.get("SAIDOK_RUNNER", "local"),
             "-e", "SAIDOK_BREAKER_VERSION=" + breaker_version(),
-            tag, "python3", "-I", "/breaker/run_case.py", "--out", "/out"]
+            tag, "python3", "-I", "/breaker/" + ("sweep.py" if sweep else "run_case.py"), "--out", "/out"]
     if all_cases:
         argv.append("--all")
     if repeats:
         argv += ["--repeats", str(repeats)]
     argv += ids
     rc = docker(*argv).returncode
-    dest = os.path.join(ROOT, "data", "raw", env)
+    dest = os.path.join(ROOT, "data", "raw", env, *(["sweep"] if sweep else []))
     os.makedirs(dest, exist_ok=True)
     for name in sorted(os.listdir(outdir)):
         if name.endswith(".json"):
             shutil.copyfile(os.path.join(outdir, name), os.path.join(dest, name))
-            if not all_cases and len(ids) <= 3:
+            if not sweep and not all_cases and len(ids) <= 3:
                 show(os.path.join(dest, name))
     shutil.rmtree(outdir)
     return rc
@@ -111,7 +113,8 @@ def show(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("action", choices=["list", "run", "all"])
+    ap.add_argument("action", choices=["list", "run", "all", "sweep"])
+    ap.add_argument("--all", dest="all_flag", action="store_true", help="with sweep: every command")
     ap.add_argument("ids", nargs="*")
     ap.add_argument("--env", default="ubuntu", choices=sorted(IMAGES))
     ap.add_argument("--repeats", type=int)
@@ -125,6 +128,10 @@ def main():
         return 0
     if a.action == "run" and not a.ids:
         ap.error("give at least one case id (see ./break list)")
+    if a.action == "sweep":
+        if not a.ids and not a.all_flag:
+            ap.error("give case ids, or --all")
+        return run(a.env, a.ids, a.all_flag, a.repeats or 5, a.build_arg, sweep=True)
     return run(a.env, a.ids, a.action == "all", a.repeats, a.build_arg)
 
 

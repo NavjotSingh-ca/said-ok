@@ -81,7 +81,19 @@ A result counts only if all of these are true. The test program enforces each on
 | `http-cut` | Our local server states the full length, sends half, and closes the connection | the server's log shows the cut and the number of bytes sent |
 | `step-fails` | One step inside a pipe, a loop or `find -exec` fails (its input is missing, or its target already exists) | strace shows the step's failed call (for example opening the missing input). Where the cause is not a failed call (a target that already exists), strace shows that the step's process ended with a non-zero code |
 
-More faults are added in later stages, including the systematic one: failing one system call at a time with `strace --inject`.
+Faults added in stage 3: `disk-full-middle` (the disk fills up part way through), `http-500`, `http-cut-no-length` (the server sends no length and closes early), `read-only-dir`, `input-cut` and `input-byte-changed` (the input is damaged), `bad-statement` (one statement in the middle of a database script is wrong), `db-missing`, `tests-not-found` and `test-renamed` (a test runner finds no tests), and `mirror-down` (a package mirror is unreachable). Each case's raw record holds its own proof lines.
+
+## The sweep (stage 5)
+
+The main tests choose one realistic fault per case. The sweep asks a wider question: if any one system call on the command's own data fails, does the command say so?
+
+1. Five good runs first, traced the same way as the fault runs (reads included). The checker must say "done" every time, and must say "no" when the result is damaged.
+2. One more good run is traced to find the calls that touch the command's data: its input and output files, files on the small disk, and pipes. Writes to stderr are left out, because they are messages, not data.
+3. For each kind of call, three call numbers are chosen: the first, a middle one and the last seen on data. strace counts calls per process, so "write number 3" fails the third write of every process that makes at least three.
+4. Each chosen call fails with one error at a time: ENOSPC and EIO for writes; EIO for reads, close, fsync, rename, ftruncate, copy_file_range, sendfile and splice; EACCES for opening a data file.
+5. Each point runs 5 times. The proof is strace's own "(INJECTED)" mark in the trace. The verdicts are the same as in the main tests. The full trace of one lying run is kept for every point that lied.
+
+An injected error is not always a fault that happens in real life on its own (a read error on a healthy disk is rare). So sweep results are published apart from the main table, and a sweep lie is only moved into the main table after a realistic fault shows the same lie.
 
 ## Cures
 
@@ -99,3 +111,5 @@ A result is true for the exact versions, system and settings in its record. Anot
 ## Changes to this method
 
 - 2026-12-23: first version, written before any test.
+- 2026-12-23: the proof for `step-fails` may also be a step's non-zero exit, where the cause is not a failed call. Commands that need sudo run without strace (sudo cannot work under strace); their exit code is still read two ways, and the proof comes from our own server's log.
+- 2026-12-23: added the sweep (stage 5). Written after a trial on two commands (cat, gzip) and before the full run.

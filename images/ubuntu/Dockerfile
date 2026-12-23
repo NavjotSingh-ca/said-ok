@@ -14,13 +14,28 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
       gnupg openssl xxd bsdextrautils file sudo \
       ffmpeg imagemagick pandoc poppler-utils \
     && rm -rf /var/lib/apt/lists/*
+# Layer 2b: stage 6 (more shells, data and media tools, linters, more languages).
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      cpio shellcheck ripgrep fd-find gettext-base libxml2-utils xsltproc datamash \
+      zsh ksh fish busybox openssh-client qpdf ghostscript libimage-exiftool-perl sox webp \
+      librsvg2-bin optipng pngquant black flake8 pylint mypy python3-zstandard python3-lz4 \
+      lua5.4 tcl ocaml-nox erlang-nox elixir mono-mcs r-base-core \
+    && rm -rf /var/lib/apt/lists/*
+# Layer 2c: stage 6, more languages and media tools.
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      gfortran fp-compiler guile-3.0 sbcl swi-prolog-nox gnat ghc nim \
+      bat qpdf graphicsmagick \
+    && rm -rf /var/lib/apt/lists/*
 # Layer 3: JavaScript test runners, pinned. BUILD_PROXY and proxy-ca.crt are only for
 # build machines that reach the npm registry through a proxy; elsewhere they are empty.
 ARG BUILD_PROXY=""
 COPY proxy-ca.crt* /tmp/
 RUN if [ -n "$BUILD_PROXY" ]; then npm config set -g proxy "$BUILD_PROXY" && npm config set -g https-proxy "$BUILD_PROXY" && npm config set -g cafile /tmp/proxy-ca.crt; fi \
     && npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2 \
+    && npm install -g typescript@5.7.2 eslint@9.17.0 prettier@3.4.2 esbuild@0.24.2 yarn@1.22.22 pnpm@9.15.1 \
     && npm config delete -g proxy && npm config delete -g https-proxy && npm config delete -g cafile \
+    && if [ -n "$BUILD_PROXY" ]; then export HTTPS_PROXY="$BUILD_PROXY" PIP_CERT=/tmp/proxy-ca.crt; fi \
+    && pip install --break-system-packages --no-cache-dir uv==0.5.11 ruff==0.8.4 \
     && rm -f /tmp/proxy-ca.crt
 RUN userdel -r ubuntu 2>/dev/null; useradd -m -u 1000 runner \
     && printf 'runner ALL=(root) NOPASSWD: /usr/bin/apt-get\n' > /etc/sudoers.d/runner-apt \

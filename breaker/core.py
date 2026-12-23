@@ -24,7 +24,7 @@ STRACE_CALLS = ",".join([
     "write", "pwrite64", "writev", "pwritev", "pwritev2", "copy_file_range",
     "sendfile", "splice", "fsync", "fdatasync", "close", "open", "openat",
     "creat", "rename", "renameat", "renameat2", "unlink", "unlinkat",
-    "mkdir", "mkdirat", "execve", "connect", "exit_group", "ftruncate",
+    "mkdir", "mkdirat", "symlink", "symlinkat", "link", "linkat", "execve", "connect", "exit_group", "ftruncate",
     "stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2",
 ])
 MESSAGE_WORDS = re.compile(
@@ -40,17 +40,18 @@ class BrokenCase(Exception):
 # ---------------------------------------------------------------- running
 
 def run_traced(command, cwd, env=None, inject=None, time_limit=TIME_LIMIT,
-               shell="bash"):
+               shell="bash", extra_calls=None):
     """Run `command` through `shell -c` under strace. Return a dict.
 
     The exit code is read from the process, and again from strace's log.
     """
     # The log lives next to the run folder, never inside it, so the command cannot see it.
     log = cwd.rstrip("/") + ".strace.log"
-    argv = ["strace", "-f", "-y", "-s", "64", "-o", log, "-e", "trace=" + STRACE_CALLS]
+    calls = STRACE_CALLS + ("," + ",".join(extra_calls) if extra_calls else "")
+    argv = ["strace", "-f", "-y", "-s", "64", "-o", log, "-e", "trace=" + calls]
     if inject:
         argv += ["-e", "inject=" + inject]
-    argv += [shell, "-c", command]
+    argv += shell.split() + ["-c", command]
     full_env = dict(os.environ)
     full_env.update(env or {})
     started = time.time()
