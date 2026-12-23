@@ -45,7 +45,9 @@ def lo_setup(ctx):
 
 def tess_setup(ctx):
     # The page to read is drawn here with ImageMagick, not with the tested program.
-    subprocess.run(["convert", "-size", "1400x500", "xc:white", "-fill", "black", "-pointsize", "40",
+    import shutil
+    tool = ["convert"] if shutil.which("convert") else ["magick"]
+    subprocess.run(tool + ["-size", "1400x500", "xc:white", "-fill", "black", "-pointsize", "40",
                     "-annotate", "+40+80", "Said OK tests commands under faults.",
                     "-annotate", "+40+180", "The quick brown fox jumps over the lazy dog.",
                     "-annotate", "+40+280", "Every run is repeated five times.",

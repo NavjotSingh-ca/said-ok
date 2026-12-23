@@ -15,7 +15,7 @@ RUN apk add --no-cache make gcc g++ musl-dev go rust cargo openjdk21-jdk ruby ph
 RUN for p in cpio shellcheck ripgrep fd gettext libxml2-utils libxslt datamash zsh fish openssh-keygen \
       qpdf ghostscript exiftool sox libwebp-tools rsvg-convert optipng pngquant black py3-flake8 py3-pylint py3-mypy \
       py3-zstandard py3-lz4 py3-pip lua5.4 tcl ocaml erlang elixir R gfortran fpc guile sbcl swi-prolog gcc-gnat ghc nim \
-      bat graphicsmagick tesseract-ocr libreoffice-writer yq-go; do apk add --no-cache "$p" || echo "NOT AVAILABLE: $p"; done
+      bat graphicsmagick tesseract-ocr tesseract-ocr-data-eng imagemagick libreoffice-writer yq-go; do apk add --no-cache "$p" || echo "NOT AVAILABLE: $p"; done
 # Layer 3: JavaScript tools, pinned.
 RUN npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2 \
     && npm install -g typescript@5.7.2 eslint@9.17.0 prettier@3.4.2 esbuild@0.24.2 yarn@1.22.22 pnpm@9.15.1 \
