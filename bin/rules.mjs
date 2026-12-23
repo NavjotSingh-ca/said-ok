@@ -131,7 +131,7 @@ function walk(line, add, depth) {
             rule: "curl-no-fail", subject: "curl", lies: true, likely: saves,
             say: "Without -f (--fail), curl treats a server error page (404, 500) as a normal download and ends with 0.",
             check: "add -f (or --fail-with-body)",
-            cases: ["curl-o--http-404", "curl-o--http-500", "curl-O--http-404"],
+            cases: ["curl-o--http-404", "curl-o--http-500", "curl-remote-name--http-404"],
           });
         }
         add({ rule: "tested", subject: "curl", lies: false, cases: ["curl-o--http-cut", "curl-o--disk-full-middle"] });
@@ -376,7 +376,7 @@ export const ALL_CASE_IDS = () => {
   for (const id of ["pipe-cat-gzip--step-fails", "pipe-cat-sort--step-fails", "pipe-tee--step-fails", "zcat-pipe-sort--input-cut",
     "curl-fsSL-pipe-bash--http-404", "curl-sSL-pipe-sh--http-404", "set-e-pipe--step-fails", "for-loop-gzip--step-fails",
     "while-read-gzip--step-fails", "semicolon-then-echo--step-fails", "command-substitution--step-fails", "curl-o--http-404",
-    "curl-o--http-500", "curl-O--http-404", "curl-o--http-cut", "curl-o--disk-full-middle", "curl-o--http-cut-no-length",
+    "curl-o--http-500", "curl-remote-name--http-404", "curl-o--http-cut", "curl-o--disk-full-middle", "curl-o--http-cut-no-length",
     "wget-O--http-404", "wget-O--http-cut", "wget-O--http-cut-no-length", "wget-qO-pipe-tar--http-404",
     "find-exec-semicolon--step-fails", "xargs-gzip--step-fails", "parallel-gzip--step-fails", "make-plain--step-fails",
     "make-pipe--step-fails", "node-console-log--dev-full", "node-console-log--disk-full-middle", "node-writefilesync--disk-full-middle",

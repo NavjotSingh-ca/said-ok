@@ -89,12 +89,12 @@ export const PROGRAMS = {
   "csvcut--disk-full-middle"
  ],
  "curl": [
-  "curl-O--http-404",
   "curl-o--disk-full-middle",
   "curl-o--http-404",
   "curl-o--http-500",
   "curl-o--http-cut",
-  "curl-o--http-cut-no-length"
+  "curl-o--http-cut-no-length",
+  "curl-remote-name--http-404"
  ],
  "cut": [
   "cut--dev-full",
@@ -576,8 +576,8 @@ export const PROGRAMS = {
  "tar": [
   "tar-c-stdout--dev-full",
   "tar-c-stdout--disk-full-middle",
-  "tar-cJf--disk-full-middle",
-  "tar-cjf--disk-full-middle",
+  "tar-cf-bzip2--disk-full-middle",
+  "tar-cf-xz--disk-full-middle",
   "tar-czf--disk-full-middle",
   "tar-tf--dev-full",
   "tar-tf--disk-full",

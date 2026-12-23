@@ -43,7 +43,7 @@ The site shows each command the way a person would write it, for example `lua ap
 
 ## 7. Raw records edited after the run
 
-Some raw records were edited after their runs, for metadata only: the xsltproc and GraphicsMagick records got an https link to the manual instead of an http one, and one case was renamed to fit the id pattern (`redirect--read-only-dir`). Each has an `edited_after_run` field that says what changed. No result was changed.
+Some raw records were edited after their runs, for metadata only: the xsltproc and GraphicsMagick records got an https link to the manual instead of an http one, one case was renamed to fit the id pattern (`redirect--read-only-dir`), and three were renamed because their ids differed only by capital letters, which breaks on macOS and Windows file systems (`curl-O` became `curl-remote-name`, `tar-cJf` and `tar-cjf` became `tar-cf-xz` and `tar-cf-bzip2`). On the first macOS run the clash cost one record: the `curl -s -o` 404 record was overwritten by the `curl -sO` one, so it has to run there again. No record was lost on Linux. A test now fails if two ids differ only by case. Each has an `edited_after_run` field that says what changed. No result was changed.
 
 ## 8. The sweep is harsher than real life
 

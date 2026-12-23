@@ -230,7 +230,7 @@ def tool_cases():
         for rel, data in NOISY_TREE.items():
             write(os.path.join(ctx.dir, rel), data)
         ctx.expected = canon
-    for cid, flag, mode, name in (("tar-cJf", "J", "r:xz", "src.tar.xz"), ("tar-cjf", "j", "r:bz2", "src.tar.bz2")):
+    for cid, flag, mode, name in (("tar-cf-xz", "J", "r:xz", "src.tar.xz"), ("tar-cf-bzip2", "j", "r:bz2", "src.tar.bz2")):
         out.append(Case("%s--disk-full-middle" % cid, "tar", "archives", "tar -c%sf {out} src" % flag,
                         "tar -c%sf writes the compressed archive." % flag, "https://www.gnu.org/software/tar/manual/html_node/gzip.html",
                         F.DiskFull(SMALL), C.OutputEquals(decode=tar_read(mode)), s_noisy_tree, "tar --version | head -1", out=name))

@@ -695,7 +695,7 @@ def download_cases():
              "The install script at the address is downloaded and run.", CURL + "#-L",
              F.HttpStatus(404), C.OutputEquals(var="out"), serve_script, "curl --version | head -1",
              out="installed.txt", programs=["curl", "sh"]),
-        Case("curl-O--http-404", "curl", "downloads", "curl -sO {url}",
+        Case("curl-remote-name--http-404", "curl", "downloads", "curl -sO {url}",
              "curl -O saves the content at the address into a file named like the address.", CURL + "#-O",
              F.HttpStatus(404), C.OutputEquals(var="out"), serve_file, "curl --version | head -1",
              out="file.txt", cures=[Cure("curl -sfO {url}", "add --fail (-f)")]),
