@@ -51,7 +51,7 @@ def tess_setup(ctx):
                     "-annotate", "+40+80", "Said OK tests commands under faults.",
                     "-annotate", "+40+180", "The quick brown fox jumps over the lazy dog.",
                     "-annotate", "+40+280", "Every run is repeated five times.",
-                    os.path.join(ctx.dir, "scan.png")], check=True, capture_output=True)
+                    os.path.join(ctx.dir, "scan.png")], check=True, capture_output=True)   # ImageMagick needs a font (font-dejavu on Alpine)
 
 
 def all_cases():
