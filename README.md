@@ -13,14 +13,14 @@ This is an early version. More commands, more faults and more systems are coming
 <!--table:lies-->
 | Command | What broke | What happened | Said 0 | A check that works |
 | --- | --- | --- | --- | --- |
-| `curl -s -o file.txt URL` | Our local server answers 404 with a short HTML error page | The server answered 404 Not Found. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
-| `curl -s -o file.txt URL` | Our local server answers 500 with a short HTML error page | The server answered 500 Internal Server Error. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
-| `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Every write of the output failed with 'no space left on device'. | 5 of 5 runs | `check that the file is not empty`: caught 5 of 5, false alarms 0 of 5 |
-| `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | The disk filled up while Node was printing. | 5 of 5 runs | `use process.stdout.write instead of console.log`: caught 5 of 5, false alarms 0 of 5 |
-| `find logs -name '*.log' -exec gzip {} \;` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One gzip refused to overwrite logs/app2.log.gz, which already existed, and said so on stderr. | 5 of 5 runs | `end -exec with + instead of \;`: caught 5 of 5, false alarms 0 of 5 |
-| `for f in logs/*.log; do gzip "$f"; done` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | The gzip for app2.log refused to overwrite logs/app2.log.gz and said so on stderr. | 5 of 5 runs | `set -e before the loop`: caught 5 of 5, false alarms 0 of 5 |
-| `cat data.txt \| gzip > data.txt.gz` | One step (cat) fails: its input file is missing | cat could not find data.txt and said so on stderr. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
-| `cat data.txt \| sort > sorted.txt` | One step (cat) fails: its input file is missing | cat could not find data.txt and said so on stderr. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `curl -s -o file.txt URL` | Our local server answers 404 with a short HTML error page | Saved the 404 error page as the file. No message. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
+| `curl -s -o file.txt URL` | Our local server answers 500 with a short HTML error page | Saved the 500 error page as the file. No message. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
+| `node app.js > out.txt   (app.js prints with console.log)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `use process.stdout.write instead of console.log`: caught 5 of 5, false alarms 0 of 5 |
+| `node app.js > out.txt   (app.js prints with console.log)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `use process.stdout.write instead of console.log`: caught 5 of 5, false alarms 0 of 5 |
+| `find logs -name '*.log' -exec gzip {} \;` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One file not compressed. gzip's error is printed, but find ends with 0. | 5 of 5 runs | `end -exec with + instead of \;`: caught 5 of 5, false alarms 0 of 5 |
+| `for f in logs/*.log; do gzip "$f"; done` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One file not compressed. gzip's error is printed, but the loop ends with 0. | 5 of 5 runs | `set -e before the loop`: caught 5 of 5, false alarms 0 of 5 |
+| `cat data.txt \| gzip > data.txt.gz` | One step (cat) fails: its input file is missing | An empty archive. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `cat data.txt \| sort > sorted.txt` | One step (cat) fails: its input file is missing | An empty file. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
 <!--/table-->
 
 "Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->8<!--/--> of these <!--n:lying_cases-->8<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
@@ -34,7 +34,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 <!--table:honest-->
 | Command | What broke | Result |
 | --- | --- | --- |
-| `printf 'line %06d the quick brown fox jumps over the lazy dog\n' $(seq 0 4999) > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `printf '...\\n' $(seq 0 4999) > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
 | `cp data.bin copy.bin` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `curl -s -o file.txt URL` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `curl -s -o file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Honest in 30 of 30 runs |
@@ -42,8 +42,8 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `gzip -c data.txt > data.txt.gz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
 | `gzip -c data.txt > data.txt.gz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `jq . data.json > pretty.json` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
-| `python3 -c "for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)" > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
-| `python3 -c "for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)" > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `python3 app.py > out.txt   (app.py prints with print)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `python3 app.py > out.txt   (app.py prints with print)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `sort data.txt -o sorted.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `tar -czf src.tar.gz src` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `wget -q -O file.txt URL` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |

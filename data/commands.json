@@ -41,6 +41,7 @@
    "documented": "documented",
    "documented_where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
    "what_happened": "The server answered 404 Not Found. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.",
+   "short": "Saved the 404 error page as the file. No message.",
    "cures": [
     {
      "label": "add --fail (-f)",
@@ -113,6 +114,7 @@
    "documented": "documented",
    "documented_where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
    "what_happened": "The server answered 500 Internal Server Error. curl saved the error page under the file name you asked for, printed nothing, and ended with 0.",
+   "short": "Saved the 500 error page as the file. No message.",
    "cures": [
     {
      "label": "add --fail (-f)",
@@ -157,7 +159,7 @@
    "tool": "node",
    "family": "languages",
    "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}",
-   "shown": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "shown": "node app.js > out.txt   (app.js prints with console.log)",
    "promise": "console.log prints each line to standard output.",
    "promise_url": "https://nodejs.org/api/console.html#consolelogdata-args",
    "fault": "dev-full",
@@ -175,11 +177,12 @@
    "documented": "documented",
    "documented_where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions",
    "what_happened": "Every write of the output failed with 'no space left on device'. Node printed nothing about it and ended with 0. None of the output was saved.",
+   "short": "All output lost. No message.",
    "cures": [
     {
-     "label": "check that the file is not empty",
-     "kind": "check",
-     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out} && test -s {out}",
+     "label": "use process.stdout.write instead of console.log",
+     "kind": "safer form",
+     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}",
      "caught": 5,
      "under_fault": 5,
      "false_alarms": 0,
@@ -187,9 +190,9 @@
      "works": true
     },
     {
-     "label": "use process.stdout.write instead of console.log",
-     "kind": "safer form",
-     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}",
+     "label": "check that the file is not empty",
+     "kind": "check",
+     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out} && test -s {out}",
      "caught": 5,
      "under_fault": 5,
      "false_alarms": 0,
@@ -217,11 +220,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "103   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "159   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run node-console-log--dev-full --env ubuntu",
    "raw": "data/raw/ubuntu/node-console-log--dev-full.json",
-   "tested": "2026-12-23T04:20:19Z"
+   "tested": "2026-12-23T04:22:18Z"
   },
   {
    "id": "node-console-log--disk-full-middle",
@@ -229,7 +232,7 @@
    "tool": "node",
    "family": "languages",
    "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}",
-   "shown": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "shown": "node app.js > out.txt   (app.js prints with console.log)",
    "promise": "console.log prints each line to standard output.",
    "promise_url": "https://nodejs.org/api/console.html#consolelogdata-args",
    "fault": "disk-full-middle",
@@ -247,17 +250,8 @@
    "documented": "documented",
    "documented_where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions",
    "what_happened": "The disk filled up while Node was printing. The writes after that failed with 'no space left on device'. Node printed nothing about it and ended with 0. The file holds only the first part of the output, so a check like 'is the file empty?' does not catch it.",
+   "short": "Output cut off where the disk filled up. No message.",
    "cures": [
-    {
-     "label": "check that the file is not empty",
-     "kind": "check",
-     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out} && test -s {out}",
-     "caught": 0,
-     "under_fault": 5,
-     "false_alarms": 0,
-     "good_runs": 5,
-     "works": false
-    },
     {
      "label": "use process.stdout.write instead of console.log",
      "kind": "safer form",
@@ -267,6 +261,16 @@
      "false_alarms": 0,
      "good_runs": 5,
      "works": true
+    },
+    {
+     "label": "check that the file is not empty",
+     "kind": "check",
+     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out} && test -s {out}",
+     "caught": 0,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": false
     }
    ],
    "versions": {
@@ -288,12 +292,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/eab3b2ecafd7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/561746199f2f/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192"
    },
    "repeat": "./break run node-console-log--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/node-console-log--disk-full-middle.json",
-   "tested": "2026-12-23T04:20:31Z"
+   "tested": "2026-12-23T04:22:29Z"
   },
   {
    "id": "find-exec-semicolon--step-fails",
@@ -319,6 +323,7 @@
    "documented": "documented",
    "documented_where": "GNU find manual, Single File: -exec command ; \"is true if zero is returned by command\", so a failing command only makes that test false and does not change find's exit status. POSIX says only the + form must make find's exit status non-zero when a command fails. https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File and https://lists.gnu.org/archive/html/bug-findutils/2015-10/msg00001.html",
    "what_happened": "One gzip refused to overwrite logs/app2.log.gz, which already existed, and said so on stderr. find carried on and ended with 0. One log was not compressed.",
+   "short": "One file not compressed. gzip's error is printed, but find ends with 0.",
    "cures": [
     {
      "label": "end -exec with + instead of \\;",
@@ -381,6 +386,7 @@
    "documented": "documented",
    "documented_where": "Bash manual, Looping Constructs: \"The return status is the exit status of the last command that executes.\" https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
    "what_happened": "The gzip for app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0. One log was not compressed.",
+   "short": "One file not compressed. gzip's error is printed, but the loop ends with 0.",
    "cures": [
     {
      "label": "set -e before the loop",
@@ -453,6 +459,7 @@
    "documented": "documented",
    "documented_where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
    "what_happened": "cat could not find data.txt and said so on stderr. gzip, the last command of the pipe, compressed the empty input and ended with 0, so the whole line ended with 0. data.txt.gz exists but holds nothing.",
+   "short": "An empty archive. cat's error is printed, but the line ends with 0.",
    "cures": [
     {
      "label": "set -o pipefail",
@@ -525,6 +532,7 @@
    "documented": "documented",
    "documented_where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
    "what_happened": "cat could not find data.txt and said so on stderr. sort, the last command of the pipe, sorted the empty input and ended with 0, so the whole line ended with 0. sorted.txt exists but is empty.",
+   "short": "An empty file. cat's error is printed, but the line ends with 0.",
    "cures": [
     {
      "label": "set -o pipefail",
@@ -579,7 +587,7 @@
    "tool": "bash",
    "family": "shell",
    "command": "printf 'line %06d the quick brown fox jumps over the lazy dog\\n' $(seq 0 4999) > {out}",
-   "shown": "printf 'line %06d the quick brown fox jumps over the lazy dog\\n' $(seq 0 4999) > out.txt",
+   "shown": "printf '...\\\\n' $(seq 0 4999) > out.txt",
    "promise": "printf writes the formatted lines to standard output.",
    "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
    "fault": "dev-full",
@@ -597,6 +605,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
@@ -618,11 +627,11 @@
     "verdict": "Honest",
     "stderr": "bash: line 1: printf: write error: No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "1738  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "909   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run bash-printf--dev-full --env ubuntu",
    "raw": "data/raw/ubuntu/bash-printf--dev-full.json",
-   "tested": "2026-12-23T04:18:18Z"
+   "tested": "2026-12-23T04:22:32Z"
   },
   {
    "id": "cp--disk-full-middle",
@@ -648,6 +657,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "cp (GNU coreutils) 9.4",
@@ -676,7 +686,7 @@
    "tested": "2026-12-23T04:17:58Z"
   },
   {
-   "id": "curl-o--disk-full",
+   "id": "curl-o--disk-full-middle",
    "env": "ubuntu",
    "tool": "curl",
    "family": "downloads",
@@ -699,6 +709,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10",
@@ -719,12 +730,12 @@
     "exit_code": 23,
     "verdict": "Honest",
     "stderr": "",
-    "checker": "/small/0caca3bb6ee0/file.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/9c394a010821/file.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192"
    },
-   "repeat": "./break run curl-o--disk-full --env ubuntu",
-   "raw": "data/raw/ubuntu/curl-o--disk-full.json",
-   "tested": "2026-12-23T04:17:55Z"
+   "repeat": "./break run curl-o--disk-full-middle --env ubuntu",
+   "raw": "data/raw/ubuntu/curl-o--disk-full-middle.json",
+   "tested": "2026-12-23T04:22:07Z"
   },
   {
    "id": "curl-o--http-cut",
@@ -750,6 +761,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10",
@@ -801,6 +813,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10\ntar (GNU tar) 1.35",
@@ -852,6 +865,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "gzip 1.12",
@@ -903,6 +917,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "gzip 1.12",
@@ -954,6 +969,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "jq-1.7",
@@ -987,7 +1003,7 @@
    "tool": "python3",
    "family": "languages",
    "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}",
-   "shown": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "shown": "python3 app.py > out.txt   (app.py prints with print)",
    "promise": "print writes each line to standard output.",
    "promise_url": "https://docs.python.org/3/library/functions.html#print",
    "fault": "dev-full",
@@ -1005,6 +1021,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "Python 3.12.3",
@@ -1026,11 +1043,11 @@
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 28] No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "1628  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8231) = -1 ENOSPC (No space left on device)"
+    "proof": "799   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8231) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run python3-print--dev-full --env ubuntu",
    "raw": "data/raw/ubuntu/python3-print--dev-full.json",
-   "tested": "2026-12-23T04:18:16Z"
+   "tested": "2026-12-23T04:22:30Z"
   },
   {
    "id": "python3-print--disk-full-middle",
@@ -1038,7 +1055,7 @@
    "tool": "python3",
    "family": "languages",
    "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}",
-   "shown": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "shown": "python3 app.py > out.txt   (app.py prints with print)",
    "promise": "print writes each line to standard output.",
    "promise_url": "https://docs.python.org/3/library/functions.html#print",
    "fault": "disk-full-middle",
@@ -1056,6 +1073,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "Python 3.12.3",
@@ -1076,12 +1094,12 @@
     "exit_code": 120,
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 28] No space left on device\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 28] No space left on device\n",
-    "checker": "/small/ca0fc484c069/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/5762ea67bdf2/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192"
    },
    "repeat": "./break run python3-print--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/python3-print--disk-full-middle.json",
-   "tested": "2026-12-23T04:18:17Z"
+   "tested": "2026-12-23T04:22:30Z"
   },
   {
    "id": "sort-o--disk-full-middle",
@@ -1107,6 +1125,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "sort (GNU coreutils) 9.4",
@@ -1158,6 +1177,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "tar (GNU tar) 1.35",
@@ -1209,6 +1229,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "GNU Wget 1.21.4 built on linux-gnu.",
@@ -1260,6 +1281,7 @@
    "documented": null,
    "documented_where": null,
    "what_happened": null,
+   "short": null,
    "cures": [],
    "versions": {
     "tool": "xargs (GNU findutils) 4.9.0\ngzip 1.12",
