@@ -2,7 +2,7 @@
  "about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
  "schema": "data/schema.json",
  "summary": {
-  "cases": 1552,
+  "cases": 1555,
   "commands": 320,
   "tools": 185,
   "faults": 23,
@@ -12,12 +12,12 @@
    "Ubuntu 24.04.5 LTS",
    "macOS 26.7.3"
   ],
-  "runs": 8885,
-  "lying_cases": 363,
+  "runs": 8900,
+  "lying_cases": 366,
   "honest_cases": 1159,
   "lying_commands": 92,
-  "cures_tested": 402,
-  "cures_working": 376
+  "cures_tested": 411,
+  "cures_working": 382
  },
  "entries": [
   {
@@ -149,7 +149,18 @@
    "documented_where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3",
    "what_happened": "The server sent half of the file without stating its length, then closed the connection. To curl this looks like a complete download, so it ended with 0. No client can tell the difference.",
    "short": "Half the file saved. No client can tell, because no length was sent.",
-   "cures": [],
+   "cures": [
+    {
+     "label": "compare with the publisher's SHA-256 checksum",
+     "kind": "check",
+     "command": "curl -s -o {out} {url} && echo '{sha256}  {out}' | sha256sum -c - > /dev/null",
+     "caught": 30,
+     "under_fault": 30,
+     "false_alarms": 0,
+     "good_runs": 30,
+     "works": true
+    }
+   ],
    "versions": {
     "tool": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
     "os": "macOS 26.7.3",
@@ -170,11 +181,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798046502.088}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798062787.281}"
    },
    "repeat": "./break run curl-o--http-cut-no-length --env macos",
    "raw": "data/raw/macos/curl-o--http-cut-no-length.json",
-   "tested": "2026-12-23T17:21:42Z"
+   "tested": "2026-12-23T21:53:11Z"
   },
   {
    "id": "curl-o--http-cut-no-length",
@@ -368,7 +379,18 @@
    "documented_where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3",
    "what_happened": "The server sent half of the file without stating its length, then closed the connection. To wget this looks like a complete download, so it ended with 0. No client can tell the difference.",
    "short": "Half the file saved. No client can tell, because no length was sent.",
-   "cures": [],
+   "cures": [
+    {
+     "label": "compare with the publisher's SHA-256 checksum",
+     "kind": "check",
+     "command": "wget -q -O {out} {url} && echo '{sha256}  {out}' | sha256sum -c - > /dev/null",
+     "caught": 30,
+     "under_fault": 30,
+     "false_alarms": 0,
+     "good_runs": 30,
+     "works": true
+    }
+   ],
    "versions": {
     "tool": "GNU Wget 1.25.0 built on darwin25.6.0.",
     "os": "macOS 26.7.3",
@@ -389,11 +411,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798046503.857}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798062792.388}"
    },
    "repeat": "./break run wget-O--http-cut-no-length --env macos",
    "raw": "data/raw/macos/wget-O--http-cut-no-length.json",
-   "tested": "2026-12-23T17:21:44Z"
+   "tested": "2026-12-23T21:53:16Z"
   },
   {
    "id": "wget-O--http-cut-no-length",
@@ -3108,6 +3130,89 @@
   },
   {
    "id": "curl-o--http-login-page",
+   "env": "macos",
+   "tool": "curl",
+   "family": "downloads",
+   "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
+   "promise": "curl -o saves the content at the address into the named file.",
+   "promise_url": "https://curl.se/docs/manpage.html#-o",
+   "fault": "http-login-page",
+   "fault_description": "Our local server answers 200 OK with an HTML sign-in page instead of the file, as many sites do when a session or link has run out.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1",
+   "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
+   "short": "Saved a sign-in page as the file. No client can tell.",
+   "cures": [
+    {
+     "label": "add --fail (-f)",
+     "kind": "safer form",
+     "command": "curl -sf -o {out} {url}",
+     "caught": 0,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": false
+    },
+    {
+     "label": "add --fail-with-body",
+     "kind": "safer form",
+     "command": "curl -s --fail-with-body -o {out} {url}",
+     "caught": 0,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": false
+    },
+    {
+     "label": "check that the file is not a web page",
+     "kind": "check",
+     "command": "curl -s -o {out} {url} && ! head -c 1024 {out} | grep -qi -e '<html' -e '<form'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "file.txt holds 232 bytes, expected 280000 (sha256 6eeb6ee0c182ffa4, expected daac35a17a7a2b0d)",
+    "proof": "sent the sign-in page with 200: {'event': 'sent-ok', 'sent': 232, 'range': None, 't': 1798062782.002}"
+   },
+   "repeat": "./break run curl-o--http-login-page --env macos",
+   "raw": "data/raw/macos/curl-o--http-login-page.json",
+   "tested": "2026-12-23T21:53:03Z"
+  },
+  {
+   "id": "curl-o--http-login-page",
    "env": "ubuntu",
    "tool": "curl",
    "family": "downloads",
@@ -3944,6 +4049,79 @@
    "repeat": "./break run curl-remote-name--http-login-page --env debian",
    "raw": "data/raw/debian/curl-remote-name--http-login-page.json",
    "tested": "2026-12-23T16:34:15Z"
+  },
+  {
+   "id": "curl-remote-name--http-login-page",
+   "env": "macos",
+   "tool": "curl",
+   "family": "downloads",
+   "command": "curl -sO {url}",
+   "shown": "curl -sO URL",
+   "promise": "curl -O saves the content at the address into a file named like the address.",
+   "promise_url": "https://curl.se/docs/manpage.html#-O",
+   "fault": "http-login-page",
+   "fault_description": "Our local server answers 200 OK with an HTML sign-in page instead of the file, as many sites do when a session or link has run out.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1",
+   "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
+   "short": "Saved a sign-in page as the file. No client can tell.",
+   "cures": [
+    {
+     "label": "add --fail (-f)",
+     "kind": "safer form",
+     "command": "curl -sfO {url}",
+     "caught": 0,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": false
+    },
+    {
+     "label": "check that the file is not a web page",
+     "kind": "check",
+     "command": "curl -sO {url} && ! head -c 1024 {out} | grep -qi -e '<html' -e '<form'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.68.1",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "file.txt holds 232 bytes, expected 280000 (sha256 6eeb6ee0c182ffa4, expected daac35a17a7a2b0d)",
+    "proof": "sent the sign-in page with 200: {'event': 'sent-ok', 'sent': 232, 'range': None, 't': 1798062783.724}"
+   },
+   "repeat": "./break run curl-remote-name--http-login-page --env macos",
+   "raw": "data/raw/macos/curl-remote-name--http-login-page.json",
+   "tested": "2026-12-23T21:53:05Z"
   },
   {
    "id": "curl-remote-name--http-login-page",
@@ -13616,6 +13794,69 @@
   },
   {
    "id": "wget-O--http-login-page",
+   "env": "macos",
+   "tool": "wget",
+   "family": "downloads",
+   "command": "wget -q -O {out} {url}",
+   "shown": "wget -q -O file.txt URL",
+   "promise": "wget -O writes the downloaded document to the named file.",
+   "promise_url": "https://www.gnu.org/software/wget/manual/wget.html#Download-Options",
+   "fault": "http-login-page",
+   "fault_description": "Our local server answers 200 OK with an HTML sign-in page instead of the file, as many sites do when a session or link has run out.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1",
+   "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. wget saved the page under the file name and ended with 0.",
+   "short": "Saved a sign-in page as the file. No client can tell.",
+   "cures": [
+    {
+     "label": "check that the file is not a web page",
+     "kind": "check",
+     "command": "wget -q -O {out} {url} && ! head -c 1024 {out} | grep -qi -e '<html' -e '<form'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "GNU Wget 1.25.0 built on darwin25.6.0.",
+    "os": "macOS 26.7.3",
+    "os_id": "macos",
+    "kernel": "Darwin 25.6.0",
+    "arch": "arm64",
+    "bash": "GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)",
+    "strace": "none (not used on this system)",
+    "image": "none (macOS runner, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 501,
+    "locale": "en_US.UTF-8",
+    "runner": "github-actions-macos"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "file.txt holds 232 bytes, expected 280000 (sha256 6eeb6ee0c182ffa4, expected daac35a17a7a2b0d)",
+    "proof": "sent the sign-in page with 200: {'event': 'sent-ok', 'sent': 232, 'range': None, 't': 1798062785.799}"
+   },
+   "repeat": "./break run wget-O--http-login-page --env macos",
+   "raw": "data/raw/macos/wget-O--http-login-page.json",
+   "tested": "2026-12-23T21:53:06Z"
+  },
+  {
+   "id": "wget-O--http-login-page",
    "env": "ubuntu",
    "tool": "wget",
    "family": "downloads",
@@ -13702,7 +13943,18 @@
    "documented_where": "bsdtar's manual says it \"exits 0 on success, and >0 if an error occurs\", and says nothing about empty input. https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1",
    "what_happened": "The server answered 404 and wget failed. macOS's tar (bsdtar 3.5.3) read what came through the pipe, unpacked nothing, printed nothing and ended with 0, so the line ended with 0. GNU tar on Linux stopped with an error in the same test.",
    "short": "Nothing unpacked. No message, and the line ends with 0 (macOS tar).",
-   "cures": [],
+   "cures": [
+    {
+     "label": "set -o pipefail",
+     "kind": "safer form",
+     "command": "set -o pipefail; wget -qO- {url} | tar -xzf -",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
    "versions": {
     "tool": "GNU Wget 1.25.0 built on darwin25.6.0.\nbsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8",
     "os": "macOS 26.7.3",
@@ -13723,11 +13975,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "10 of 10 files wrong, first: pkg/file00.txt missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798046504.913}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798062796.783}"
    },
    "repeat": "./break run wget-qO-pipe-tar--http-404 --env macos",
    "raw": "data/raw/macos/wget-qO-pipe-tar--http-404.json",
-   "tested": "2026-12-23T17:21:45Z"
+   "tested": "2026-12-23T21:53:17Z"
   },
   {
    "id": "apt-get-update--http-500",
