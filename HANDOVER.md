@@ -4,7 +4,7 @@ For the Claude who looks after the owner's other projects.
 
 ## What exists
 
-Said OK is public at https://github.com/NavjotSingh-ca/said-ok (309 commands tested on Ubuntu 24.04, Debian 12 and Alpine 3.21, some on macOS 26). It tests which commands end with 0 when the job was not done, under deliberate faults, with proof, repeats and raw records, and a tested check for most lies. It has:
+Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu 24.04, Debian 12 and Alpine 3.21, some faults on macOS 26; the numbers are in README.md). It tests which commands end with 0 when the job was not done, under deliberate faults, with proof, repeats and raw records, and a tested check for most lies. It has:
 
 - the data: `data/commands.json` and `.csv` (CC0), `data/sweep.json` (stage 5), `data/agent-trial.json` (stage 8)
 - the breaker: `./break` (Docker), `breaker/`
