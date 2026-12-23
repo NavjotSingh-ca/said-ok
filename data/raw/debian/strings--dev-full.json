@@ -1,0 +1,504 @@
+{
+ "case": "strings--dev-full",
+ "command": "strings -n 6 files/data.bin > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; strings -n 6 files/data.bin | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+      "done": true
+     },
+     "command": "set -o pipefail; strings -n 6 files/data.bin | cat > out.txt",
+     "duration_s": 0.022,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; strings -n 6 files/data.bin | cat > /dev/full",
+     "duration_s": 0.02,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "791   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "5d587a4",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:9b7456cbb197cc6d69daff5c01203139adda29301be4b7c93cdedb49c01a64a0",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "strings -n 6 files/data.bin > /dev/full",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "750   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "750   write(1</dev/full>, \"xx\\nword00274-xxxx\\nword00275-xxxxx\\nword00276-xxxxxx\\nword00277-xxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "750   write(1</dev/full>, \"xxx\\nword00547-xxxxxxx\\nword00548-xxxxxxxx\\nword00549-\\nword00550-x\\n\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAHp0K2sC/9VabXPTOBD+fr/Ck08NVLEkv+qG9IZLU+hcr2FCGMpwTMa1ncZDahfbaQMH//3WjhPLbl7sRIFemWmltbS7eh5pJa0wVCZJkjtz7Xv3qCFPo1C+9nz52orGjWPpYyMrNJCd/I7i0PNvIgn5ki6NvIkbyY4VWy3oIp1IsuPey6PpZNL4dCzhmTEajahBscUYluRnEpPurTCSnslNqS3h34zUsmXbbhSBZTe25YnTioLWXehOAssBe/1h76+kMSJS97LXvRxIR5eBFE3tcWpcCkLJ8ULXjoPwazNTGNy5vhUfvRwMz047709fyOPg1pXDqe+7ofwQhJ+TMiLE+OKNvzycwKA407Zlj10w3Bv2T3uXFx++94adi173qttJ3FBelJueZEZ992EUxYBEfLSiEdgAnf9G8fA2cNz22+H5Wb/76jvWVfVYAmnkfXPbCsaadiy1Wq0fxxJ43/37zeDD8M3LwWseLnsSRO4qG00p+8nb7oDExLuWZ6Y+1FU08fzpDN3400QYe/4oSIzpm8BJJs92DS11NWqVe1eCk2IVm2Z1PCtbbx4GYXsvdOe96+Oa9VuHqJHMyAWihFFKFF0MpJnhPcFM4k0cf81Qe98HzC57l39e9Dp52Lg67+VRAzp4dho3LMcJIfDsETUWw5sEtjVxsz/ICu2xd78+hhw4lCVORWMrdItutayJZ0VbAxvXdkNk41tVW4uM6TUjG2+jKSKyldjqtN4NzpApX3SGncGHN91fyVfBrWk8quAVt7pW99wcCtb0qbZPaYpOdogCa2w2xdD6KMbc2IF/P/+NYDRTOKo82t23Bda1OmoG2vV6qi0fA1MRO9l6N3g93JhqENEqD+P0vA/7B8b5MFScRwG8v8X5OJNJJUfciTU9djq6qVPHZjizVGcR7+3NE3HmqYDCubHtgEF1TVdN0XNEjAPLe0pJ5VV6RSluT0/W2f4KZyEc+EA2RI4osD+78e8fNUPH+NNJ4oE1HFm33uRr++XZ8N3l+RWYn/rDOysetxsy3OaSQch+ZDvyvHMDPCGk9vRaxK6SB8s7zXZ/yS/3l6zxd8fJkJyC/Ch68GJ73IIxj7bvEypTRa6d1RGdn4JrI/qOd/DyeDceVguN159Wi80q7bccjmt3259mqHAsLtpoCjgWJ1rvLFDrbMN73mo90Nn3SgOHJWfUG3mmnVthAhbZrz+0ZPm04hZ9bf+yc8vT8OcJQVP0ZMuWrBCDHuT4IsCDR0eCXGd2hPmfeNvnvNXw7nmjNE+dxLz3/UXM63dfDuDvoP/usgMO6bqexb9F+5PM5DI0LT8UAxPv3qPUej6Uj4283EB+8jvJADaKifV5Ml3TDI0YCrsmTppMJ7SUTU+Nicym7wruXtn01OjPyKYXedycTd8ViXXJz+uRg2hLxSj6GsXuLZjdNe/7WNNqDGvqqLaJa0RVVbM6yDWdaB4GfEGJ9pogC060Vwe2mGgXDea3RDvZFcx57xZtEaU+onznavOVEmpiMajyxg8FbRQ7+6G7UNDS0ie3uvgWuldC2NAVkwiat0XzB8I4GoXWrZuYwbuizKlI/tXHuayg2lzGlBEqBumyA3tifdBnsX2cEvUstu6IIvxZbMURZe2zmCC2RD+LCXNL3LPYhuV52Gex1Sty87PYvvj99GexOsHv0M9iFUPg1mex8phqEFG6yVWI64QxUr4S7zgLHhkvEbxRgVzsvZraWhoqbmw8AGtZ5dwg3C18hYnO6/735CafmgihZfvW+uzC3yM8I2luqbnV2kPoxW7ZEIzXwckP+sdflAma5RWKZlxNgRpXVZPqrAGGj6Ukx5jH1LdvOvOYemfZrjRxR7EU+Nl/XGlucihXT425+ryupXVOoM8FnMRA4h1aqtdUIzPIicyFiJOxJZqahhM0hXpkkly/SXHOlkkJx5ZJKc+WSRUeTqEeYVbQTTBTC1SBQCtSBRK9iKVQhxS9pB3DVdQoMwUyE+VlhvIPBkZCHdIVTruu4pwnqBGOJ6jSApa6qiywFOrRQj8jSpErRtQSV4xoZTQZSQAWvdAW6ikx9TJZIDNQXjYR94Ghg8yiuXpVy9VDTcccW1AlPFtQpwU0qVCHDKWk3VCUIlcgUUtcgUjjwBS78LFW5knBWEd52UDcBxPxzVgGpNhZtNBPDcYRpVAT80RBnRSgBAFFB8Forl7TaJEpkCglpkCkPoJT0zQkfJ3l6k2qobysI+6DgfhmJo+mKXj74JWDUsZTpRKMC1SBgBSxBIlQh8rqFYOWqAKRUqYKZCpalsVuH2quWVe1JUtQ0XOWoGbwQOrZ4eQQWz4jBd0qI6xIEqO4hCKj5IBbPmxJJY40wmiZI5ApKC+riPsgeJ0B/Ll2VddynqCmczxB1eCxhLq575a/vDDWutxsvS4sPDQUs8A2CFiRbc1QcZkPIz3pzIekMIXWG5I78+LhTRhM745w+aFykUP6I2v7/PnztL3rSA9ePJZwIsleZRFC0tvzV53XF6dwyfLgxnbjB+1MAhcsb2gn167Oxemwe3U+6M5ld57TBt1peQplCErzSnKBm0bt7Evs3brtxYe0/CMxmJmuOIS07eoh/AeFm7+h6TQAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "strings -n 6 files/data.bin > /dev/full",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "758   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "758   write(1</dev/full>, \"xx\\nword00274-xxxx\\nword00275-xxxxx\\nword00276-xxxxxx\\nword00277-xxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "758   write(1</dev/full>, \"xxx\\nword00547-xxxxxxx\\nword00548-xxxxxxxx\\nword00549-\\nword00550-x\\n\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "strings -n 6 files/data.bin > /dev/full",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "766   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "766   write(1</dev/full>, \"xx\\nword00274-xxxx\\nword00275-xxxxx\\nword00276-xxxxxx\\nword00277-xxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "766   write(1</dev/full>, \"xxx\\nword00547-xxxxxxx\\nword00548-xxxxxxxx\\nword00549-\\nword00550-x\\n\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "strings -n 6 files/data.bin > /dev/full",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "774   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "774   write(1</dev/full>, \"xx\\nword00274-xxxx\\nword00275-xxxxx\\nword00276-xxxxxx\\nword00277-xxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "774   write(1</dev/full>, \"xxx\\nword00547-xxxxxxx\\nword00548-xxxxxxxx\\nword00549-\\nword00550-x\\n\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAHp0K2sC/9VaUW/bNhB+368Q/BSvoUVSJCUNdYbOcddgWVy4LpqiKwxFkmOtjhRIcuJ23X/fyZYtSrFjyZEbLwUS8kTeHb+PPJLH6rqmKIo7c+0796ihTqNQvfJ89cqKxo1j5VMjLTSQnfyO4tDzryMF+YpQRt7EjVTHiq0WdFFOFNVx79TRdDJpfD5W8EwfjWydE9vCFCvqz4qp3FlhpPysNpW2gn/S55Yt23ajCCy7sa1OnFYUtG5DdxJYDtjrD3t/JI0RUboXve7FQDm6CJRoao/nxpUgVBwvdO04CL82U4XBretb8dGrwfD1aefD6Ut1HNy4ajj1fTdU74PwS1JGf3MsxvjblxMYlGTatuyxC4Z7w/5p7+L84/fesHPe6152O4kb2sti05PUqO/ej6IYkIiP1jQCG6Dznyge3gSO2343PHvd7/7+HQvGjhWQRt43t61hzPmx0mq1/j1WwPvun28HH4dvXw3eyHDZkyBy19loKulP1nYHJCbelTozxFAwNPH86Qxd+9NEGHv+KEiMicfASSbPdg0tth610r1LwUkxw4ZRHs/S1pv7Qdh+ErqL3tVxTfttQlRPZuQSUWJSSjRRD6Sp4SeCmcSbOP6aovahD5hd9C5+O+91srBxedbLogZ08Ox53LAcJ4TA84SosRzeJLCtiZv+QVZoj727zTFkz6EscSoaW6Gbd6tlTTwr2hrYpLaPRDa5Vbm1aJqiYmSTbTTriGwFtjqt94PXyFDPO8PO4OPb7nPylXNrGo9KeCWtrvU9Hw8FG/qU26e4JsgOUWCDzWY9tD6IMdd24N8tfiMYzRSOKg92922BdaOOioF2s55yy0fHtI6dbLMbsh5pTBWIaBWHcXrWh/0D42wYDGdRAD/d4mKcyaRSI+nEOj92OmJ0xajFcWqpyiJ+sjcH4syhgCK5se2AQQUXzKh7jtTjwOqeUlB5Ob+i5Leng3W2v8ZZCAc+kA2RIwrsL278yycuOOOfTxIPrOHIuvEmX9uvXg/fX5xdgvmpP7y14nG7ocJtLhmE6ke2oy46N8ATQipPr2XsKniwutNs91c8u79ig787TobkFORH0b0X2+MWjHm0fZ9gJqtz7ayP6PIU3BjRd7yDF8f76GE113jzaTXfrNR+K+G4cbf9YYZyx+K8jWYNx+JE660Fap1teC9abQY6/V5q4LDk9GojT7VLK6yGRfb8h5Y0n5bfok3j2c4th+HPAUGT92TLlqwRne7l+FKDBw+OBJnO9AjzP/G2L3vLds8bzfPUScz70F/GvH731QD+DvrvLzrgkBAijX/L9iepyVVoWn3IBybZvQep9WwonxpZuYH85HeSAWzkE+uLZDrnBsc2013izJPphBaz6azubDp7jmw6+1HZdFYhm87qzfVejRxEWwyj6GsUuzdgdte870NN6zGsqKPcJs4JY8woD3JFJ5r7Ab+uRDt71kQ72zHRXjOY3xLtZFcwF71btEW06ojKncvNV0pocnyoA1XZ+L6gjWLnaeguFbT44smtIr657qUQ1oVmkJrmbd78njCORqF14yZm8K4oSyqSf9VxLiooN5cxNQmtB+miA0/Eer/PYuwAnsXYj3oWYxWexdhhPouxw3sWY8/1LMZ2eBZj/7dnMXZAz2KspmcxtvOduHCTKxHXiWmSB1fi3WbBA+MFgh9VoOZ7r6e2koaSG5sMwEZWJTeIdAtfY6Lzpv89ucnPTYTQsn1jfXHh7xGekXluqbnV2n3oxW7REIzXwckP+stflgmaZRWKZlJNg5pUZUl11gDDx0qSY8xi6ru3nUVMvbVsV5m4o1gJ/PQ/rjQfcyhTT/WF+qzO53VJIBYCSaKj+h1aqedMTw1KImMpkmTmCk3OcYJmrR4ZJNNvUJyxZVAisWVQKrNlUE2Gs1aPsJnTTbDJclSBgOepAonIY1mrQ5ooaMdwFdWLTIHMQFnZRNkHHaNaHRKapF0wnPEENSLxBFWaw1IwbYllrR4t9ZtEy3NlElbgyiS8iKZJEoDrXmhL9ZQYokgWyHSUlQ0kfTDRXmbRQj3jmXqoCSyxBVUiswV1mkOT1uqQrhW065qW5wokrMAViLgEZr0LH/MiTxrGAmVlHUkfDCQ3M1Mg651FS/1UNyWiNGpgmSiokxyUIKBoLxgt1HNO80yBRCswBSL2AE7OOap9nWXqDcpRVhZI+qAjuZkho2nUvH3IykGpKVPFCMY5qkBA8liCpFaHiuo1nRaoApFWpApkDK3K9W4fLNMsGF+xBBWRsQQ1XQZSpIeTfWz5JsnpZiYx8ySZFBdQNCnZ45YPW1KBI05MWuQIZBrKygxJH2peZwB/pp0JnvEENSHxBFVdxhLqxlO3/NWFsdLlZut1Yemhrhk5tkFg5tnmOsNFPvT5SWcxJM3UaLUhuTMvHl6HwfT2CBcfKpc5pF/Tti9evJi3dx3l3ovHCk4k6assQkh5d/Z75835KVyyPLixXftBO5XABcsb2sm1q3N+Ouxeng26C9mt57RB97w8hTIEJTyvJBe4adReVKaxd+O2lx/m5X8Tg6npskPQNg7hP0KJyZTpNAAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 89991 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "strings -n 6 files/data.bin > /dev/full",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "782   write(1</dev/full>, \"word00000-\\nword00001-x\\nword00002-xx\\nword00003-xxx\\nword00004-xxxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "782   write(1</dev/full>, \"xx\\nword00274-xxxx\\nword00275-xxxxx\\nword00276-xxxxxx\\nword00277-xxx\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "782   write(1</dev/full>, \"xxx\\nword00547-xxxxxxx\\nword00548-xxxxxxxx\\nword00549-\\nword00550-x\\n\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:12:58Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 44995 bytes, expected 89991 (sha256 450cdde13dfc7337, expected 695ca4f859b5b29d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "strings -n 6 files/data.bin > out.txt",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 44995 bytes, expected 89991 (sha256 450cdde13dfc7337, expected 695ca4f859b5b29d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "strings -n 6 files/data.bin > out.txt",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 44995 bytes, expected 89991 (sha256 450cdde13dfc7337, expected 695ca4f859b5b29d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "strings -n 6 files/data.bin > out.txt",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 44995 bytes, expected 89991 (sha256 450cdde13dfc7337, expected 695ca4f859b5b29d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "strings -n 6 files/data.bin > out.txt",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 89991 bytes (sha256 695ca4f859b5b29d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 44995 bytes, expected 89991 (sha256 450cdde13dfc7337, expected 695ca4f859b5b29d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "strings -n 6 files/data.bin > out.txt",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 695ca4f859b5b29d)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "strings -> /usr/bin/x86_64-linux-gnu-strings",
+ "promise": "strings prints the runs of printable characters in the file.",
+ "promise_url": "https://sourceware.org/binutils/docs/binutils/strings.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:12:57Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "strings",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "GNU strings (GNU Binutils for Debian) 2.40"
+}

@@ -1,0 +1,437 @@
+{
+ "case": "mysql--bad-statement",
+ "command": "mysql {db} < schema.sql",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:ecf52b4a0a5dc7346725d380505c2b1167614ae995e0c0eb544d4a377d07bec0",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_cc2d19b7a0c2 < schema.sql",
+   "duration_s": 0.093,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1817  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_cc2d19b7a0c2 < schema.sql\"], 0x7ffc164c1040 /* 11 vars */) = 0",
+    "1818  openat(AT_FDCWD</home/runner/work/run-dmwdvk7s>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-dmwdvk7s/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_cef7390cba58 < schema.sql",
+   "duration_s": 0.091,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1822  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_cef7390cba58 < schema.sql\"], 0x7ffd29648dd0 /* 11 vars */) = 0",
+    "1823  openat(AT_FDCWD</home/runner/work/run-8z8n0sdh>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-8z8n0sdh/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_beeadace2da1 < schema.sql",
+   "duration_s": 0.091,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1827  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_beeadace2da1 < schema.sql\"], 0x7ffc445f81b0 /* 11 vars */) = 0",
+    "1828  openat(AT_FDCWD</home/runner/work/run-j6ld1nsb>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-j6ld1nsb/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_89e04cc0bb48 < schema.sql",
+   "duration_s": 0.088,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1832  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_89e04cc0bb48 < schema.sql\"], 0x7ffdedd773f0 /* 11 vars */) = 0",
+    "1833  openat(AT_FDCWD</home/runner/work/run-wmz_fsss>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-wmz_fsss/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_3c60d93dfe94 < schema.sql",
+   "duration_s": 0.092,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1837  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_3c60d93dfe94 < schema.sql\"], 0x7ffde31277f0 /* 11 vars */) = 0",
+    "1838  openat(AT_FDCWD</home/runner/work/run-7zlo3alr>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-7zlo3alr/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:05:46Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_dc90bf9a37ae < schema.sql",
+   "duration_s": 0.198,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_a3fb03efeb7c < schema.sql",
+   "duration_s": 0.176,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_9a165e373ad2 < schema.sql",
+   "duration_s": 0.186,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_7c3354fea616 < schema.sql",
+   "duration_s": 0.176,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_0ce5f1fb5a29 < schema.sql",
+   "duration_s": 0.184,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "mysql -> /usr/bin/mariadb",
+ "promise": "mysql reads the SQL statements from standard input and runs them.",
+ "promise_url": "https://mariadb.com/kb/en/mariadb-command-line-client/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:05:43Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mysql",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "mysql  Ver 15.1 Distrib 10.11.19-MariaDB, for debian-linux-gnu (x86_64) using  EditLine wrapper"
+}
