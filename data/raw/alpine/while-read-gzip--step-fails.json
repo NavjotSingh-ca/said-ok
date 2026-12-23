@@ -1,0 +1,458 @@
+{
+ "case": "while-read-gzip--step-fails",
+ "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "all 5 files were compressed correctly",
+      "done": true
+     },
+     "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+     "duration_s": 0.031,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "4 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+      "done": false
+     },
+     "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+     "duration_s": 0.017,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "pid 2355 (gzip) exited with 1"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+     "stderr_bytes": 49,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add || exit 1 inside the loop",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:8be6699b36441f6ebba5dd6abf4be80d1f0dce259de052d5f5be8523aeb33fa9",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "shell",
+ "fault": {
+  "description": "One step (gzip) fails: logs/app2.log.gz already exists from an earlier day.",
+  "id": "step-fails"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 2310 (gzip) exited with 1"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+   "stderr_bytes": 49,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKRoK2sC/82Z/2+iSBTAf7+/YtZcUrutwnwD7dbddJX2zBrN2V7aS9nzENCStWAAa7fX3t9+M4gKqK0oNNcGHWDmfZn33uehIixWADAfTf3BLBaEvmULfc27KxyD20I4KJR0/jq9s0YmcE3NACUXDD4BwwHDJ2sM1MKvA7XAz20TnIKR5fll/9EvfD8G4qM8GAw0DAea0ReB8BFUwIPmeuCjcAhqQPwFBeqdsWkz5aavCyOjdD/xRqXHitSTSHms+dyETq/b6LRbfz53eq2z7oVy3mwpbFxvdZQbpc5FlSBQ2h2lfQWKbQd4E/0ODLi9jgsMyzV133F/HsbVjaw+P7hHI8s2y55TruSla+K5wsjRtdH7a91VHz7duL6MPoeK9JHjmcXXp66JdDjT1ieuZ3pTPlN6t61/P6276ovvZ2x9mb629cmpa7beMB8E3/8Z2nHdZZrbnfbXVqf+LWrQwu2bZmfpNVts6YHfmmG4pufNvfZ8zS8WykzqP57fu3cMs3bZa543mt1n9n550Ww8i7IoHrOJPc96MmtErErHoFwuv0RtnImJhMyLAGkGEyQNcJ9oYtq4rIjOQ3Iu5mYtM3MjI/Ji0e8qFyzqlC6jLlMJV8hq3AearrNs0nxUPLvqnTfq141T4c65NwV3YtumK0wd9wcflyYDo+LobvUz60hRxTe9zrdjwBYrZ/W6cnmZrfTuK9IjzWused7U2LbElytWSjpy6xBE/5JqF812vc5Q06u+CnMZK1ZsuWy1gHPiAH/aiOcsotlwIGvJuZibtczMjYzIe4MDFbEiQ5QpB0LFOXEglL6RA9XEM3Q4/7YQDgojZ+gJ2ngMy2w0fzTuV6FMKO4PgkdjCFeejavzvY0vX7e/EiHL/UWI8CKLbW91wYyErN3BERX0OdSxLT1ia98wsjx8Cuy87oZ21rvK2RV7V27qrajZbFuhyLcivf1Mxz4u8OVRL6au5ZtFmFoGSxUVyyqCWIWiGv3HbAtgUJowCyUIUxVj8ZOKEFIxUamKSON3dln+Q8USUflVZgGGbEglFVM0OwhVB4DNgENV+vDhbzaijdlMkR1EPmVXZOVJxUg+ERxHRTJ8YR5RvtLmrkFZfpyyAZ5dRZg5KzNT2CFLz7MbhCkU2Tvl4+CmXWDJzDeAktkWUBKLFtwrWhObfWD5kSyNw9XGG9S55feGrjMZF8V4c17O/RLOPTo6CuabBpha/h0Q+ZWQRqVSCVw2L+q/tRqsnC1WuEPbqYVXWClbPZ0XeL3VYGnevFJm18aWUeOyg5MJO2H5LgYnHBQTrzY7mfjWvVmb3wjGL1wj0w3FbVmF0rCKi42zCu3MKi4rjgGUFavQnFVcR8pCRzFWbTByN1bxbsuifMm67TnvsixpPD/4dMXVzOocnY6tsXlyi0mlIn/nRcwDdgJ0zT7wA1PAQdKUgxMQkafazDRS5QpJdZEKi3SGr6Uzn5tMZ5hROkNxYzrDN9MZbpvOOFU6w2Q6493TGSYzBWeVzniRzjB1OuN4Oq83MufWiyOtd1cXojDnMlJ2RZy69e6r5P1aL86v9S6jBfeKVrL14g2td1bn27VePjev1gvhHq0XbcsqkopVKMkqsjurUBIDJCtWkQWrUOpCJ3FWrTcyZ1aRKKt2dCGW/Sg1Rkh6Vu2pJBWrUMgrKT2rsMhYQynnjjBHlBiQCPEx5kSSudp/2Q3CFkshngJ4/fWFvcgPC1DREFQ0Fiq4V6iSoCKbQIVSgArlCCq0B6jwtqCiqUCFk6Ciu4MKJxlAswIVXYAKp65yGgfVeiNzBhWNgmpHF2LZj1MzhKYH1Z5KUj5ULR6s/kegwqlBtTZUSVDRTaDCKUCFcwQV3h1Uy98roHga/LZpT0ajxI8mka+At/7yprLJ3/8A/1c5szEhAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 2319 (gzip) exited with 1"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+   "stderr_bytes": 49,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKRoK2sC/82Z/1OqWBTAf9+/4j5nZ7JXCvcbSC9701NqnefkrLVTO/HWJUBjMnAAs9fW/u17L6IBaolCszXoBe49X+4553NQEYYyANajZTxY5ZJwYzvCje7flvbBdSkalCoGf53c2kMLeJZugooH+l+A6YLBkz0CWunXvlbi544FDsHQ9oNq8BiUfuwD8VHu903TEA2TQBEIn0ENPOieDz4Lu6AOxF9QqN4dWQ5TbgWGMDQr92N/WHmsST2JVEd6wE3o9LrNzln7z+dOr33cPVVPWm2VjRvtjnqlNrioCgTqWUc9uwDlMxf4Y+MW9Lm9rgdM27OMwPV+7ibVDe0bfnCPhrZjVX23WitK19j3hKFr6MOP17qpPny4cn0VHUWKjKHrW+W3py6JdDTTMcaeb/kTPlP6sK3/OK2b6kvuZ2J9lb619empS7betB6EIPgZ2XHZZZrPOmff2p3G97hBc7evWp1Xr9li2wj91k3Ts3x/5rUf6EG5VGVS//GD3r1rWvXzXuuk2eo+s/fz01bzWZRFcZ9N7Pn2k1UnoiLtg2q1+hK3cSomFjI/BqQQJn2qKMSSFTFrXBZEFyG5EHPzlpm7kTF5ieh31VMWdUpfoy5TCdfIYtz7umGwbNIDVD6+6J00G5fNQ+HWvbcEb+w4lidMXO+Ojyt3CLrSjX17xDpSXPFVr/N9H7DF6nGjoZ6f5yu9+4b0WPMa6b4/Mdct8dcVCyUdu7UL4n9ptfNmu1xnpOlNX4WZjAUr1ly2WMAFcYA/bSRzlpJ8OJC35ELMzVtm7kbG5L3DgZpYkyHKlQOR4oI4EElfyYFa6hk6mn9digaloTvwBX00glU2mj0aizomBr256YePxhAuPBvXZnubXL5sfyVCXvcXIcKLLLG9tTkzUrI2B0dc0FGkY116JNa+Y2R18BTaedmN7Gx01eML9q5eNdpxs9m2QpFvRXb7mY5tXODL415MPDuwyjCzDJYqGpY1BLEGRS3+j9kWwLA0YR5KEKYaxuIXDSGkYaJRDZHm7+yy/IeGJaLxq8wCDNmQShqmaHoQqvUBmwEHmvTp099sRJvTmSI7iHzIrsjqk4aRfCC4roZk+MI8onylw12Dsvw4YQM8vYowc1ZmprBDlp6nNwhTKLJ3ysfhTafEkplvACXTLaAkES24VbTGDvvAcpcujd3FxhvWuR30Bp47HpXFZHN+nfs1mru3txfOt0wwsYNbIPIrEY0qlQo4b502fms3WTnbrHAHjluPrrBStnsGL/BGu8nSvHWhTq+NbLPOZYcnY3bC8l0MTzgoxn59ejIO7HurPrsRjl+4Rq5bWZdVKBOrlDSr0OasUtIYQHmxCs1ZpWQudJRk1XIjN2MV77Ysyues257wLsuSxg+mn66UWZ2jw5E9sg6uMYEK/cGLmAfsABi6sxOEpoCdtCk7ByAmT3OYaUThCokyT4V5OsM301lZTGeYVzorK9MZvpfOSFw3nXGWdOZik+mMN05nLiuZKTivdMazdOY6MqYzTqTzCiMLbr041no3dSEOcy4jY1fEmVvvtko+rvXi4lrva7TgVtFKt168ovVO63y91svnFtV6kbh560VwXVaRTKyCaVaRzVkF0xggebGKzFkFMxc6SbJquZEFs4rEWbWhC4nsh5kxQrKzakslmViFIl5J2VmFRcYaSjl3hBmixJBEiI8xJ5LM1f7LbhC2WIrwFMLrr6/sRX6Yg4pGoKKJUMGtQpUGFVkFKpgBVLBAUMEtQIXWBRXNBCqUBhXdHFQozQCaF6joHFQoc5XTJKiWG1kwqGgcVBu6kMh+lJkhNDuotlSS8aFq/mD1PwIVygyqpaFKg4quAhXKACpUIKjQFl9mzH+vgOJh+NumMx4OUz+axL4CXvvLG3mVv/8BS2ra3zEhAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 2328 (gzip) exited with 1"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+   "stderr_bytes": 49,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKRoK2sC/82ZbW/aSBCAv9+v2KKTStqA99UvaWiVgpNDRUFHcmpOdY8D2yRWiY1sE9Jcer/9do0htoEUgx1dIsN6vTszuzPzzAKYYBkA+9427+xqRRo6rjQcBDeVQ/ClEjcqNVO8zm6csQ18e2CBmg9G74DlgesHZwKMyq8joyLuXRscg7EThPXwPqx8PQTwXhmNLDxUMVI0CKQ3QAV3Az8Ab6QD0ADwFxyp9ya2y5XboSmNrdrtNBjX7lW5L9P6ZBAKE7r9Xqt73vnzsdvvnPTO9NN2R+ftZqerX+lNIaqGgH7e1c8vQfXcA8HUvAEjYa/nA8vxbTP0/O8HaXVjZygusaKx49r1wKurZemaBr409szB+OW17qqPHG+cX8fvY0Xm2Avs6vND13g6HumaUz+wg5kYKb/Y1r+c1l31pfczNb/Ontv67NA1W2/Zd1IYfo/t+Nzjms+75x873eanpEHLZV+1u0+r5pMdM1r3wLJ8OwgWqw7CQVit1LnUf4Kwf+tZduOi3z5ttXuP/P3irN16hAqEh3xgP3Ae7AaFmnwI6vX6j6SNczEJlwUJIEUwsTUMkaUymNcvK6LLkFyKuUXLLNzIhLyU93v6Gfc6Y09eV5hMVLrq99HANHk0DUJcPbnsn7aan1vH0o13a0v+1HVtX5p5/jfRrlmmduOF/vA9r0hJxVf97qdDwCfrJ82mfnFRrPTeM9ITxWsyCIKZtW2KP81YSenEowOQ/MuqXRbb9TpjTc+uVVrIWLFiy2mrCVwSB8RpIx2zMiyGA0VLLsXcomUWbmRC3k84oEJVQbhQDsSKS+JALH0jB5TMGToe/6USNypj7zqQBpMJqvPW4mhMTDRkTBmOoqMxQitnY2Wxt+np6/ZXpvRpfzGmIslS26ssmZGRtTs4koLexzq2pUdq7k+MrF8/RHZ+7sV2Nnv6ySV/16+anaTZfFsRFFuR336uY58liOnJVcx8J7SrKLcMHioGUQyMiIGgkfwnfAtQlJqoCCWYMIMQ+M7AGBuEGszAtPU771b+MIhMDdHLLSCIN5lsEIbnF2XGCPAR6NqQX736m7dYaz4S8osqx7xH0R8MbuCR5HkGVtAPviImZrpiaUhR7me8Qea9mPDFKtwUfiny4/wB5Qohf2eiHT10KzyYxQYwOt8CRlPeQnt5a+ryDyzfsqlxsFp4ozx3wv61700nVZguzk9jP8Rj3759G423LTBzwhsARU9Mo1qtBi7aZ83fOi2ezg5P3GvXa8Q9PJWdvikSvNlp8TBvX+rzvoljNYTs6GbKb3i8w+hGgGIaNOY309C5tRuLB1H7h9AodKvbsgrnYpWaZRXenVVqFgO4KFbhJavU3ImO06xab+RurBLVlnv5glfbU1FledAE4fzTlbrIc3w8cSb20RdCMYJfRRILhx0Bc+C+DiNTwOusKa+PQEKe4XLTqCYUUm0ZCstwRs+Gs7oazqiocFY3hjP6aThr24YzyRXOWjacye7hrGUjhRQVzmQZzlrucCbpcF5vZMmllyRL745LSMFcy10VSf7Su6eSlyu9pMTSq+UuvWu9lS29ZFPp1XKUXq3E0qvtXnoJ3JZVNA+rhNg0q+jOrBKy0higRbGKLlgldORMdJpi1QYjS2YVTbBq1yUko1/IyIkRmptV+yrJxSoc80rOzyoCOWsYE9yRFoiCEYmwaBNBJEWo/Zc/oHyyHOMpgtdfH/iLcrcEFYtBxVKuQnu5KgsqugFU8yTfDlRibFmgInAPUKFtQcVygQplQcV2BxXKMoAVBSq2BBXKneUsDar1RpYMKpYE1Y5LSEU/ys0Qlh9UeyrJeahaHqz+R6BCuUG11lVZULFNoEI5QIVKBBXa48uM5e8VCB5Hv2260/E486NJ4ivgrU+Q8qb1/gcJdIkVMSEAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 2337 (gzip) exited with 1"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+   "stderr_bytes": 49,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKRoK2sC/82Z/0/iSBTAf7+/YpZcIq5C2/nSL664caF6ZInk0Ite7B5X20GbxZa0RVzPvb/9ZkrBtoBSaM1pgGk7877Me+/zRoEIEQDoI7UeaLUi3DiucGMGd5V9cF2JB5Waxd8nd86QAp+aNqj5YPAJ2B64fXJGwKj8OjAq/Nql4BAMnSCsh49h5ds+EB+VwcAeUNGybEkEwkegggfTD8BHYRc0gPgLjNR7I+oy5TS0hKFdux8Hw9qjKvdlXB+ZITeh2++1umedP5+7/c5x71Q/aXd0Nm52uvqV3uSiahLQz7r62QWonnkgGFt3YMDt9XxgOz61Qs//sZtWN3Ru+It7NHRcWg+8ulqWrnHgC0PPMofvr3VTfehw5fo6PIoVWUMvoNXXpy6JdDzTtcZ+QIMJnym/29a/n9ZN9aX3M7W+Tl7b+uzUJVtv0wchDH/Edlz2mOaz7tmXTrf5NWnQ3O2rdvfFa7bYsSK/Tdv2aRDMvA5CM6xW6kzqP0HYv/ds2jjvt09a7d4z+zw/bbeeRUUU99nEfuA80QYWNXkf1Ov1n0kbp2ISIQsSQIpgQm+wNiDiQMwblwXRZUguxdyiZRZuZEJeKvo9/ZRFnZCXqCtERipejPvAtCyWTWYIq8cX/ZNW87J1KNx591Twx65LfWHi+d/5uDZ6IJNHGH4/Yh0pqfiq3/26D9hi/bjZ1M/Pi5Xee0V6onmNzCCY2OuW+MuKhZJOPNoFyZ+s2nmzXa4z1vSqr8JMxoIVay5bLOCSOMBPG6mcxdQshgNFSy7F3KJlFm5kQt4bHFBFVZFgoRyIFZfEgVj6Sg7ImTN0PP+6Eg8qQ+82EMzRSKqz0exoLGqaqhJ6M4iOxpK0cDaWZ3ubXr5sf2WMX/YXQsyLLLW98pwZGVmbgyMp6CjWsS49UmvfMLJ++xTZedmL7Wz29OML9qlfNTtJs9m2SiLfivz2Mx3buMCXJ72Y+E5Iq1JuGSxVDKQYUEKGJBrJX8S2QIpKUypCCUTEQEj8ZEAIDYQNYkDc+p3dVv4wkIwNfpdZgCQ2JLKBCJy+MDEGgM2Qbg35w4e/2Yi0pjNF9sLKIbuj6E8GgsqB4HkGVKSfzCPCV7rcNUlRHidsgKZ3IWLOKswU9lLk5+kDzBSK7JPwcfTQrbBk5htA8HQLCE5FS9oqWmOX/cHyPVsau4uNN6pzJ+zf+t54VBXTzfll7ud47t7eXjSf2mDihHdA5HdiGtVqNXDePm3+1mmxcnZY4d66XiO+w0rZ6Vu8wJudFkvz9oU+vTdy7AaXHV2M2QXLdzG64KAYB43pxTh07mlj9iAa/+QauW5lXVbBXKxSsqyCm7NKyWIAFsUqOGeVkrvQYZpVy43cjFW827Ion7Nue8K7LEuaIJz+daXM6hwejpwRPbhGGEraN17EPGAHwDLdnTAyBexkTdk5AAl5hstMwxpXiLV5KszTWXo1nZXFdJaKSmdlZTpLb6azum46o1zprGbTGW2ezmo2U1BR6Yzm6azmTmeUTuflRpbcelGy9W7oQgrmau6uiPK33i2VvF/rRSW2XjV3610arWzrRatar5qj9aoltl51i9arrcsqnItVWpZVeHNWaVkM4KJYhees0nIXOk6zarmRJbMKJ1m1oQup7NdyYwTnZ9WWSnKxCsa8kvOzComMNYRw7ggzRIkRiSAfI04khav9lz3AbLEc4ymC11+f2ZvyMAcViUFFUqGStgpVFlR4Fai0HKDSSgSVtjmosLguqEgeUHGxaVCRjUHFZaUZQIoCFZmBiuvIWeUkBaoVRpYMKpIA1aYuJLOfy8jJEJIbVNsqyXmomh+s/j+gegmVtFWosqAiK0A1LfL1QMXnlgUqLG5xopp/XyGJh9F3m+54OMx8aZL4F/DaYCar/P0P2hblezEhAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 2346 (gzip) exited with 1"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
+   "stderr_bytes": 49,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKRoK2sC/82Z/3OiRhTAf+9fsed0JuYSBfYLi7mYm1RJ6pwTpyadpHNcLUE09Aw4gDGX5vq3dxfRAGrOVcg0DrrA7vuy773PwwgRxgDYj7b1YJdL0q3jSrdmcFc6BJ9L8aBUsfj79M4Z2cC3zT6o+GDwAfQ9MHxyxsAo/TwwSvzctcExGDlBWA0fw9KXQyA/0sFggKkyUBUkA+k90MCD6QfgvbQP6kD+CUbqvbHtMuV2aEmjfuV+Eowqj5raU3F1bIbchE6v2+xctP947vTap91z/azV1tm40e7oN3qDi6ooQL/o6BdXoHzhgWBi3YEBt9fzQd/xbSv0/G/7aXUj55Yf3KOR49rVwKtqRemaBL408ixz9PZat9WHjteur8KTWJE18gK7/PrUFZGOZ7rWxA/sYMpnqm+29W+ndVt96f1Mra+S17Y+O3XF1vftBykMv8V2XHeZ5ovOxS/tTuNT0qCF2zetzovXbLFjRX6b/b5vB8Hc6yA0w3KpyqT+E4S9e69v1y97rbNmq/vMPi/PW81nmcryIZvYC5wnu47lmnoIqtXq96SNMzGJkAUJIEUwsfpQ1SxiyaJxWRJdhORCzM1bZu5GJuSlot/Vz1nUCXmJOiUq0vBy3AemZbFsMkNYPr3qnTUb181j6c67tyV/4rq2L009/ysfV7z7v81vd0/DE9aRkopvep1Ph4At1k8bDf3yMl/p3VekJ5rX2AyCaX/TEn9ZsVTSiVv7IPmXVbtotqt1xppe9VWay1iyYsNlywVcEAf400Y6ZxHNhwN5Sy7E3Lxl5m5kQt4POKDJGlVgrhyIFRfEgVj6Wg6QzDN0PP9zKR6URt4wkMzxWKmy0fzRWJWpShVyO4gejRVl6dmYzPc2vXzV/qoYv+wvhJgXWWp7yYIZGVnbgyMp6CTWsSk9Umt/YGR1+BTZed2N7Wx09dMr9qnfNNpJs9m2KjLfCnH7mY5dXODLk15MfSe0y4qwDJYqBqIGVJChyEbyhdgWKFFpKnkogYgYCMkfDAihgbBBDIibv7HL9HcDqdjgV5kFSGFDohqIwNmBiTEAbIYyNNR37/5iI9KczZTZgekxu0L1JwNBeiR5ngGp8p15RPhKl7umUPo4ZQM0uwoRc5YyU9hB1efZDcwUyuyT8HF00y2xZOYbQPBsCwhORUvZKVoTl31h+Zotjf3lxhvVuRP2hr43GZfldHN+mfsxnntwcBDNt/tg6oR3QOZXYhpVKhVw2Tpv/NpusnJ2WOEOXa8eX2Gl7PQsXuCNdpOleetKn10bO/06lx2dTNgJy3c5OuGgmAT12ckkdO7t+vxGNP7ONXLd6qasgkKsUrOsgtuzSs1iAObFKrhglSpc6DDNqtVGbscq3m1ZlC9Ztz3jXZYlTRDOvl2p8zqHx2NnbB99RpiV7BdexDxgR8Ay3b0wMgXsZU3ZOwIJeYbLTMM1rhDXFqmwSGfl1XRWl9NZySud1bXprPwwnemm6YyE0plm0xltn840mykor3RGi3SmwumM0um82siCWy9Ktt4tXUjBnAp3RSTeendU8natFxXYeqlw610ZrWzrRetaLxVovbTA1kt3aL3apqzCQqzSsqzC27NKy2IA58UqvGCVJlzoOM2q1UYWzCqcZNWWLqSyXxPGCBZn1Y5KhFgFY16p4qxCMmMNIZw70hxRckQiyMeIE4lytf+yG5gtVmM8RfD68yN7ow8LUJEYVCQVKmWnUGVBhdeBShMAlVYgqLQdQFXbFFRECFS1LKjI9qCqZRlA8gIVWYCqJlzlJA2q1UYWDCqSBNWWLqSyvybMECIOqh2VCD5ULR6s/kegqgmDamWosqAi60BVEwBVrUBQ1XYA1eL3CkU+jn7bdCejUeZHk8S/gDf2F6/z9z/pI97fMSEAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:22:29Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "bash -> /bin/bash\ngzip -> /bin/busybox",
+ "promise": "Every file named in list.txt is compressed with gzip.",
+ "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:28Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "bash while loop",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)\ngzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity"
+}

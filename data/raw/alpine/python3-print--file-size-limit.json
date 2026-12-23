@@ -1,0 +1,407 @@
+{
+ "case": "python3-print--file-size-limit",
+ "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "2b4d605",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:c4bdbfa9cac1633e66924522309bca7c51041f8f781553a1658a5b43322ff1d6",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "A file size limit of 16 KiB is set (ulimit -f 16), smaller than the output.",
+  "id": "file-size-limit"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.063,
+   "exit_agrees": true,
+   "exit_code": 120,
+   "fault_evidence": [
+    "2481  write(1</home/runner/work/run-8v4oyuka/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2481  write(1</home/runner/work/run-8v4oyuka/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2481  write(1</home/runner/work/run-8v4oyuka/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 27] File too large\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 27] File too large\n",
+   "stderr_bytes": 228,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 120,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.058,
+   "exit_agrees": true,
+   "exit_code": 120,
+   "fault_evidence": [
+    "2486  write(1</home/runner/work/run-qz7j33wt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2486  write(1</home/runner/work/run-qz7j33wt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2486  write(1</home/runner/work/run-qz7j33wt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 27] File too large\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 27] File too large\n",
+   "stderr_bytes": 228,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 120,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.056,
+   "exit_agrees": true,
+   "exit_code": 120,
+   "fault_evidence": [
+    "2491  write(1</home/runner/work/run-s1i4d63n/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2491  write(1</home/runner/work/run-s1i4d63n/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2491  write(1</home/runner/work/run-s1i4d63n/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 27] File too large\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 27] File too large\n",
+   "stderr_bytes": 228,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 120,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.054,
+   "exit_agrees": true,
+   "exit_code": 120,
+   "fault_evidence": [
+    "2496  write(1</home/runner/work/run-89bshu9f/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2496  write(1</home/runner/work/run-89bshu9f/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2496  write(1</home/runner/work/run-89bshu9f/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 27] File too large\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 27] File too large\n",
+   "stderr_bytes": 228,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 120,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.055,
+   "exit_agrees": true,
+   "exit_code": 120,
+   "fault_evidence": [
+    "2501  write(1</home/runner/work/run-80hytxyt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2501  write(1</home/runner/work/run-80hytxyt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)",
+    "2501  write(1</home/runner/work/run-80hytxyt/out.txt>, \"jumps over the lazy dog\\nline 000293 the quick brown fox jumps ov\"..., 79) = -1 EFBIG (File too large)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 27] File too large\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 27] File too large\n",
+   "stderr_bytes": 228,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 120,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T16:32:20Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.069,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.067,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.064,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.065,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
+   "duration_s": 0.08,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "python3 app.py > out.txt   (app.py prints with print)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.12",
+ "promise": "print writes each line to standard output.",
+ "promise_url": "https://docs.python.org/3/library/functions.html#print",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T16:32:19Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "Python 3.12.16"
+}
