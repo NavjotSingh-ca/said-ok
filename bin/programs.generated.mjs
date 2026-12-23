@@ -124,6 +124,11 @@ export const PROGRAMS = {
   "dd-stdout--dev-full",
   "dd-stdout--disk-full-middle"
  ],
+ "docker": [
+  "docker-build--step-fails",
+  "docker-compose-up-d--program-dies",
+  "docker-run-d--program-dies"
+ ],
  "du": [
   "du-a--dev-full",
   "du-a--disk-full-middle"
@@ -537,6 +542,11 @@ export const PROGRAMS = {
   "shuf--dev-full",
   "shuf--disk-full-middle"
  ],
+ "soffice": [
+  "soffice-convert-pdf--disk-full",
+  "soffice-convert-pdf--disk-full-middle",
+  "soffice-convert-pdf--read-only-dir"
+ ],
  "sort": [
   "sort-V--dev-full",
   "sort-V--disk-full-middle",
@@ -622,6 +632,10 @@ export const PROGRAMS = {
   "tee--disk-full-middle",
   "tee-a--dev-full",
   "tee-a--disk-full-middle"
+ ],
+ "tesseract": [
+  "tesseract-file--disk-full",
+  "tesseract-stdout--dev-full"
  ],
  "timeout": [
   "timeout--step-fails"
@@ -719,6 +733,10 @@ export const PROGRAMS = {
   "yarn-install--http-404",
   "yarn-install--http-500",
   "yarn-install--http-cut"
+ ],
+ "yq": [
+  "yq-r--dev-full",
+  "yq-r--disk-full-middle"
  ],
  "zip": [
   "zip-r--disk-full-middle",

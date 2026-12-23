@@ -60,8 +60,8 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
   <div class="line"><span class="k">what happened</span><span class="truth">The server answered 404. release.tar.gz is the error page.</span></div>
 </div>
 
-<p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found 84 of 309 tested commands (177 programs, some written several ways) that said 0 when the job was not done.</p>
-<p class="facts">1,522 tests on Alpine 3.21, Debian 12, Ubuntu 24.04, macOS 26, 8,735 runs with a fault (on macOS only server errors, cut downloads and failing steps). Every lie below has proof that the fault happened, raw records, and, where we found one, a check that was tested both ways. Made by a person and an AI.</p>
+<p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found 89 of 316 tested commands (181 programs, some written several ways) that said 0 when the job was not done.</p>
+<p class="facts">1,532 tests on Alpine 3.21, Debian 12, Ubuntu 24.04, Ubuntu 24.04 (GitHub machine, no container), macOS 26, 8,785 runs with a fault (on macOS only server errors, cut downloads and failing steps). Every lie below has proof that the fault happened, raw records, and, where we found one, a check that was tested both ways. Made by a person and an AI.</p>
 
 <label for="q">Look up a command</label>
 <input id="q" type="search" placeholder="for example: curl, pipe, pg_dump, disk" autocomplete="off">
@@ -890,6 +890,16 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <p class="small"><b>Repeat it:</b> <code>./break run qpdf-copy--dev-full --env debian</code> <code>./break run qpdf-copy--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/debian/qpdf-copy--dev-full.json">Debian 12</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/qpdf-copy--dev-full.json">Ubuntu 24.04</a>.</p>
 </div>
 </details>
+<details class="entry lie" id="tesseract-stdout-dev-full" data-search="tesseract scan.png stdout &gt; out.txt tesseract media output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">tesseract scan.png stdout &gt; out.txt</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>Standard output was /dev/full, so every write failed. tesseract printed its usual line about the resolution and ended with 0; no text came out.</p>
+<p class="small"><b>The promise:</b> tesseract writes the text it reads to standard output. <a href="https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail, and pipe through cat, which reports write errors<br><code>set -o pipefail; tesseract scan.png stdout | cat &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The command-line usage page says nothing about exit codes or write errors. <a href="https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html">https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">1937  write(1&lt;/dev/full&gt;, &quot;Said OK tests commands under faults.\nThe quick brown fox jumps o&quot;..., 117) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Ubuntu 24.04: tesseract 5.3.4.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run tesseract-stdout--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/tesseract-stdout--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
 <details class="entry lie" id="grep-l-disk-full" data-search="grep -l fox files/*.txt &gt; out.txt grep data disk full the output goes to a small disk that is already full.">
 <summary><code class="cmd">grep -l fox files/*.txt &gt; out.txt</code><span class="when">disk full</span><span class="said">said 0: 5 of 5</span></summary>
 <div class="body">
@@ -1028,6 +1038,26 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <p class="cure"><b>Check that works:</b> set -o pipefail, and pipe through cat (qpdf writes to standard output with -)<br><code>set -o pipefail; qpdf in.pdf - | cat &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The qpdf manual gives exit status 2 when &quot;errors were found; the file was not processed&quot;; write errors are not named. <a href="https://qpdf.readthedocs.io/en/stable/cli.html">https://qpdf.readthedocs.io/en/stable/cli.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 0, after: 0</code></p>
 <p class="small"><b>Results:</b> Debian 12: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Debian 12: qpdf version 11.3.0; Ubuntu 24.04: qpdf version 11.9.0.</p>
 <p class="small"><b>Repeat it:</b> <code>./break run qpdf-copy--disk-full --env debian</code> <code>./break run qpdf-copy--disk-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/debian/qpdf-copy--disk-full.json">Debian 12</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/qpdf-copy--disk-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="soffice-convert-pdf-disk-full" data-search="soffice --headless --convert-to pdf --outdir out doc.txt soffice media disk full the output goes to a small disk that is already full.">
+<summary><code class="cmd">soffice --headless --convert-to pdf --outdir out doc.txt</code><span class="when">disk full</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The disk was full. soffice printed &quot;Error: Please verify input parameters&quot; with the failed store, wrote no doc.pdf, and ended with 0.</p>
+<p class="small"><b>The promise:</b> soffice --convert-to writes the converted document into the output folder. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> check that the PDF is there and ends with %%EOF<br><code>soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir dest doc.txt &amp;&amp; tail -c 1024 dest/doc.pdf | grep -q &#x27;%%EOF&#x27;</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 0, after: 0</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Ubuntu 24.04: LibreOffice 24.2.7.2 420(Build:2).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run soffice-convert-pdf--disk-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/soffice-convert-pdf--disk-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="tesseract-file-disk-full" data-search="tesseract scan.png page tesseract media disk full the output goes to a small disk that is already full.">
+<summary><code class="cmd">tesseract scan.png page</code><span class="when">disk full</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The disk was full. The write of page.txt failed with &quot;no space left on device&quot;; tesseract left the file empty, printed only its usual line about the resolution, and ended with 0.</p>
+<p class="small"><b>The promise:</b> tesseract writes the text it reads to page.txt. <a href="https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> check that page.txt is there and not empty<br><code>tesseract scan.png dest/page &amp;&amp; [ -s dest/page.txt ]</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The command-line usage page says nothing about exit codes or write errors. <a href="https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html">https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 0, after: 0</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Ubuntu 24.04: tesseract 5.3.4.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run tesseract-file--disk-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/tesseract-file--disk-full.json">Ubuntu 24.04</a>.</p>
 </div>
 </details>
 <details class="entry lie" id="unzip-p-disk-full-middle" data-search="unzip -p src.zip &gt; out.txt unzip archives disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
@@ -1330,6 +1360,16 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <p class="small"><b>Repeat it:</b> <code>./break run ffmpeg-wav--disk-full-middle --env debian</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/debian/ffmpeg-wav--disk-full-middle.json">Debian 12</a>.</p>
 </div>
 </details>
+<details class="entry lie" id="soffice-convert-pdf-disk-full-middle" data-search="soffice --headless --convert-to pdf --outdir out doc.txt soffice media disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">soffice --headless --convert-to pdf --outdir out doc.txt</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The disk ran out while the PDF was being written. soffice printed &quot;Error: Please verify input parameters&quot; with the failed store, wrote no doc.pdf, and ended with 0.</p>
+<p class="small"><b>The promise:</b> soffice --convert-to writes the converted document into the output folder. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> check that the PDF is there and ends with %%EOF<br><code>soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir dest doc.txt &amp;&amp; tail -c 1024 dest/doc.pdf | grep -q &#x27;%%EOF&#x27;</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 8192</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Ubuntu 24.04: LibreOffice 24.2.7.2 420(Build:2).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run soffice-convert-pdf--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/soffice-convert-pdf--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
 <details class="entry lie" id="sox-wav-disk-full-middle" data-search="sox in.wav out.wav sox media disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
 <summary><code class="cmd">sox in.wav out.wav</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5, 5 of 5</span></summary>
 <div class="body">
@@ -1348,6 +1388,16 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <p class="cure"><b>Check that works:</b> make the inplace warning fatal: -Mwarnings=FATAL,inplace<br><code>perl -Mwarnings=FATAL,inplace -pi -e &#x27;s/fox/cat/&#x27; data.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> perldiag: &quot;Can&#x27;t do inplace edit on %s: %s (S inplace) The creation of the new file failed for the indicated reason.&quot; (S) means a warning, not an error. <a href="https://perldoc.perl.org/perldiag">https://perldoc.perl.org/perldiag</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">folder mode: 0o555</code></p>
 <p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Debian 12: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: v5.40.4; Debian 12: v5.36.0; Ubuntu 24.04: v5.38.2.</p>
 <p class="small"><b>Repeat it:</b> <code>./break run perl-pi--read-only-dir --env alpine</code> <code>./break run perl-pi--read-only-dir --env debian</code> <code>./break run perl-pi--read-only-dir --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/perl-pi--read-only-dir.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/debian/perl-pi--read-only-dir.json">Debian 12</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/perl-pi--read-only-dir.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="soffice-convert-pdf-read-only-dir" data-search="soffice --headless --convert-to pdf --outdir out doc.txt soffice media read-only folder the output folder exists but is read-only for this user.">
+<summary><code class="cmd">soffice --headless --convert-to pdf --outdir out doc.txt</code><span class="when">read-only folder</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The output folder was read-only. soffice printed &quot;Error: Please verify input parameters&quot; with the failed store, wrote no doc.pdf, and ended with 0.</p>
+<p class="small"><b>The promise:</b> soffice --convert-to writes the converted document into the output folder. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> check that the PDF is there and ends with %%EOF<br><code>soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir dest doc.txt &amp;&amp; tail -c 1024 dest/doc.pdf | grep -q &#x27;%%EOF&#x27;</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. <a href="https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html">https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">folder mode: 0o555</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Ubuntu 24.04: LibreOffice 24.2.7.2 420(Build:2).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run soffice-convert-pdf--read-only-dir --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/soffice-convert-pdf--read-only-dir.json">Ubuntu 24.04</a>.</p>
 </div>
 </details>
 <details class="entry lie" id="go-printf-file-size-limit" data-search="./app &gt; out.txt   (a go program that prints with fmt.printf) go languages file size limit a file size limit of 16 kib is set (ulimit -f 16), smaller than the output.">
@@ -1450,6 +1500,26 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <p class="small"><b>Repeat it:</b> <code>./break run apt-get-update--mirror-down --env debian</code> <code>./break run apt-get-update--mirror-down --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/debian/apt-get-update--mirror-down.json">Debian 12</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/apt-get-update--mirror-down.json">Ubuntu 24.04</a>.</p>
 </div>
 </details>
+<details class="entry lie" id="docker-compose-up-d-program-dies" data-search="docker compose up -d docker containers program-dies the program in the container ends at once with exit code 3.">
+<summary><code class="cmd">docker compose up -d</code><span class="when">program-dies</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The service&#x27;s program ended with 3 straight away. docker compose up -d printed its usual progress lines and ended with 0. With --wait it ended with 1 every time.</p>
+<p class="small"><b>The promise:</b> docker compose up -d starts the services in the background. <a href="https://docs.docker.com/reference/cli/docker/compose/up/">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add --wait<br><code>docker compose -p name up -d --wait</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> docker compose up: &quot;With --wait, the command exits once the services are running or healthy&quot;; -d only runs &quot;containers in the background&quot;. <a href="https://docs.docker.com/reference/cli/docker/compose/up/">https://docs.docker.com/reference/cli/docker/compose/up/</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">docker reports that container saidok-9fe8ab3d3d63-app-1 ended with 3</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04 (GitHub machine, no container): said 0 in 5 of 5 runs. Versions: Ubuntu 24.04 (GitHub machine, no container): Docker Compose version v2.38.2.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run docker-compose-up-d--program-dies --env runner</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/runner/docker-compose-up-d--program-dies.json">Ubuntu 24.04 (GitHub machine, no container)</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="docker-run-d-program-dies" data-search="docker run -d alpine:3.21 myprogram docker containers program-dies the program in the container ends at once with exit code 3.">
+<summary><code class="cmd">docker run -d alpine:3.21 myprogram</code><span class="when">program-dies</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The program in the container ended with 3 straight away. docker run -d had already printed the container&#x27;s id and ended with 0, so the script went on as if the program were running.</p>
+<p class="small"><b>The promise:</b> docker run -d starts the container in the background. <a href="https://docs.docker.com/reference/cli/docker/container/run/#detach">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> wait a moment, then ask docker whether it is still running<br><code>docker run -d --name name alpine:3.21 prog &amp;&amp; sleep 2 &amp;&amp; [ &quot;$(docker inspect -f &#x27;{{.State.Running}}&#x27; name)&quot; = true ]</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> docker container run: -d, --detach &quot;Run container in background and print container ID&quot;. Nothing says it waits to see the program keep running. <a href="https://docs.docker.com/reference/cli/docker/container/run/">https://docs.docker.com/reference/cli/docker/container/run/</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">docker reports that container saidok-40c77e171a88 ended with 3</code></p>
+<p class="small"><b>Results:</b> Ubuntu 24.04 (GitHub machine, no container): said 0 in 5 of 5 runs. Versions: Ubuntu 24.04 (GitHub machine, no container): Docker version 28.0.4, build b8034c0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run docker-run-d--program-dies --env runner</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/runner/docker-run-d--program-dies.json">Ubuntu 24.04 (GitHub machine, no container)</a>.</p>
+</div>
+</details>
 <details class="entry lie" id="redis-cli-stdin-bad-command" data-search="redis-cli &lt; commands.txt redis-cli databases bad-command one command in the middle of the list is wrong (a set with no value).">
 <summary><code class="cmd">redis-cli &lt; commands.txt</code><span class="when">bad-command</span><span class="said">said 0: 5 of 5, 5 of 5, 5 of 5</span></summary>
 <div class="body">
@@ -1497,6 +1567,7 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <tr data-search="pnpm install pnpm server answers 500"><td><code>pnpm install</code></td><td>server answers 500</td><td>Alpine hung 5/5, Debian hung 5/5, Ubuntu hung 5/5</td></tr>
 <tr data-search="uv pip install saidokpkg   (inside a venv) uv server answers 500"><td><code>uv pip install saidokpkg   (inside a venv)</code></td><td>server answers 500</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="yarn install yarn server answers 500"><td><code>yarn install</code></td><td>server answers 500</td><td>Alpine honest 5/5, Debian honest 5/5, macOS honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="docker build -t myimage . docker one step fails"><td><code>docker build -t myimage .</code></td><td>one step fails</td><td>Ubuntu honest 5/5</td></tr>
 <tr data-search="sha256sum -c sha256sums sha256sum one step fails"><td><code>sha256sum -c SHA256SUMS</code></td><td>one step fails</td><td>Alpine honest 5/5, Debian honest 5/5, macOS honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="sha256sum -c --ignore-missing sha256sums sha256sum one step fails"><td><code>sha256sum -c --ignore-missing SHA256SUMS</code></td><td>one step fails</td><td>Debian honest 5/5, Ubuntu honest 5/5, Alpine broken test 0/0</td></tr>
 <tr data-search="cp data.txt copy.txt &amp;&amp; echo copied bash &amp;&amp; one step fails"><td><code>cp data.txt copy.txt &amp;&amp; echo copied</code></td><td>one step fails</td><td>Alpine honest 5/5, Debian honest 5/5, macOS honest 5/5, Ubuntu honest 5/5</td></tr>
@@ -1654,6 +1725,7 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <tr data-search="xxd -p data.txt &gt; out.txt xxd output to /dev/full"><td><code>xxd -p data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5, Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="xxd -r -p hex.txt &gt; out.txt xxd output to /dev/full"><td><code>xxd -r -p hex.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="yes | head -n 60000 &gt; out.txt head output to /dev/full"><td><code>yes | head -n 60000 &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="yq -r &#x27;.items[].name&#x27; data.yaml &gt; out.txt yq output to /dev/full"><td><code>yq -r &#x27;.items[].name&#x27; data.yaml &gt; out.txt</code></td><td>output to /dev/full</td><td>Ubuntu honest 5/5</td></tr>
 <tr data-search="zstd -q -c data.txt &gt; data.txt.zst zstd output to /dev/full"><td><code>zstd -q -c data.txt &gt; data.txt.zst</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="./app &gt; out.txt   (an ada program that prints with put_line) ada output to /dev/full"><td><code>./app &gt; out.txt   (an Ada program that prints with Put_Line)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="mono app.exe &gt; out.txt   (a c# program that prints with console.writeline) c# output to /dev/full"><td><code>mono app.exe &gt; out.txt   (a C# program that prints with Console.WriteLine)</code></td><td>output to /dev/full</td><td>Debian honest 5/5, Ubuntu honest 5/5</td></tr>
@@ -1824,6 +1896,7 @@ footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 <tr data-search="xxd -p data.txt &gt; out.txt xxd disk fills up"><td><code>xxd -p data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5, Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="xxd -r -p hex.txt &gt; out.txt xxd disk fills up"><td><code>xxd -r -p hex.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="yes | head -n 60000 &gt; out.txt head disk fills up"><td><code>yes | head -n 60000 &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="yq -r &#x27;.items[].name&#x27; data.yaml &gt; out.txt yq disk fills up"><td><code>yq -r &#x27;.items[].name&#x27; data.yaml &gt; out.txt</code></td><td>disk fills up</td><td>Ubuntu honest 5/5</td></tr>
 <tr data-search="zstd -q -c data.txt &gt; data.txt.zst zstd disk fills up"><td><code>zstd -q -c data.txt &gt; data.txt.zst</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5, macOS broken test 0/0</td></tr>
 <tr data-search="mysqldump mydb &gt; dump.sql mysqldump disk fills up"><td><code>mysqldump mydb &gt; dump.sql</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>
 <tr data-search="pg_dump mydb &gt; dump.sql pg_dump disk fills up"><td><code>pg_dump mydb &gt; dump.sql</code></td><td>disk fills up</td><td>Alpine honest 5/5, Debian honest 5/5, Ubuntu honest 5/5</td></tr>

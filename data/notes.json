@@ -11,6 +11,12 @@
   "what_happened": "Nothing answered at the mirror's address. apt-get printed a warning that it could not connect, kept the old list, and ended with 0.",
   "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html"
  },
+ "aria2c--http-login-page": {
+  "documented": "documented",
+  "short": "Saved a sign-in page as the file. No client can tell.",
+  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. aria2c saved the page under the file name and ended with 0.",
+  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
+ },
  "awk--dev-full@alpine": {
   "documented": "not documented",
   "short": "All output lost. No message (BusyBox).",
@@ -22,6 +28,18 @@
   "short": "Output cut off where the disk filled up. No message (BusyBox).",
   "what_happened": "The disk filled up while BusyBox awk was writing. It printed nothing and ended with 0. The file holds only the first part.",
   "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test."
+ },
+ "awk-NR--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. awk on Ubuntu and Debian (mawk) reported the error in the same test."
+ },
+ "awk-NR--disk-full-middle@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. Only part of the output reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. awk on Ubuntu and Debian (mawk) reported the error in the same test."
  },
  "awk-print-to-file--dev-full@alpine": {
   "documented": "not documented",
@@ -107,16 +125,40 @@
   "what_happened": "The disk filled up while the program was printing. std::cout set its error state, which the program did not check, and the program returned 0.",
   "where": "We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream's error state. https://en.cppreference.com/w/cpp/io/cout"
  },
+ "curl-fsSL-pipe-bash--http-403": {
+  "documented": "documented",
+  "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
+  "what_happened": "curl -f saw the 403 Forbidden, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
  "curl-fsSL-pipe-bash--http-404": {
   "documented": "documented",
   "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
   "what_happened": "curl -f saw the 404, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0. Nothing was installed.",
   "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
  },
+ "curl-fsSL-pipe-bash--http-429": {
+  "documented": "documented",
+  "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
+  "what_happened": "curl -f saw the 429 Too Many Requests, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "curl-o--http-403": {
+  "documented": "documented",
+  "short": "Saved the 403 error page as the file. No message.",
+  "what_happened": "The server answered 403 Forbidden. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
  "curl-o--http-404": {
   "documented": "documented",
   "short": "Saved the 404 error page as the file. No message.",
   "what_happened": "The server answered 404 Not Found. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-o--http-429": {
+  "documented": "documented",
+  "short": "Saved the 429 error page as the file. No message.",
+  "what_happened": "The server answered 429 Too Many Requests. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0.",
   "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
  },
  "curl-o--http-500": {
@@ -130,6 +172,48 @@
   "short": "Half the file saved. No client can tell, because no length was sent.",
   "what_happened": "The server sent half of the file without stating its length, then closed the connection. To curl this looks like a complete download, so it ended with 0. No client can tell the difference.",
   "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3"
+ },
+ "curl-o--http-login-page": {
+  "documented": "documented",
+  "short": "Saved a sign-in page as the file. No client can tell.",
+  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
+  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
+ },
+ "curl-remote-name--http-403": {
+  "documented": "documented",
+  "short": "Saved the 403 error page as the file. No message.",
+  "what_happened": "The server answered 403 Forbidden. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-remote-name--http-404": {
+  "documented": "documented",
+  "short": "Saved the 404 error page as the file. No message.",
+  "what_happened": "The server answered 404 Not Found. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-remote-name--http-429": {
+  "documented": "documented",
+  "short": "Saved the 429 error page as the file. No message.",
+  "what_happened": "The server answered 429 Too Many Requests. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-remote-name--http-login-page": {
+  "documented": "documented",
+  "short": "Saved a sign-in page as the file. No client can tell.",
+  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
+  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
+ },
+ "docker-compose-up-d--program-dies@runner": {
+  "documented": "documented",
+  "short": "Starts the services and ends with 0, even when the program dies at once. Use --wait.",
+  "what_happened": "The service's program ended with 3 straight away. docker compose up -d printed its usual progress lines and ended with 0. With --wait it ended with 1 every time.",
+  "where": "docker compose up: \"With --wait, the command exits once the services are running or healthy\"; -d only runs \"containers in the background\". https://docs.docker.com/reference/cli/docker/compose/up/"
+ },
+ "docker-run-d--program-dies@runner": {
+  "documented": "documented",
+  "short": "Starts the container and ends with 0, even when its program dies at once.",
+  "what_happened": "The program in the container ended with 3 straight away. docker run -d had already printed the container's id and ended with 0, so the script went on as if the program were running.",
+  "where": "docker container run: -d, --detach \"Run container in background and print container ID\". Nothing says it waits to see the program keep running. https://docs.docker.com/reference/cli/docker/container/run/"
  },
  "factor--dev-full@alpine": {
   "documented": "not documented",
@@ -148,6 +232,12 @@
   "short": "BusyBox factor ends with 0, silently, when its output cannot be written.",
   "what_happened": "The output could not be written (no space left on device). BusyBox factor printed nothing and ended with 0.",
   "where": "We looked in BusyBox's own documentation (https://busybox.net/downloads/BusyBox.html). It does not describe exit codes for write errors. GNU's version of the same tool ends with 1 here."
+ },
+ "ffmpeg-wav--disk-full-middle@debian": {
+  "documented": "not documented",
+  "short": "Prints the write error but ends with 0 (ffmpeg 5.1).",
+  "what_happened": "The disk filled up while ffmpeg wrote the WAV file. ffmpeg printed \"Error writing trailer ... No space left on device\" and \"Error closing file\", and ended with 0. The file was cut short. Newer ffmpeg on Ubuntu 24.04 and Alpine 3.21 ended with an error in the same test.",
+  "where": "ffmpeg's manual (https://ffmpeg.org/ffmpeg.html) says nothing about its exit status when the output cannot be written."
  },
  "find-exec-semicolon--step-fails": {
   "documented": "documented",
@@ -191,6 +281,12 @@
   "what_happened": "The disk filled up while the program was printing. fmt.Printf returned the errors, the program ignored them, and ended with 0.",
   "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf"
  },
+ "go-printf--file-size-limit": {
+  "documented": "documented",
+  "short": "Output cut at the size limit. No message.",
+  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). The Go program's writes failed with 'file too large'; fmt.Printf returned the error, the program ignored it, as most Go programs do, and ended with 0. Only the first 16 KiB reached the file.",
+  "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf"
+ },
  "go-test--tests-not-found": {
   "documented": "not documented",
   "short": "0 tests ran. Prints [no test files], ends with 0.",
@@ -215,6 +311,54 @@
   "what_happened": "The disk filled up while BusyBox grep was writing. It printed nothing and ended with 0. The file holds only the first part.",
   "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test."
  },
+ "grep-l--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
+ },
+ "grep-l--disk-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. Nothing reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
+ },
+ "grep-n--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
+ },
+ "grep-n--disk-full-middle@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. Only part of the output reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
+ },
+ "hexdump-C--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox hexdump printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. util-linux hexdump on Ubuntu and Debian reported the error in the same test."
+ },
+ "hexdump-C--disk-full-middle@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox hexdump printed nothing and ended with 0. Only part of the output reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. util-linux hexdump on Ubuntu and Debian reported the error in the same test."
+ },
+ "id--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox id printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU id on Ubuntu and Debian reported the error in the same test."
+ },
+ "id--disk-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox id printed nothing and ended with 0. Nothing reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU id on Ubuntu and Debian reported the error in the same test."
+ },
  "java-printf--dev-full": {
   "documented": "documented",
   "short": "All output lost. No message.",
@@ -225,6 +369,12 @@
   "documented": "documented",
   "short": "Output cut off where the disk filled up. No message.",
   "what_happened": "The disk filled up while the program was printing. System.out only set its error flag, and java ended with 0.",
+  "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html"
+ },
+ "java-printf--file-size-limit": {
+  "documented": "documented",
+  "short": "Output cut at the size limit. No message.",
+  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). The JVM did not stop on the signal this limit sends, so writes failed with 'file too large'. System.out only set its error flag, and java ended with 0. Only the first 16 KiB reached the file.",
   "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html"
  },
  "ksh-pipe-cat-gzip--step-fails": {
@@ -256,6 +406,18 @@
   "short": "BusyBox ls ends with 0, silently, when its output cannot be written.",
   "what_happened": "The output could not be written (no space left on device). BusyBox ls printed nothing and ended with 0.",
   "where": "We looked in BusyBox's own documentation (https://busybox.net/downloads/BusyBox.html). It does not describe exit codes for write errors. GNU's version of the same tool ends with 1 here."
+ },
+ "ls-R--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox ls printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU ls on Ubuntu and Debian reported the error in the same test."
+ },
+ "ls-R--disk-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox ls printed nothing and ended with 0. Nothing reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU ls on Ubuntu and Debian reported the error in the same test."
  },
  "lua-print--dev-full": {
   "documented": "not documented",
@@ -341,6 +503,12 @@
   "what_happened": "The disk filled up while Node was printing. The writes after that failed with 'no space left on device'. Node printed nothing about it and ended with 0. The file holds only the first part of the output, so a check like 'is the file empty?' does not catch it.",
   "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions"
  },
+ "node-console-log--file-size-limit": {
+  "documented": "documented",
+  "short": "Output cut at the size limit. No message.",
+  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). Node did not stop on the signal this limit sends, so its writes failed with 'file too large'. console.log printed nothing about it and Node ended with 0. Only the first 16 KiB reached the file.",
+  "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions"
+ },
  "node-p--dev-full": {
   "documented": "not documented",
   "short": "node -p ends with 0 when the result cannot be written.",
@@ -376,6 +544,18 @@
   "short": "Ends with 0, silently, when the output cannot be written.",
   "what_happened": "The output could not be written (no space left on device). optipng printed nothing and ended with 0. The output file is empty.",
   "where": "The optipng manual (https://manpages.debian.org/testing/optipng/optipng.1.en.html) has no exit status section."
+ },
+ "parallel-k--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "Every job ran, but GNU parallel could not write their output (no space left on device). It printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "The manual's Exit status section says 0 means \"All jobs ran without error\" and 255 means \"Other error\"; it does not say what happens when parallel itself cannot write. https://www.gnu.org/software/parallel/man.html"
+ },
+ "parallel-k--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "Every job ran, but GNU parallel could not write their output (no space left on device). It printed nothing and ended with 0. Only the first 8,192 bytes reached the file.",
+  "where": "The manual's Exit status section says 0 means \"All jobs ran without error\" and 255 means \"Other error\"; it does not say what happens when parallel itself cannot write. https://www.gnu.org/software/parallel/man.html"
  },
  "pdftotext--dev-full": {
   "documented": "not documented",
@@ -454,6 +634,12 @@
   "short": "Ends with 0, silently, when the new PDF cannot be written.",
   "what_happened": "The output could not be written (no space left on device). qpdf printed nothing and ended with 0. The output PDF is empty.",
   "where": "The qpdf manual gives exit status 2 when \"errors were found; the file was not processed\"; write errors are not named. https://qpdf.readthedocs.io/en/stable/cli.html"
+ },
+ "redis-cli-stdin--bad-command": {
+  "documented": "documented",
+  "short": "One command failed. The error is among the replies, and redis-cli ends with 0.",
+  "what_happened": "Command 100 of 200 was a SET with no value. The server answered \"ERR wrong number of arguments for 'set' command\", which redis-cli printed among 199 lines of OK, then it ran the rest and ended with 0. That key was never set. Adding -e did not change this when the commands came from standard input: redis-cli still ended with 0 in 5 of 5 runs.",
+  "where": "The redis-cli page lists the option \"-e: Return exit error code when command execution fails.\" Without -e, a failed command does not change the exit code. https://redis.io/docs/latest/develop/tools/cli/"
  },
  "rscript-cat--dev-full": {
   "documented": "not documented",
@@ -545,6 +731,24 @@
   "what_happened": "The output could not be written (no space left on device). BusyBox sha512sum printed nothing and ended with 0.",
   "where": "We looked in BusyBox's own documentation (https://busybox.net/downloads/BusyBox.html). It does not describe exit codes for write errors. GNU's version of the same tool ends with 1 here."
  },
+ "soffice-convert-pdf--disk-full-middle@ubuntu": {
+  "documented": "not documented",
+  "short": "Prints an error, writes no PDF, and ends with 0.",
+  "what_happened": "The disk ran out while the PDF was being written. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+  "where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html"
+ },
+ "soffice-convert-pdf--disk-full@ubuntu": {
+  "documented": "not documented",
+  "short": "Prints an error, writes no PDF, and ends with 0.",
+  "what_happened": "The disk was full. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+  "where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html"
+ },
+ "soffice-convert-pdf--read-only-dir@ubuntu": {
+  "documented": "not documented",
+  "short": "Prints an error, writes no PDF, and ends with 0.",
+  "what_happened": "The output folder was read-only. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+  "where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html"
+ },
  "source-script--step-fails": {
   "documented": "documented",
   "short": "A sourced file ends with its last command's code.",
@@ -581,11 +785,47 @@
   "what_happened": "The disk filled up while sqlite3 was writing the dump. It printed nothing and ended with 0. The dump file is cut off and does not load.",
   "where": "We looked at the SQLite CLI docs (https://sqlite.org/cli.html): they say nothing about errors when writing output, or about the exit status then."
  },
+ "strings--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). strings printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "The binutils manual's page for strings says nothing about its exit status. https://sourceware.org/binutils/docs/binutils/strings.html"
+ },
+ "strings--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). strings printed nothing and ended with 0. Only the first 8,192 bytes reached the file.",
+  "where": "The binutils manual's page for strings says nothing about its exit status. https://sourceware.org/binutils/docs/binutils/strings.html"
+ },
+ "tesseract-file--disk-full@ubuntu": {
+  "documented": "not documented",
+  "short": "Leaves page.txt empty on a full disk and ends with 0.",
+  "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, printed only its usual line about the resolution, and ended with 0.",
+  "where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html"
+ },
+ "tesseract-stdout--dev-full@ubuntu": {
+  "documented": "not documented",
+  "short": "The text could not be written, but tesseract ends with 0.",
+  "what_happened": "Standard output was /dev/full, so every write failed. tesseract printed its usual line about the resolution and ended with 0; no text came out.",
+  "where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html"
+ },
  "tsc--disk-full-middle": {
   "documented": "not documented",
   "short": "Ends with 0, silently, when the compiled file cannot be written.",
   "what_happened": "The output could not be written (no space left on device). tsc printed nothing and ended with 0. The compiled file is cut short.",
   "where": "We looked in the TypeScript compiler options handbook (https://www.typescriptlang.org/docs/handbook/compiler-options.html). It describes no exit codes and no output write failures."
+ },
+ "uname-a--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox uname printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU uname on Ubuntu and Debian reported the error in the same test."
+ },
+ "uname-a--disk-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox uname printed nothing and ended with 0. Nothing reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU uname on Ubuntu and Debian reported the error in the same test."
  },
  "unzip-p--dev-full": {
   "documented": "not documented",
@@ -617,11 +857,35 @@
   "what_happened": "The output could not be written (no space left on device). BusyBox wc printed nothing and ended with 0.",
   "where": "We looked in BusyBox's own documentation (https://busybox.net/downloads/BusyBox.html). It does not describe exit codes for write errors. GNU's version of the same tool ends with 1 here."
  },
+ "wc-w--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox wc printed nothing and ended with 0. None of the output reached /dev/full.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU wc on Ubuntu and Debian reported the error in the same test."
+ },
+ "wc-w--disk-full@alpine": {
+  "documented": "not documented",
+  "short": "Output lost. No message (BusyBox).",
+  "what_happened": "Writes failed with 'no space left on device'. BusyBox wc printed nothing and ended with 0. Nothing reached the file.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU wc on Ubuntu and Debian reported the error in the same test."
+ },
  "wget-O--http-cut-no-length": {
   "documented": "documented",
   "short": "Half the file saved. No client can tell, because no length was sent.",
   "what_happened": "The server sent half of the file without stating its length, then closed the connection. To wget this looks like a complete download, so it ended with 0. No client can tell the difference.",
   "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3"
+ },
+ "wget-O--http-login-page": {
+  "documented": "documented",
+  "short": "Saved a sign-in page as the file. No client can tell.",
+  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. wget saved the page under the file name and ended with 0.",
+  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
+ },
+ "wget-qO-pipe-tar--http-404@macos": {
+  "documented": "not documented",
+  "short": "Nothing unpacked. No message, and the line ends with 0 (macOS tar).",
+  "what_happened": "The server answered 404 and wget failed. macOS's tar (bsdtar 3.5.3) read what came through the pipe, unpacked nothing, printed nothing and ended with 0, so the line ended with 0. GNU tar on Linux stopped with an error in the same test.",
+  "where": "bsdtar's manual says it \"exits 0 on success, and >0 if an error occurs\", and says nothing about empty input. https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1"
  },
  "while-read-gzip--step-fails": {
   "documented": "documented",
@@ -670,227 +934,5 @@
   "short": "Like bash, a pipe ends with the last step's code.",
   "what_happened": "The first step of the pipe (cat) failed: its input file was missing. gzip still wrote an empty archive, and the pipe ended with gzip's 0.",
   "where": "zsh manual: \"By default, when a pipeline exits the exit status ... reflects that of the rightmost element of a pipeline.\" The option PIPE_FAIL changes this. https://zsh.sourceforge.io/Doc/Release/Options.html"
- },
- "strings--dev-full": {
-  "documented": "not documented",
-  "short": "Ends with 0, silently, when its output cannot be written.",
-  "what_happened": "The output could not be written (no space left on device). strings printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "The binutils manual's page for strings says nothing about its exit status. https://sourceware.org/binutils/docs/binutils/strings.html"
- },
- "parallel-k--dev-full": {
-  "documented": "not documented",
-  "short": "Ends with 0, silently, when its output cannot be written.",
-  "what_happened": "Every job ran, but GNU parallel could not write their output (no space left on device). It printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "The manual's Exit status section says 0 means \"All jobs ran without error\" and 255 means \"Other error\"; it does not say what happens when parallel itself cannot write. https://www.gnu.org/software/parallel/man.html"
- },
- "strings--disk-full-middle": {
-  "documented": "not documented",
-  "short": "Ends with 0, silently, when its output cannot be written.",
-  "what_happened": "The output could not be written (no space left on device). strings printed nothing and ended with 0. Only the first 8,192 bytes reached the file.",
-  "where": "The binutils manual's page for strings says nothing about its exit status. https://sourceware.org/binutils/docs/binutils/strings.html"
- },
- "parallel-k--disk-full-middle": {
-  "documented": "not documented",
-  "short": "Ends with 0, silently, when its output cannot be written.",
-  "what_happened": "Every job ran, but GNU parallel could not write their output (no space left on device). It printed nothing and ended with 0. Only the first 8,192 bytes reached the file.",
-  "where": "The manual's Exit status section says 0 means \"All jobs ran without error\" and 255 means \"Other error\"; it does not say what happens when parallel itself cannot write. https://www.gnu.org/software/parallel/man.html"
- },
- "awk-NR--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. awk on Ubuntu and Debian (mawk) reported the error in the same test."
- },
- "awk-NR--disk-full-middle@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. Only part of the output reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. awk on Ubuntu and Debian (mawk) reported the error in the same test."
- },
- "grep-l--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
- },
- "grep-l--disk-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. Nothing reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
- },
- "grep-n--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
- },
- "grep-n--disk-full-middle@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. Only part of the output reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu and Debian reported the error in the same test."
- },
- "hexdump-C--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox hexdump printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. util-linux hexdump on Ubuntu and Debian reported the error in the same test."
- },
- "hexdump-C--disk-full-middle@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox hexdump printed nothing and ended with 0. Only part of the output reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. util-linux hexdump on Ubuntu and Debian reported the error in the same test."
- },
- "id--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox id printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU id on Ubuntu and Debian reported the error in the same test."
- },
- "id--disk-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox id printed nothing and ended with 0. Nothing reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU id on Ubuntu and Debian reported the error in the same test."
- },
- "ls-R--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox ls printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU ls on Ubuntu and Debian reported the error in the same test."
- },
- "ls-R--disk-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox ls printed nothing and ended with 0. Nothing reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU ls on Ubuntu and Debian reported the error in the same test."
- },
- "uname-a--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox uname printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU uname on Ubuntu and Debian reported the error in the same test."
- },
- "uname-a--disk-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox uname printed nothing and ended with 0. Nothing reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU uname on Ubuntu and Debian reported the error in the same test."
- },
- "wc-w--dev-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox wc printed nothing and ended with 0. None of the output reached /dev/full.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU wc on Ubuntu and Debian reported the error in the same test."
- },
- "wc-w--disk-full@alpine": {
-  "documented": "not documented",
-  "short": "Output lost. No message (BusyBox).",
-  "what_happened": "Writes failed with 'no space left on device'. BusyBox wc printed nothing and ended with 0. Nothing reached the file.",
-  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU wc on Ubuntu and Debian reported the error in the same test."
- },
- "curl-remote-name--http-404": {
-  "documented": "documented",
-  "short": "Saved the 404 error page as the file. No message.",
-  "what_happened": "The server answered 404 Not Found. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
-  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
- },
- "wget-qO-pipe-tar--http-404@macos": {
-  "documented": "not documented",
-  "short": "Nothing unpacked. No message, and the line ends with 0 (macOS tar).",
-  "what_happened": "The server answered 404 and wget failed. macOS's tar (bsdtar 3.5.3) read what came through the pipe, unpacked nothing, printed nothing and ended with 0, so the line ended with 0. GNU tar on Linux stopped with an error in the same test.",
-  "where": "bsdtar's manual says it \"exits 0 on success, and >0 if an error occurs\", and says nothing about empty input. https://man.freebsd.org/cgi/man.cgi?query=bsdtar&sektion=1"
- },
- "ffmpeg-wav--disk-full-middle@debian": {
-  "documented": "not documented",
-  "short": "Prints the write error but ends with 0 (ffmpeg 5.1).",
-  "what_happened": "The disk filled up while ffmpeg wrote the WAV file. ffmpeg printed \"Error writing trailer ... No space left on device\" and \"Error closing file\", and ended with 0. The file was cut short. Newer ffmpeg on Ubuntu 24.04 and Alpine 3.21 ended with an error in the same test.",
-  "where": "ffmpeg's manual (https://ffmpeg.org/ffmpeg.html) says nothing about its exit status when the output cannot be written."
- },
- "curl-o--http-403": {
-  "documented": "documented",
-  "short": "Saved the 403 error page as the file. No message.",
-  "what_happened": "The server answered 403 Forbidden. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0.",
-  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
- },
- "curl-remote-name--http-403": {
-  "documented": "documented",
-  "short": "Saved the 403 error page as the file. No message.",
-  "what_happened": "The server answered 403 Forbidden. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
-  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
- },
- "curl-fsSL-pipe-bash--http-403": {
-  "documented": "documented",
-  "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
-  "what_happened": "curl -f saw the 403 Forbidden, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0.",
-  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
- },
- "curl-o--http-429": {
-  "documented": "documented",
-  "short": "Saved the 429 error page as the file. No message.",
-  "what_happened": "The server answered 429 Too Many Requests. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0.",
-  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
- },
- "curl-remote-name--http-429": {
-  "documented": "documented",
-  "short": "Saved the 429 error page as the file. No message.",
-  "what_happened": "The server answered 429 Too Many Requests. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
-  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
- },
- "curl-fsSL-pipe-bash--http-429": {
-  "documented": "documented",
-  "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
-  "what_happened": "curl -f saw the 429 Too Many Requests, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0.",
-  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
- },
- "curl-o--http-login-page": {
-  "documented": "documented",
-  "short": "Saved a sign-in page as the file. No client can tell.",
-  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
-  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
- },
- "curl-remote-name--http-login-page": {
-  "documented": "documented",
-  "short": "Saved a sign-in page as the file. No client can tell.",
-  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. curl saved the page under the file name and ended with 0.",
-  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
- },
- "wget-O--http-login-page": {
-  "documented": "documented",
-  "short": "Saved a sign-in page as the file. No client can tell.",
-  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. wget saved the page under the file name and ended with 0.",
-  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
- },
- "aria2c--http-login-page": {
-  "documented": "documented",
-  "short": "Saved a sign-in page as the file. No client can tell.",
-  "what_happened": "The server answered 200 OK but sent an HTML sign-in page instead of the file, as sites do when a session or link has run out. aria2c saved the page under the file name and ended with 0.",
-  "where": "HTTP itself: a 200 answer means the server says it sent what was asked for (RFC 9110, section 15.3.1). A client cannot tell a sign-in page from the file; only a checksum from the publisher, or a check of the file's content, catches it. https://www.rfc-editor.org/rfc/rfc9110#section-15.3.1"
- },
- "node-console-log--file-size-limit": {
-  "documented": "documented",
-  "short": "Output cut at the size limit. No message.",
-  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). Node did not stop on the signal this limit sends, so its writes failed with 'file too large'. console.log printed nothing about it and Node ended with 0. Only the first 16 KiB reached the file.",
-  "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions"
- },
- "go-printf--file-size-limit": {
-  "documented": "documented",
-  "short": "Output cut at the size limit. No message.",
-  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). The Go program's writes failed with 'file too large'; fmt.Printf returned the error, the program ignored it, as most Go programs do, and ended with 0. Only the first 16 KiB reached the file.",
-  "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf"
- },
- "java-printf--file-size-limit": {
-  "documented": "documented",
-  "short": "Output cut at the size limit. No message.",
-  "what_happened": "A file size limit of 16 KiB was set (ulimit -f 16). The JVM did not stop on the signal this limit sends, so writes failed with 'file too large'. System.out only set its error flag, and java ended with 0. Only the first 16 KiB reached the file.",
-  "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html"
- },
- "redis-cli-stdin--bad-command": {
-  "documented": "documented",
-  "short": "One command failed. The error is among the replies, and redis-cli ends with 0.",
-  "what_happened": "Command 100 of 200 was a SET with no value. The server answered \"ERR wrong number of arguments for 'set' command\", which redis-cli printed among 199 lines of OK, then it ran the rest and ended with 0. That key was never set. Adding -e did not change this when the commands came from standard input: redis-cli still ended with 0 in 5 of 5 runs.",
-  "where": "The redis-cli page lists the option \"-e: Return exit error code when command execution fails.\" Without -e, a failed command does not change the exit code. https://redis.io/docs/latest/develop/tools/cli/"
  }
 }

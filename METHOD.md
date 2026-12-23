@@ -100,7 +100,11 @@ GitHub's macOS machines have no Docker and no strace. There the breaker runs dir
 - a step that fails because its input is missing or its target already exists: the proof is that the cause was arranged just before the run;
 - a disk that fills up: a 16 MiB RAM disk, with Spotlight kept off it and checked to be empty before each case; the proof is that it was nearly full before the run and full after it.
 
-The exit code is still read two ways: from the process, and by a separate shell that started the command. All other cases are recorded as "not applicable" on macOS. On the first macOS run the 4 MiB disk was already full before most cases (we did not find out what filled it), so every full-disk case there broke and none was published. As a check of this mode, we ran four Ubuntu cases in it with strace switched off (curl -o on a 404, cat in a pipe, node console.log and cp on a full disk); each gave the same verdict as with strace.
+The exit code is still read two ways: from the process, and by a separate shell that started the command. All other cases are recorded as "not applicable" on macOS. On the first macOS run the 4 MiB disk was already full before most cases, and on the second (16 MiB, HFS+) and third (FAT) runs the disk filler itself failed: on macOS the write that fills the disk left a half-written buffer, and Python wrote it again, and failed, when the filler file was closed. The filler now writes without a buffer. Until a later run works, no macOS full-disk result is published. As a check of this mode, we ran four Ubuntu cases in it with strace switched off (curl -o on a 404, cat in a pipe, node console.log and cp on a full disk); each gave the same verdict as with strace.
+
+## Docker and Docker Compose (on a GitHub machine)
+
+Our throwaway containers have no Docker daemon, so `docker run -d`, `docker compose up -d` and `docker build` run directly on a fresh GitHub machine (`.github/workflows/host.yml`), as the runner's ordinary user, each in a new empty folder, without strace. The only image is `alpine:3.21`, pulled before the cases start. The fault is arranged: the program in the container ends at once with 3 (proof: `docker inspect` reports exit code 3), or the Dockerfile's last step is `RUN false`. The checker waits two seconds and asks Docker whether the container is still running, or whether the image exists. These records carry the system name "runner".
 
 ## The sweep (stage 5)
 

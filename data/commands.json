@@ -2,22 +2,22 @@
  "about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
  "schema": "data/schema.json",
  "summary": {
-  "cases": 1522,
-  "commands": 309,
-  "tools": 177,
-  "faults": 21,
+  "cases": 1532,
+  "commands": 316,
+  "tools": 181,
+  "faults": 22,
   "systems": [
    "Alpine Linux v3.21",
    "Debian GNU/Linux 12 (bookworm)",
    "Ubuntu 24.04.5 LTS",
    "macOS 26.7.3"
   ],
-  "runs": 8735,
-  "lying_cases": 343,
-  "honest_cases": 1149,
-  "lying_commands": 84,
-  "cures_tested": 373,
-  "cures_working": 349
+  "runs": 8785,
+  "lying_cases": 350,
+  "honest_cases": 1152,
+  "lying_commands": 89,
+  "cures_tested": 380,
+  "cures_working": 356
  },
  "entries": [
   {
@@ -3838,6 +3838,69 @@
    "repeat": "./break run curl-remote-name--http-login-page --env ubuntu",
    "raw": "data/raw/ubuntu/curl-remote-name--http-login-page.json",
    "tested": "2026-12-23T16:15:02Z"
+  },
+  {
+   "id": "docker-run-d--program-dies",
+   "env": "runner",
+   "tool": "docker",
+   "family": "containers",
+   "command": "docker run -d --name {name} alpine:3.21 {prog}",
+   "shown": "docker run -d alpine:3.21 myprogram",
+   "promise": "docker run -d starts the container in the background.",
+   "promise_url": "https://docs.docker.com/reference/cli/docker/container/run/#detach",
+   "fault": "program-dies",
+   "fault_description": "The program in the container ends at once with exit code 3.",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "docker container run: -d, --detach \"Run container in background and print container ID\". Nothing says it waits to see the program keep running. https://docs.docker.com/reference/cli/docker/container/run/",
+   "what_happened": "The program in the container ended with 3 straight away. docker run -d had already printed the container's id and ended with 0, so the script went on as if the program were running.",
+   "short": "Starts the container and ends with 0, even when its program dies at once.",
+   "cures": [
+    {
+     "label": "wait a moment, then ask docker whether it is still running",
+     "kind": "safer form",
+     "command": "docker run -d --name {name} alpine:3.21 {prog} && sleep 2 && [ \"$(docker inspect -f '{{.State.Running}}' {name})\" = true ]",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "Docker version 28.0.4, build b8034c0",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 7.0.0-1020-azure",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "none (not used on this system)",
+    "image": "none (GitHub machine, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 1001,
+    "locale": "C.UTF-8",
+    "runner": "github-actions-host"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "the container is not running (Running=false, ExitCode=3)",
+    "proof": "docker reports that container saidok-40c77e171a88 ended with 3"
+   },
+   "repeat": "./break run docker-run-d--program-dies --env runner",
+   "raw": "data/raw/runner/docker-run-d--program-dies.json",
+   "tested": "2026-12-23T20:39:27Z"
   },
   {
    "id": "factor--dev-full",
@@ -14942,6 +15005,69 @@
    "tested": "2026-12-23T16:15:12Z"
   },
   {
+   "id": "docker-compose-up-d--program-dies",
+   "env": "runner",
+   "tool": "docker",
+   "family": "containers",
+   "command": "docker compose -p {name} up -d",
+   "shown": "docker compose up -d",
+   "promise": "docker compose up -d starts the services in the background.",
+   "promise_url": "https://docs.docker.com/reference/cli/docker/compose/up/",
+   "fault": "program-dies",
+   "fault_description": "The program in the container ends at once with exit code 3.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "docker compose up: \"With --wait, the command exits once the services are running or healthy\"; -d only runs \"containers in the background\". https://docs.docker.com/reference/cli/docker/compose/up/",
+   "what_happened": "The service's program ended with 3 straight away. docker compose up -d printed its usual progress lines and ended with 0. With --wait it ended with 1 every time.",
+   "short": "Starts the services and ends with 0, even when the program dies at once. Use --wait.",
+   "cures": [
+    {
+     "label": "add --wait",
+     "kind": "safer form",
+     "command": "docker compose -p {name} up -d --wait",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "Docker Compose version v2.38.2",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 7.0.0-1020-azure",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "none (not used on this system)",
+    "image": "none (GitHub machine, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 1001,
+    "locale": "C.UTF-8",
+    "runner": "github-actions-host"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": " Network saidok-9fe8ab3d3d63_default  Creating\n Network saidok-9fe8ab3d3d63_default  Created\n Container saidok-9fe8ab3d3d63-app-1  Creating\n Container saidok-9fe8ab3d3d63-app-1  Created\n Container saidok-9fe8ab3d3d63-app-1  Starting\n Container saidok-9fe8ab3d3d63-app-1  Started\n",
+    "checker": "the container is not running (Running=false, ExitCode=3)",
+    "proof": "docker reports that container saidok-9fe8ab3d3d63-app-1 ended with 3"
+   },
+   "repeat": "./break run docker-compose-up-d--program-dies --env runner",
+   "raw": "data/raw/runner/docker-compose-up-d--program-dies.json",
+   "tested": "2026-12-23T20:40:31Z"
+  },
+  {
    "id": "ffmpeg-wav--disk-full-middle",
    "env": "debian",
    "tool": "ffmpeg",
@@ -19825,6 +19951,195 @@
    "tested": "2026-12-23T07:17:43Z"
   },
   {
+   "id": "soffice-convert-pdf--disk-full",
+   "env": "ubuntu",
+   "tool": "soffice",
+   "family": "media",
+   "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt",
+   "shown": "soffice --headless --convert-to pdf --outdir out doc.txt",
+   "promise": "soffice --convert-to writes the converted document into the output folder.",
+   "promise_url": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "fault": "disk-full",
+   "fault_description": "The output goes to a small disk that is already full.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "what_happened": "The disk was full. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+   "short": "Prints an error, writes no PDF, and ends with 0.",
+   "cures": [
+    {
+     "label": "check that the PDF is there and ends with %%EOF",
+     "kind": "safer form",
+     "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt && tail -c 1024 {outdir}/doc.pdf | grep -q '%%EOF'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "LibreOffice 24.2.7.2 420(Build:2)",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": "Warning: failed to launch javaldx - java may not function correctly\nError: Please verify input parameters... (SfxBaseModel::impl_store <file:///small/c20c1ec6d3be/doc.pdf> failed: 0x507(Error Area:Io Class:Access Code:7) at ./sfx2/source/doc/sfxbasemodel.cxx:3274 at ./sfx2/source/doc/sfxbasemodel.cxx:1822)\n",
+    "checker": "/small/c20c1ec6d3be/doc.pdf is missing",
+    "proof": "free bytes before run: 0, after: 0"
+   },
+   "repeat": "./break run soffice-convert-pdf--disk-full --env ubuntu",
+   "raw": "data/raw/ubuntu/soffice-convert-pdf--disk-full.json",
+   "tested": "2026-12-23T20:48:20Z"
+  },
+  {
+   "id": "soffice-convert-pdf--disk-full-middle",
+   "env": "ubuntu",
+   "tool": "soffice",
+   "family": "media",
+   "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt",
+   "shown": "soffice --headless --convert-to pdf --outdir out doc.txt",
+   "promise": "soffice --convert-to writes the converted document into the output folder.",
+   "promise_url": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "fault": "disk-full-middle",
+   "fault_description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "what_happened": "The disk ran out while the PDF was being written. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+   "short": "Prints an error, writes no PDF, and ends with 0.",
+   "cures": [
+    {
+     "label": "check that the PDF is there and ends with %%EOF",
+     "kind": "safer form",
+     "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt && tail -c 1024 {outdir}/doc.pdf | grep -q '%%EOF'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "LibreOffice 24.2.7.2 420(Build:2)",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": "Warning: failed to launch javaldx - java may not function correctly\nError: Please verify input parameters... (SfxBaseModel::impl_store <file:///small/ae5a60e8e3e3/doc.pdf> failed: 0x20d(Error Area:Io Class:General Code:13) at ./sfx2/source/doc/sfxbasemodel.cxx:3274 at ./sfx2/source/doc/sfxbasemodel.cxx:1822)\n",
+    "checker": "/small/ae5a60e8e3e3/doc.pdf is missing",
+    "proof": "free bytes before run: 8192, after: 8192"
+   },
+   "repeat": "./break run soffice-convert-pdf--disk-full-middle --env ubuntu",
+   "raw": "data/raw/ubuntu/soffice-convert-pdf--disk-full-middle.json",
+   "tested": "2026-12-23T20:47:46Z"
+  },
+  {
+   "id": "soffice-convert-pdf--read-only-dir",
+   "env": "ubuntu",
+   "tool": "soffice",
+   "family": "media",
+   "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt",
+   "shown": "soffice --headless --convert-to pdf --outdir out doc.txt",
+   "promise": "soffice --convert-to writes the converted document into the output folder.",
+   "promise_url": "https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "fault": "read-only-dir",
+   "fault_description": "The output folder exists but is read-only for this user.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The LibreOffice start parameters page describes --convert-to and --outdir and says nothing about exit codes. https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html",
+   "what_happened": "The output folder was read-only. soffice printed \"Error: Please verify input parameters\" with the failed store, wrote no doc.pdf, and ended with 0.",
+   "short": "Prints an error, writes no PDF, and ends with 0.",
+   "cures": [
+    {
+     "label": "check that the PDF is there and ends with %%EOF",
+     "kind": "safer form",
+     "command": "soffice --headless -env:UserInstallation=file://$PWD/profile --convert-to pdf --outdir {outdir} doc.txt && tail -c 1024 {outdir}/doc.pdf | grep -q '%%EOF'",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "LibreOffice 24.2.7.2 420(Build:2)",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": "Warning: failed to launch javaldx - java may not function correctly\nError: Please verify input parameters... (SfxBaseModel::impl_store <file:///home/runner/work/run-qybfu4m0/dest/doc.pdf> failed: 0x507(Error Area:Io Class:Access Code:7) at ./sfx2/source/doc/sfxbasemodel.cxx:3274 at ./sfx2/source/doc/sfxbasemodel.cxx:1822)\n",
+    "checker": "dest/doc.pdf is missing",
+    "proof": "folder mode: 0o555"
+   },
+   "repeat": "./break run soffice-convert-pdf--read-only-dir --env ubuntu",
+   "raw": "data/raw/ubuntu/soffice-convert-pdf--read-only-dir.json",
+   "tested": "2026-12-23T20:48:51Z"
+  },
+  {
    "id": "source-script--step-fails",
    "env": "alpine",
    "tool": "bash source",
@@ -20264,6 +20579,132 @@
    "repeat": "./break run sox-wav--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/sox-wav--disk-full-middle.json",
    "tested": "2026-12-23T06:52:21Z"
+  },
+  {
+   "id": "tesseract-file--disk-full",
+   "env": "ubuntu",
+   "tool": "tesseract",
+   "family": "media",
+   "command": "tesseract scan.png {outdir}/page",
+   "shown": "tesseract scan.png page",
+   "promise": "tesseract writes the text it reads to page.txt.",
+   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "fault": "disk-full",
+   "fault_description": "The output goes to a small disk that is already full.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "what_happened": "The disk was full. The write of page.txt failed with \"no space left on device\"; tesseract left the file empty, printed only its usual line about the resolution, and ended with 0.",
+   "short": "Leaves page.txt empty on a full disk and ends with 0.",
+   "cures": [
+    {
+     "label": "check that page.txt is there and not empty",
+     "kind": "safer form",
+     "command": "tesseract scan.png {outdir}/page && [ -s {outdir}/page.txt ]",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "tesseract 5.3.4",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": "Estimating resolution as 366\n",
+    "checker": "/small/6525652609a6/page.txt holds 0 bytes, expected 117 (sha256 e3b0c44298fc1c14, expected a221a70bd6689b59)",
+    "proof": "free bytes before run: 0, after: 0"
+   },
+   "repeat": "./break run tesseract-file--disk-full --env ubuntu",
+   "raw": "data/raw/ubuntu/tesseract-file--disk-full.json",
+   "tested": "2026-12-23T20:49:42Z"
+  },
+  {
+   "id": "tesseract-stdout--dev-full",
+   "env": "ubuntu",
+   "tool": "tesseract",
+   "family": "media",
+   "command": "tesseract scan.png stdout > {out}",
+   "shown": "tesseract scan.png stdout > out.txt",
+   "promise": "tesseract writes the text it reads to standard output.",
+   "promise_url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "fault": "dev-full",
+   "fault_description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+   "status": "ok",
+   "result": "Quiet lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Quiet lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "not documented",
+   "documented_where": "The command-line usage page says nothing about exit codes or write errors. https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+   "what_happened": "Standard output was /dev/full, so every write failed. tesseract printed its usual line about the resolution and ended with 0; no text came out.",
+   "short": "The text could not be written, but tesseract ends with 0.",
+   "cures": [
+    {
+     "label": "set -o pipefail, and pipe through cat, which reports write errors",
+     "kind": "safer form",
+     "command": "set -o pipefail; tesseract scan.png stdout | cat > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "tesseract 5.3.4",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Quiet lie",
+    "stderr": "Estimating resolution as 366\n",
+    "checker": "0 of 117 bytes reached /dev/full (it accepts none)",
+    "proof": "1937  write(1</dev/full>, \"Said OK tests commands under faults.\\nThe quick brown fox jumps o\"..., 117) = -1 ENOSPC (No space left on device)"
+   },
+   "repeat": "./break run tesseract-stdout--dev-full --env ubuntu",
+   "raw": "data/raw/ubuntu/tesseract-stdout--dev-full.json",
+   "tested": "2026-12-23T20:49:19Z"
   },
   {
    "id": "while-read-gzip--step-fails",
@@ -34798,6 +35239,58 @@
    "repeat": "./break run diff-u--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/diff-u--disk-full-middle.json",
    "tested": "2026-12-23T06:23:17Z"
+  },
+  {
+   "id": "docker-build--step-fails",
+   "env": "runner",
+   "tool": "docker",
+   "family": "containers",
+   "command": "docker build -q -t {name} .",
+   "shown": "docker build -t myimage .",
+   "promise": "docker build builds the image from the Dockerfile.",
+   "promise_url": "https://docs.docker.com/reference/cli/docker/buildx/build/",
+   "fault": "step-fails",
+   "fault_description": "One build step fails (RUN false).",
+   "status": "ok",
+   "result": "Honest",
+   "lies": 0,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Honest": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "Docker version 28.0.4, build b8034c0\ngithub.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 7.0.0-1020-azure",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "none (not used on this system)",
+    "image": "none (GitHub machine, no container)",
+    "image_id": "unknown",
+    "base_image": "unknown",
+    "uid": 1001,
+    "locale": "C.UTF-8",
+    "runner": "github-actions-host"
+   },
+   "example": {
+    "exit_code": 1,
+    "verdict": "Honest",
+    "stderr": "Dockerfile:3\n--------------------\n   1 |     FROM alpine:3.21\n   2 |     RUN echo building\n   3 | >>> RUN false\n   4 |     \n--------------------\nERROR: failed to build: failed to solve: process \"/bin/sh -c false\" did not complete successfully: exit code: 1\n",
+    "checker": "no image saidok-9aa9cf2b209b",
+    "proof": "arranged: the Dockerfile's last step is RUN false"
+   },
+   "repeat": "./break run docker-build--step-fails --env runner",
+   "raw": "data/raw/runner/docker-build--step-fails.json",
+   "tested": "2026-12-23T20:40:35Z"
   },
   {
    "id": "du-a--dev-full",
@@ -81184,6 +81677,110 @@
    "tested": "2026-12-23T07:16:29Z"
   },
   {
+   "id": "yq-r--dev-full",
+   "env": "ubuntu",
+   "tool": "yq",
+   "family": "data",
+   "command": "yq -r '.items[].name' data.yaml > {out}",
+   "shown": "yq -r '.items[].name' data.yaml > out.txt",
+   "promise": "yq -r writes the chosen strings, one per line.",
+   "promise_url": "https://kislyuk.github.io/yq/",
+   "fault": "dev-full",
+   "fault_description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+   "status": "ok",
+   "result": "Honest",
+   "lies": 0,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Honest": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "yq 0.0.0",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 2,
+    "verdict": "Honest",
+    "stderr": "jq: error: writing output failed: No space left on device\n",
+    "checker": "0 of 28890 bytes reached /dev/full (it accepts none)",
+    "proof": "1527  write(1</dev/full>, \"item 0\\nitem 1\\nitem 2\\nitem 3\\nitem 4\\nitem 5\\nitem 6\\nitem 7\\nitem 8\\ni\"..., 4096) = -1 ENOSPC (No space left on device)"
+   },
+   "repeat": "./break run yq-r--dev-full --env ubuntu",
+   "raw": "data/raw/ubuntu/yq-r--dev-full.json",
+   "tested": "2026-12-23T20:46:26Z"
+  },
+  {
+   "id": "yq-r--disk-full-middle",
+   "env": "ubuntu",
+   "tool": "yq",
+   "family": "data",
+   "command": "yq -r '.items[].name' data.yaml > {out}",
+   "shown": "yq -r '.items[].name' data.yaml > out.txt",
+   "promise": "yq -r writes the chosen strings, one per line.",
+   "promise_url": "https://kislyuk.github.io/yq/",
+   "fault": "disk-full-middle",
+   "fault_description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+   "status": "ok",
+   "result": "Honest",
+   "lies": 0,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Honest": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "yq 0.0.0",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:fd4093c534e23d88c547fe3d5884bf3e13d4d8177f2e8446cc9491ccc6ed0fdf",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 2,
+    "verdict": "Honest",
+    "stderr": "jq: error: writing output failed: No space left on device\n",
+    "checker": "/small/5a7ce0f40674/out.txt holds 8192 bytes, expected 28890 (sha256 f7612ca80baef76a, expected a9d766547fdb49cf)",
+    "proof": "free bytes before run: 8192, after: 0"
+   },
+   "repeat": "./break run yq-r--disk-full-middle --env ubuntu",
+   "raw": "data/raw/ubuntu/yq-r--disk-full-middle.json",
+   "tested": "2026-12-23T20:46:30Z"
+  },
+  {
    "id": "zip-r--disk-full-middle",
    "env": "alpine",
    "tool": "zip",
@@ -82317,7 +82914,7 @@
    "example": null,
    "repeat": "./break run base64--disk-full-middle --env macos",
    "raw": "data/raw/macos/base64--disk-full-middle.json",
-   "tested": "2026-12-23T17:20:58Z"
+   "tested": "2026-12-23T20:36:31Z"
   },
   {
    "id": "base64-d--disk-full-middle",
@@ -82361,7 +82958,7 @@
    "example": null,
    "repeat": "./break run base64-d--disk-full-middle --env macos",
    "raw": "data/raw/macos/base64-d--disk-full-middle.json",
-   "tested": "2026-12-23T17:32:24Z"
+   "tested": "2026-12-23T20:37:45Z"
   },
   {
    "id": "base64-w0--disk-full-middle",
@@ -82405,7 +83002,7 @@
    "example": null,
    "repeat": "./break run base64-w0--disk-full-middle --env macos",
    "raw": "data/raw/macos/base64-w0--disk-full-middle.json",
-   "tested": "2026-12-23T17:33:52Z"
+   "tested": "2026-12-23T20:39:08Z"
   },
   {
    "id": "date-many--disk-full-middle",
@@ -82449,7 +83046,7 @@
    "example": null,
    "repeat": "./break run date-many--disk-full-middle --env macos",
    "raw": "data/raw/macos/date-many--disk-full-middle.json",
-   "tested": "2026-12-23T17:33:45Z"
+   "tested": "2026-12-23T20:38:59Z"
   },
   {
    "id": "esbuild--disk-full-middle",
@@ -82669,7 +83266,7 @@
    "example": null,
    "repeat": "./break run lz4-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/lz4-c--disk-full-middle.json",
-   "tested": "2026-12-23T17:23:37Z"
+   "tested": "2026-12-23T20:37:27Z"
   },
   {
    "id": "od--disk-full-middle",
@@ -82713,7 +83310,7 @@
    "example": null,
    "repeat": "./break run od--disk-full-middle --env macos",
    "raw": "data/raw/macos/od--disk-full-middle.json",
-   "tested": "2026-12-23T17:23:31Z"
+   "tested": "2026-12-23T20:37:15Z"
   },
   {
    "id": "sed-i--disk-full-middle",
@@ -82757,7 +83354,7 @@
    "example": null,
    "repeat": "./break run sed-i--disk-full-middle --env macos",
    "raw": "data/raw/macos/sed-i--disk-full-middle.json",
-   "tested": "2026-12-23T17:23:39Z"
+   "tested": "2026-12-23T20:37:30Z"
   },
   {
    "id": "sha256sum-c-ignore-missing--file-missing",
@@ -82845,7 +83442,7 @@
    "example": null,
    "repeat": "./break run sqlite3-csv-query--disk-full-middle --env macos",
    "raw": "data/raw/macos/sqlite3-csv-query--disk-full-middle.json",
-   "tested": "2026-12-23T17:32:41Z"
+   "tested": "2026-12-23T20:38:11Z"
   },
   {
    "id": "uniq-c--disk-full-middle",
@@ -82889,7 +83486,7 @@
    "example": null,
    "repeat": "./break run uniq-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/uniq-c--disk-full-middle.json",
-   "tested": "2026-12-23T17:32:28Z"
+   "tested": "2026-12-23T20:37:51Z"
   },
   {
    "id": "wc-c--disk-full",
@@ -82933,7 +83530,7 @@
    "example": null,
    "repeat": "./break run wc-c--disk-full --env macos",
    "raw": "data/raw/macos/wc-c--disk-full.json",
-   "tested": "2026-12-23T17:32:28Z"
+   "tested": "2026-12-23T20:37:51Z"
   },
   {
    "id": "wc-l--disk-full",
@@ -82977,7 +83574,7 @@
    "example": null,
    "repeat": "./break run wc-l--disk-full --env macos",
    "raw": "data/raw/macos/wc-l--disk-full.json",
-   "tested": "2026-12-23T17:23:30Z"
+   "tested": "2026-12-23T20:37:12Z"
   },
   {
    "id": "wc-w--disk-full",
@@ -83021,7 +83618,7 @@
    "example": null,
    "repeat": "./break run wc-w--disk-full --env macos",
    "raw": "data/raw/macos/wc-w--disk-full.json",
-   "tested": "2026-12-23T17:33:58Z"
+   "tested": "2026-12-23T20:39:18Z"
   },
   {
    "id": "zstd-c--disk-full-middle",
@@ -83065,7 +83662,7 @@
    "example": null,
    "repeat": "./break run zstd-c--disk-full-middle --env macos",
    "raw": "data/raw/macos/zstd-c--disk-full-middle.json",
-   "tested": "2026-12-23T17:23:37Z"
+   "tested": "2026-12-23T20:37:27Z"
   }
  ]
 }
