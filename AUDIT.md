@@ -31,7 +31,7 @@ What we did: good runs and fault runs use the same trace settings, so they diffe
 
 ## 4. Versions
 
-Most results are for the versions Ubuntu 24.04 ships, which are often older than the newest release. A maker may already have fixed a lie. The draft reports in `drafts/` say this and ask for a check on the newest release before anything is sent.
+Results are for the versions that Ubuntu 24.04, Debian 12, Alpine 3.21 and macOS 26 ship, which are often older than the newest release. ffmpeg shows why this matters: 5.1 on Debian lies on a full disk, 6.1 on Ubuntu and Alpine does not. A maker may already have fixed a lie. The draft reports in `drafts/` say this and ask for a check on the newest release before anything is sent.
 
 ## 5. "Documented or not"
 
