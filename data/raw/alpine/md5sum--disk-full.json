@@ -1,0 +1,482 @@
+{
+ "case": "md5sum--disk-full",
+ "command": "md5sum data.txt > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; md5sum data.txt | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+      "done": true
+     },
+     "command": "set -o pipefail; md5sum data.txt | cat > sums.txt",
+     "duration_s": 0.014,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/57ba3173d698/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+      "done": false
+     },
+     "command": "set -o pipefail; md5sum data.txt | cat > /small/57ba3173d698/sums.txt",
+     "duration_s": 0.014,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 0, after: 0",
+      "6788  write(1</small/57ba3173d698/sums.txt>, \"d6250c33530266b560666475f8c8fc85  data.txt\\n\", 43)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 0
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "6e9704c",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:b9bfa53c9d993d825e77b5b4011548698db83aabc60ea81bc3b397198fa68b53",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to a small disk that is already full.",
+  "id": "disk-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/2c26850d999d/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+    "done": false
+   },
+   "command": "md5sum data.txt > /small/2c26850d999d/sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "6762  writev(1</small/2c26850d999d/sums.txt>, [{iov_base=\"d6250c33530266b560666475f8c8fc85  data.txt\", iov_len=42}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEF4K2sC/71WW3OaQBR+76/Y4ckkyk1ZcSbYSZFYJ4500E7SSTsM7i4JLYJhF831v3dRVIyJTTMaZ5CFPed85/YtB9ahAgC5JWhCSoI0DCJp6NFroQwuhXwhVFD2P8IaTUcAe8wT2S0DTSDRkReGkopUqGsybjQaWOIiNNsWfpWBfFv3fR+quqpARQbSIdDBxEsoOJQOgAHkT3AGHo9JxKEJQ1KIK6OUhpVbHbqwJo49ljlgu07L7nV/PNpu98RpW6edrsXXZte2LiwzM1VRgNWzrd4AlHoxoCm6Bn4QEhAnAAcJQSxO7g7W4cJgmF0J8XAYRESksajvCyuliRTGyAs/HvW9eNXjV/VFtZkDoTCmpLRd9IVK55IRShNK6DSThB+W+o9DfS/eej7X9EVtW+qfi76QekwmEmN3uR/nDkfu2b0vXds8Kzq0DPuiY6+i5soBmsXtYZwQShdRU+axkiByqw+UuaMYE6Pvdk5bHeeR3/vtTutRrstymQu6NLgnRk1uwDIQRfGp6OPcTKFktHAczQ8TXIOaqqry/9Zlw/Q+LO/F3V3b3LmTBXtr1XesNq+6pq2qXtdgVa9t1t33EOLd5DG1dDJwT1vmeetYuo5HRErSKCKJNI2TP9m6cnOv1G6qv1GTf4+KwBeufVYGXNk6MU2r39+tdWeL9cLHa+xROsVvpfhKY4PSha0DUPw9p8qeGDf/0q/3h6LshnO7t70nl9es/qOxdVmvK+rOGnsDfg/tvYHxapOryybfNu5lXX/u5F1vOtbJgN8HzveeWWQBrw+EMGfAFnPNHHhJiW2yRU+Xg+xGfJfCciksZtjFkIpwnSDoD/3ZkKooG1PqMgdLzZdZnke2Nf3SwsZGkG9UK3o1TQJGJiVle4Z49A9BPHH5eUYMAUNVk1G1qlVlFcKhBrOa1OqaryPdR7oGQCHKTC0kkVFTnzgNVkZ+RoVN5YknUl2Rrf/NnJNt7PF5ISQ+A3GUjw8Hy0oFzL1K4nRcktdPudVp9zmXPTo6mskTDKYBuwZy9ibv/0qlAvqdtvm12+I0DTghr6LYyN9wigYuyohrdluuddEZWPN34wAbme3ZQ8ofFHl2WnJ9fgSk1Jg/pCwYEWOxMVs/ZYg59ptjUF6L4S+otiGgfw0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/2b6621db9781/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+    "done": false
+   },
+   "command": "md5sum data.txt > /small/2b6621db9781/sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "6767  writev(1</small/2b6621db9781/sums.txt>, [{iov_base=\"d6250c33530266b560666475f8c8fc85  data.txt\", iov_len=42}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEF4K2sC/71WW2+iQBR+318x4cm2CgPKQJPSTRepa2pkg27aTXdDuAyVLBfDDGq37X/fQVGxtm630ZogA3PO+c7tGw5SEAIAz7A3wTVOcMNEcB0y4urglisXXMMr/mNfJnkMfIc6PJ1RcA4EEjtRJEguQpLou6eKKgpMhBTb3K86gDMlCDyIm00paEEgHAMVTJyMgGPhCGgAfkJz8HSMEwaNqSdEfiPOSdSYqchGLX7s0MIB07baZr/349G0exdWx7js9gy21numcWPohamGCIy+afSHoNZPAcm9EQjCCIM0A36YYY+m2f3RJlwUusWVYcePwgTzJOXVQ2HlJBOi1HOij0d9L17z7FV9XjovgbwoJbi2W/SFSpeSiZdnBJNpIYk+LPUfh/pevM18bujz8q7UPxd9IfU+ngiU3pd+XFsMuW/2v/RM/arq0Crsm665jpoph948bsf3M0zIMmpCHVrjeGb1gVA7Tn2sDezuZbtrPbL7oNNtP0IFwjoTtEn4B2steIrqgOf5p6qPCzOVkpHKcTQ/THzXhUETuvB/67Jl+hCWD+Luvm3u3cmKvY3qW0aHVV2W11VXZNRUW9t1DxzPY93kUKl2MbQv2/p1+0wYpTEWsjxJcCZM0+x3sW4o0mgWB3J8zr5HVeAb27yqA6ZsXOi6MRjs17q1w3rl4zV2CJn6b6X4WmOL0pWtI1D9PafKgRi3+NJv9IcUOPvh3P5tH8jlDav/aGwVqooo7a2xt+AP0N5bGK82ubJq8l3jXtH111bZ9bplXAzZfWh97+tVFrD6IIRKBuwwd14CryixS7bq6WqQ3YrvllstueUMuxxST6HrKy3VDeZDqihuTamrHKw0X2Z5GdnO9AtLG1tBvlGt6tU0Cyme1MTdGWLRP4TpxGbnGdY4H0ky9JpNuQklhFwZFTVpKXKgemrgqTIAlSgLtQgnWkt6YjRYG/mZVDbFJ5ZIaU22wTd9Qbaxw+aFCAcUpEk5PhytKhVS+y5L83ENbp5y69Pucyl7cnIyl8c+mIZ0BGDxpuz/RqMBBt2O/rXXZjQNGSHvklQr3zCKhrZXEFfvtW3jpjs0Fu/Goa8VtucPOXsQ4fy0ZPrsCMiJtnjIaRhjbbkxXz8ViCX2m2NAr8XwF5wzxQt/DQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/96aca85f80a1/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+    "done": false
+   },
+   "command": "md5sum data.txt > /small/96aca85f80a1/sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "6772  writev(1</small/96aca85f80a1/sums.txt>, [{iov_base=\"d6250c33530266b560666475f8c8fc85  data.txt\", iov_len=42}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEF4K2sC/71W/2+aQBT/fX/FhZ9sK3CoHDQpXTqkztTIgi7t0i3khKOSIRjuULu2//sORcXauq7RmiAH9977vG+f4yFNUwAgM+JNSEWQB2EsDzAdClVwKxQLQfTy/5Gv0mwEfMywxGYMnAOZjnAUyacIe1hXAx1iReYiNN8WflUBnGlB4J9qaKDpdQjkY6CDCU4pOJaPgAHgJzQHT8Yk5tCEeXLki6OMRuJMRy5qSGPMcgds12na3c6PR9vtXDgt67Ldsfja7NjWjWXmpkQFWF3b6vZBpZsAmnlDEIQRAUkK/DAlHkvS+6NNuCgc5FdKsB+FMZFoIumHwspoKkeJh6OPR30vXv3sVX2pdl4AeVFCSWW36AuVLiRjL0spodNcEn1Y6j8O9b14m/nc0JfUXal/LvpC6n0ykRm7L/y4djhy1+5+6djmVdmhVdg3bXsdNVcOvXnc2PdTQukyasowqwgSt/pAmTtKfGL03PZls+088nuv1W4+Qg3CKhd0afiHGA14iqpAkqSnso8LM6WS0dJxND9MggYONEUbwP+ty5bpQ1g+iLv7trl3J0v2NqrvWC1edVVdV11TUV1vbNc9wJ7HuwmzWuWi7142zevmmTxMRkROszgmqTxN0t/5WszgeJhOhvVz/j0qA9+49lUVcGXrwjStXm+/1p0d1ksfrzGmdOq/leJrjS1Kl7aOQPn3nCoHYtziS7/ZHwjvh3P7t30glzes/qOxdahrSm1vjb0Ff4D23sJ4tclrqybfNe7lXX/tFF1vOtZFn9/7zveuWWYBrw9CqGDADnPnBfCKErtky56uBtmt+G6F1VJYzrDLIRUNYJ2oyiCYD6mKsjWlrnKw0nyZ5UVkO9MvL21sBflGtbJX0zRkZFJRdmeIR/8QJhOXn2fEEHxUU6FXr6t1WENooKK8Jg2NK3l64OkqAKUoc7WIxEaj9sRpsDbyMy5tKk88kbU12XrfzAXZxpjPCxEJGEjiYnw4WlUqZO5dmmTjCtw85dan3edC9uTkZC5PfDAN2RDA/E3R/6Iogl67ZX7tNDlNQ07IuzgxijecoqHr5cQ1O03Xumn3rcW7cegbue35Q8YfFDg/Lbk+PwIyaiweMhaOiLHcmK+fcsQC+80xKK/F8Befg8oyfw0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/ba8a8afc9f29/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+    "done": false
+   },
+   "command": "md5sum data.txt > /small/ba8a8afc9f29/sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "6777  writev(1</small/ba8a8afc9f29/sums.txt>, [{iov_base=\"d6250c33530266b560666475f8c8fc85  data.txt\", iov_len=42}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEF4K2sC/71W/2+aQBT/fX/FhZ9sK1+VA5PSxSF1pkYWdGmXbiF4HJUMwXCH2rX933coKtbWdY1Woxzce+/zvn2OBzUNAoDnGE1xhROHYSwOPTLiquCWKxYcj/L/sa+SbAx8j3oCnVNwAUQy9qKIyevsG6BGoDREJkLybe5XFUhzLQiQrjcUPNQlIJ4CHUy9lIBT8QQYQPoEF+DJBMcMGlMkRj4/zkjEz3Xowrow8WjugO06LbvX/fFou92m07YuO12Lrc2ubd1YZm6Kl4HVs63eAFR6CSAZGoEgjDBIUuCHKUY0Se9PtuGicJj/Uuz5URhjgSSCfiysjKRilCAv+njU9+LVzl/VF5SLAghFCcGV/aIvVLqQjFGWEkxmuST8sNR/HOp78bbzuaUvqPtS/1z0hdT7eCpSel/4ce0w5J7d+9K1zauyQ+uwbzr2JmqmHKJF3J7vp5iQVdSEerTCCczqA6HuOPGx0Xc7l62O88iu/Xan9ShpklRlgi4J/2CjLjVgFQiC8FT2cWmmVDJSOo4Wh4nf0BtqXfOl/63LjuljWD6Ku4e2eXAnS/a2qu9YbVZ1Vd1UXVNhTa/v1j3wEGLd5FGl0hy4ly3zunUujpIxFtMsjnEqzpL0d77m54kW1tW76QV7H5WBb1z7qgqYstU0TavfP6x1Z4/10str4hEy899K8Y3GDqVLWyeg/HlOlSMxbvmm3+4PiA7DucPbPpLLW1b/0di6pGuycrDG3oE/QnvvYLza5Nq6yfeNe3nXXztF15uO1Ryw68D53jPLLGD1gRAWDNhj7qIAXlNin2zZ0/UguxPfLbdecqsZdjWkejqSGrI8DBZDqizvTKnrHKw1X2Z5Edne9IsrGztBvlGt7NUsDSmeVuT9GWLRP4TJ1GXnGTY4HyqqhGo1tSYpEA5VmNekrqmBjnQ2rqsAlKLM1SIcG3XlidFgY+RnXNqUn1gilQ3Z+t/MJdkmHpsXIhxQkMTF+HCyrlRI3bs0ySYVafuU25x2nwvZs7OzhTz2wSykIyDlT4r+53ke9Dtt82u3xWgaMkLexYlRPGEUDV2UE9fstlzrpjOwls8moW/kthc3GbuRpcVpyfTZEZARY3mT0XCMjdXGYv2UIxbYb44BvhbDX/5PNvp/DQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/73dcb5bf9e47/sums.txt holds 0 bytes, expected 43 (sha256 e3b0c44298fc1c14, expected 9ec54f168b02e145)",
+    "done": false
+   },
+   "command": "md5sum data.txt > /small/73dcb5bf9e47/sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "6782  writev(1</small/73dcb5bf9e47/sums.txt>, [{iov_base=\"d6250c33530266b560666475f8c8fc85  data.txt\", iov_len=42}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEF4K2sC/71W/2+aQBT/fX/FhZ9sq3Ag30xKlw5pZ2pkQZd26RZyHsdKhuC4Q9u1/d93KCrW1nWN1gQ5uPfe5337HE83TBkAckvwhNQEaRgl0hDRG6EOroVyITRw8T8KNJqPQIAYEtktAydAoiMUx5LRDPBQG4YtohoSF6HFtvCjDuCtEYYEQaQGWIZAOgQmmKCMgkPpAFgAftBn4OmYJByaMCzFQWOU07hxa+q+ropjxAoHXN9ru73utwfX7556585Zp+vwtd11nSvHLkw1ZOD0XKc3ALVeCmiOb0AYxQSkGQiijGCWZncH63BxNCyujKAgjhIi0lQ094WV00yKU4zi90d9K17z+EV9UTkpgXCcUlLbLvpMpUvJBOcZJXRaSOrvlvr3Q30r3no+1/RFbVvqn4o+k/qATCTG7ko/Lj2O3HN7n7qufVF1aBn2VcddRc2VIzyLGwVBRihdRE0ZYjVB5FbvKfNHaUCsvt85a3e8B37vn3faD9CAsM4FfRr9IZYKW3odiKL4WPVxbqZSMlo5juaHidKEhopU+L912TC9D8t7cXfXNnfuZMXeWvU955xXXdNWVTc0vWmqm3UPEca8mxBTaqcD/6xtX7aPpZt0RKQsTxKSSdM0+1WsG/pYnpDfrdEJ/x5Vga9896IOuLJzattOv79b694W65WP1xhROg1eS/GVxgalK1sHoPp7SpU9MW7+pV/vj1ZzN5zbve09ubxm9R+NbULTkJWdNfYG/B7aewPjxSZXlk2+bdwruv7SK7ve9pzTAb8PvK89u8oCXh9d10sGbDF3UgIvKbFNturpcpDdiO9aWC6FxQy7GFJl2Bq2TH0YzoZUWd6YUpc5WGo+z/Iysq3plxY2NoJ8pVrVq2kWMTKpydszxKO/j9KJz88zYgmBrmgQN5taEyq6PtT0oiaqoYUmNkNsagBUoizUYpJYqvLIabAy8j2pbMqPPJHKimz9L/acbGPE54WYhAykSTk+HCwrFTH/Z5bm4xpcP+VWp93HUvbo6GgmTwIwjdgNgMWbsv8bjQbod87tz902p2nECfkzSa3yDado5OOCuHa37TtXnYEzfzeOAquwPXvI+YMMZ6cl1+dHQE6t+UPOohGxFhuz9WOBWGK/Ogb5pRj+At7K0v9/DQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:29:05Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 21 bytes, expected 43 (sha256 b94892e002e532c3, expected 9ec54f168b02e145)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "md5sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 21 bytes, expected 43 (sha256 b94892e002e532c3, expected 9ec54f168b02e145)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "md5sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 21 bytes, expected 43 (sha256 b94892e002e532c3, expected 9ec54f168b02e145)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "md5sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 21 bytes, expected 43 (sha256 b94892e002e532c3, expected 9ec54f168b02e145)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "md5sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 43 bytes (sha256 9ec54f168b02e145)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 21 bytes, expected 43 (sha256 b94892e002e532c3, expected 9ec54f168b02e145)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "md5sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "sums.txt",
+ "problems": [],
+ "programs": "md5sum -> /bin/busybox",
+ "promise": "md5sum prints the checksum of the file.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/md5sum-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:29:04Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "md5sum",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "md5sum: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: md5sum [-c[sw]] [FILE]...\n\nPrint or check MD5 checksums\n\n\t-c\tCheck sums against list in FILEs\n\t-s\tDon't output anything, status code shows success\n\t-w\tWarn about improperly formatted checksum lines"
+}
