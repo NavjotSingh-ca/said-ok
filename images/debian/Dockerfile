@@ -20,12 +20,13 @@ RUN apt-get update && for p in cpio shellcheck ripgrep fd-find gettext-base libx
       librsvg2-bin optipng pngquant black flake8 pylint mypy python3-zstandard python3-lz4 \
       lua5.4 tcl ocaml-nox erlang-nox elixir mono-mcs r-base-core \
       gfortran fp-compiler guile-3.0 sbcl swi-prolog-nox gnat ghc nim bat graphicsmagick \
-      tesseract-ocr libreoffice-writer-nogui yq; do \
+      tesseract-ocr libreoffice-writer-nogui yq nginx; do \
       DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$p" || echo "NOT AVAILABLE: $p"; \
     done && rm -rf /var/lib/apt/lists/*
 # Layer 3: JavaScript tools, pinned.
 RUN npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2 \
     && npm install -g typescript@5.7.2 eslint@9.17.0 prettier@3.4.2 esbuild@0.24.2 yarn@1.22.22 pnpm@9.15.1 \
+    && (npm install -g bun@1.5.0 || echo "NOT AVAILABLE: bun") && (npm install -g deno@2.9.10 || echo "NOT AVAILABLE: deno") \
     && pip install --break-system-packages --no-cache-dir uv==0.5.11 ruff==0.8.4
 RUN useradd -m -u 1000 runner \
     && printf 'runner ALL=(root) NOPASSWD: /usr/bin/apt-get\n' > /etc/sudoers.d/runner-apt \

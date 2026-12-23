@@ -28,7 +28,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && rm -rf /var/lib/apt/lists/*
 # Layer 2d: stage 10, document tools from the plan's media family, and yq.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-      tesseract-ocr libreoffice-writer-nogui yq \
+      tesseract-ocr libreoffice-writer-nogui yq nginx \
     && rm -rf /var/lib/apt/lists/*
 # Layer 3: JavaScript test runners, pinned. BUILD_PROXY and proxy-ca.crt are only for
 # build machines that reach the npm registry through a proxy; elsewhere they are empty.
@@ -37,6 +37,7 @@ COPY proxy-ca.crt* /tmp/
 RUN if [ -n "$BUILD_PROXY" ]; then npm config set -g proxy "$BUILD_PROXY" && npm config set -g https-proxy "$BUILD_PROXY" && npm config set -g cafile /tmp/proxy-ca.crt; fi \
     && npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2 \
     && npm install -g typescript@5.7.2 eslint@9.17.0 prettier@3.4.2 esbuild@0.24.2 yarn@1.22.22 pnpm@9.15.1 \
+    && (npm install -g bun@1.5.0 || echo "NOT AVAILABLE: bun") && (npm install -g deno@2.9.10 || echo "NOT AVAILABLE: deno") \
     && npm config delete -g proxy && npm config delete -g https-proxy && npm config delete -g cafile \
     && if [ -n "$BUILD_PROXY" ]; then export HTTPS_PROXY="$BUILD_PROXY" PIP_CERT=/tmp/proxy-ca.crt; fi \
     && pip install --break-system-packages --no-cache-dir uv==0.5.11 ruff==0.8.4 \

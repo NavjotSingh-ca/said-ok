@@ -24,7 +24,7 @@ function redirectsToFile(c) {
 
 // The part of a command that makes it a different job: "openssl dgst" and "openssl version",
 // "unzip -p" and "unzip", "tar -c" and "tar -x". A result for one says nothing about the other.
-const SUBCOMMANDS = new Set(["openssl", "git", "npm", "pnpm", "yarn", "pip", "pip3", "cargo", "go", "uv", "7z", "apt", "apt-get"]);
+const SUBCOMMANDS = new Set(["openssl", "systemctl", "git", "npm", "pnpm", "yarn", "pip", "pip3", "cargo", "go", "uv", "7z", "apt", "apt-get"]);
 
 function modeOf(name, args) {
   if (name === "docker") {
@@ -44,6 +44,7 @@ function modeOf(name, args) {
     }
     return "";
   }
+  if (name === "nginx") return args.includes("-s") ? "-s " + (args[args.indexOf("-s") + 1] || "") : (args.includes("-t") ? "-t" : "");
   if (name === "sqlite3") return args.some((x) => /^\.dump/.test(x)) ? "dump" : "";
   if (name === "unzip") return hasFlag(args, ["p"], []) ? "p" : "";
   if (name === "tar") {

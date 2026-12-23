@@ -18,8 +18,17 @@ def main():
     for e in doc["entries"]:
         cmd = e["command"] or ""
         words = cmd.split()
+        if words and words[0] == "sudo":
+            words = words[1:]
         if not words or words[0] in SKIP or any(op in cmd for op in ("|", ";", "&", "$(", "`")):
-            continue
+            # The command as run is a compound one; the label (as a person writes it) may still
+            # start with the program, for example "bun app.js > out.txt".
+            label = (e.get("shown") or "").split()
+            if label and label[0] == "sudo":
+                label = label[1:]
+            if not label or label[0] in SKIP or label[0] in ("node", "python3") or any(op in e.get("shown", "") for op in ("|", ";", "&", "$(", "`")):
+                continue
+            words = label
         name = os.path.basename(words[0])
         for n in [name] + ALIAS.get(name, []):
             ids = m.setdefault(n, [])

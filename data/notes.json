@@ -65,6 +65,18 @@
   "what_happened": "gzip ran in the background and failed (its input was missing). A plain wait returned 0, so the script ended with 0.",
   "where": "bash manual: \"If no options or ids are supplied, wait waits for all running background jobs ... and the return status is zero.\" https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html"
  },
+ "bun-console-log--dev-full": {
+  "documented": "not documented",
+  "short": "Output lost when it cannot be written. No message, and bun ends with 0.",
+  "what_happened": "Standard output was /dev/full, so every write failed. bun printed nothing about it and ended with 0. Deno, given the same program, ended with an error.",
+  "where": "Bun's Node.js compatibility page says Bun writes console output directly to the stdout and stderr file descriptors; it says nothing about write errors or the exit code. https://bun.sh/docs/runtime/nodejs-apis"
+ },
+ "bun-console-log--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Output lost when it cannot be written. No message, and bun ends with 0.",
+  "what_happened": "The disk filled up while Bun was printing. bun printed nothing about it and ended with 0. Deno, given the same program, ended with an error.",
+  "where": "Bun's Node.js compatibility page says Bun writes console output directly to the stdout and stderr file descriptors; it says nothing about write errors or the exit code. https://bun.sh/docs/runtime/nodejs-apis"
+ },
  "busybox-sh-pipe-cat-gzip--step-fails": {
   "documented": "documented",
   "short": "Like bash, a pipe ends with the last step's code.",
@@ -479,6 +491,12 @@
   "what_happened": "mysqldump could not find the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
   "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
  },
+ "nginx-s-reload--port-taken": {
+  "documented": "documented",
+  "short": "The new configuration did not load, but nginx -s reload ends with 0, and nginx -t does not catch it.",
+  "what_happened": "The new configuration was valid, but one of its ports was already in use. nginx -s reload sent the signal and ended with 0. The running nginx wrote \"bind() ... failed\" to its error log and kept the old configuration. nginx -t passed too.",
+  "where": "nginx's control page: on reload the master \"tries to apply new configuration, that is, to open log files and new listen sockets. If this fails, it rolls back changes and continues to work with old configuration.\" It says nothing about the exit code of -s reload. https://nginx.org/en/docs/control.html"
+ },
  "nim-echo--dev-full": {
   "documented": "not documented",
   "short": "echo ignores write errors; the program ends with 0.",
@@ -796,6 +814,12 @@
   "short": "Ends with 0, silently, when its output cannot be written.",
   "what_happened": "The output could not be written (no space left on device). strings printed nothing and ended with 0. Only the first 8,192 bytes reached the file.",
   "where": "The binutils manual's page for strings says nothing about its exit status. https://sourceware.org/binutils/docs/binutils/strings.html"
+ },
+ "systemctl-start--program-dies@runner": {
+  "documented": "documented",
+  "short": "Starts the service and ends with 0, even when its program dies at once.",
+  "what_happened": "The service's program ended with 3 straight away. sudo systemctl start printed nothing and ended with 0; a moment later the service was not active.",
+  "where": "systemd.service(5), Type=simple: \"the service manager will consider the unit started immediately after the main service process has been forked off\", and such commands \"will report success even if the service's binary cannot be invoked successfully\". https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
  },
  "tesseract-file--disk-full": {
   "documented": "not documented",

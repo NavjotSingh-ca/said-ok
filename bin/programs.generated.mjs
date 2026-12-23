@@ -9,6 +9,11 @@ export const PROGRAMS = {
   "rscript-cat--dev-full",
   "rscript-cat--disk-full-middle"
  ],
+ "apt-get": [
+  "apt-get-update--http-404",
+  "apt-get-update--http-500",
+  "apt-get-update--mirror-down"
+ ],
  "aria2c": [
   "aria2c--http-403",
   "aria2c--http-404",
@@ -54,6 +59,10 @@ export const PROGRAMS = {
  ],
  "black": [
   "black--disk-full-middle"
+ ],
+ "bun": [
+  "bun-console-log--dev-full",
+  "bun-console-log--disk-full-middle"
  ],
  "bzcat": [
   "bzcat--dev-full",
@@ -123,6 +132,10 @@ export const PROGRAMS = {
   "dd-of--disk-full-middle",
   "dd-stdout--dev-full",
   "dd-stdout--disk-full-middle"
+ ],
+ "deno": [
+  "deno-console-log--dev-full",
+  "deno-console-log--disk-full-middle"
  ],
  "docker": [
   "docker-build--step-fails",
@@ -344,6 +357,9 @@ export const PROGRAMS = {
  "mysqldump": [
   "mysqldump--disk-full-middle"
  ],
+ "nginx": [
+  "nginx-s-reload--port-taken"
+ ],
  "nl": [
   "nl--dev-full",
   "nl--disk-full-middle"
@@ -420,9 +436,26 @@ export const PROGRAMS = {
   "pg_restore--input-cut",
   "pg_restore-f--disk-full-middle"
  ],
+ "php": [
+  "php-echo--dev-full",
+  "php-echo--disk-full-middle",
+  "php-echo--file-size-limit",
+  "php-file-put-contents--disk-full-middle"
+ ],
  "pigz": [
   "pigz-c--dev-full",
   "pigz-c--disk-full-middle"
+ ],
+ "pip": [
+  "pip-download--http-404",
+  "pip-download--http-500",
+  "pip-download--http-cut",
+  "pip-install--http-404",
+  "pip-install--http-500",
+  "pip-install--http-cut",
+  "pip-install-r--http-404",
+  "pip-install-r--http-500",
+  "pip-install-r--http-cut"
  ],
  "pnpm": [
   "pnpm-install--http-404",
@@ -501,7 +534,10 @@ export const PROGRAMS = {
  ],
  "ruby": [
   "ruby-pe--dev-full",
-  "ruby-pe--disk-full-middle"
+  "ruby-pe--disk-full-middle",
+  "ruby-puts--dev-full",
+  "ruby-puts--disk-full-middle",
+  "ruby-puts--file-size-limit"
  ],
  "ruff": [
   "ruff-format--disk-full-middle"
@@ -587,14 +623,12 @@ export const PROGRAMS = {
   "strings--dev-full",
   "strings--disk-full-middle"
  ],
- "sudo": [
-  "apt-get-update--http-404",
-  "apt-get-update--http-500",
-  "apt-get-update--mirror-down"
- ],
  "swipl": [
   "swipl-format--dev-full",
   "swipl-format--disk-full-middle"
+ ],
+ "systemctl": [
+  "systemctl-start--program-dies"
  ],
  "tac": [
   "tac--dev-full",

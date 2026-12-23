@@ -14,8 +14,9 @@ from cases_six_f import all_cases as _six_f
 from cases_db2 import all_cases as _db2
 from cases_host import all_cases as _host
 from cases_docs import all_cases as _docs
+from cases_eleven import all_cases as _eleven
 
-STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host() + _docs()
+STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host() + _docs() + _eleven()
 from agent_trial import ALL as TRIALS
 
 CASES = STAGE2 + STAGE3 + DATABASES + TESTRUNNERS + PACKAGES + STAGE6 + TRIALS
@@ -50,9 +51,13 @@ CAT_CURE_FOR = ["comm--disk-full-middle", "factor--dev-full", "factor--disk-full
                 "column-t--disk-full-middle", "fmt--disk-full-middle", "printenv--disk-full-middle",
                 "rev--disk-full-middle", "seq--disk-full-middle", "tail--disk-full-middle",
                 "tail-c--disk-full-middle", "tail-n-plus--disk-full-middle",
-                "md5sum-many--disk-full-middle", "sha256sum-many--disk-full-middle"]
+                "md5sum-many--disk-full-middle", "sha256sum-many--disk-full-middle",
+                "comm--dev-full", "sha1sum--dev-full", "sha256sum--dev-full"]
 for _i in CAT_CURE_FOR:
     _c = BY_ID[_i]
     if not _c.cures and _c.command.endswith(" > {out}"):
         _c.cures.append(_Cure("set -o pipefail; " + _c.command[: -len(" > {out}")] + " | cat > {out}",
                               "set -o pipefail, and pipe through cat, which reports write errors"))
+
+from cases_eleven import add_cures as _add_cures  # noqa: E402
+_add_cures(BY_ID)
