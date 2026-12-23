@@ -1,0 +1,482 @@
+{
+ "case": "xsltproc--disk-full-middle",
+ "command": "xsltproc style.xsl data.xml > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; xsltproc style.xsl data.xml | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+      "done": true
+     },
+     "command": "set -o pipefail; xsltproc style.xsl data.xml | cat > out.txt",
+     "duration_s": 0.04,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/8e34907dafe2/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+      "done": false
+     },
+     "command": "set -o pipefail; xsltproc style.xsl data.xml | cat > /small/8e34907dafe2/out.txt",
+     "duration_s": 0.038,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "218   write(1</small/8e34907dafe2/out.txt>, \"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., 7808) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "e4cf719",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:b0526583734f6bd2db8faede7719006c8b50dd64fc5bd27fcf1a43882fa35206",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/726da493c91b/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+    "done": false
+   },
+   "command": "xsltproc style.xsl data.xml > /small/726da493c91b/out.txt",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "192   writev(1</small/726da493c91b/out.txt>, [{iov_base=\"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., iov_len=7808}], 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: fwrite()\nI/O error : No space left on device\n",
+   "stderr_bytes": 82,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAE9wK2sC/+1YbXOiSBD+fr9iyk+6qzC8YyrmKqckZ62lV5qt5CpuUQhjQh2CxWBi3OS/34yAgC+soZT7ckkl9mB3P/02Tc9wTQ4AgJbIfEHVCjuxXXZi4OdKHTxWIqLSMOn/JXaCue+ZAAdvDmLIElhGYDDLmQOuAItnhuOwCi9bhtgUzCY3Yb1FwATLoPKjDuBSmU5NZdKcmCaEgP0CVPBi+Bh8YWugBeBv3NoOb45cYgUKTNaxGrMFdhpLVdZlkZkbAbVloA87g37v7/eB3rse3mo33Z5G6HZvoD1obaqqwQGtP9D6d6Da9wBemM9gajsIeD6wbB+Zgee/1bJwjj2hfz4yLMd2EYM9Rj0X1gL7rOOZhlM+alE84fKgPMNfRUCm42FUzWfdk+mI0zUXPkb4lXLKpYW+PNSieNl4ZuQZKS/026x7Qm+hFzYI3iI77ocEuT/o/9EbtL+lDdq4/dAdJF4TYdtc+21Ylo8wjr3GgRFUKwzR+hMH+syzUGukd2863eE7+RzddjvvUIGwThh1bK9QS4RNuQ4YhvlI2xiqSaUMpzrTuplYgsqZEpLhZ/Oyo/ocms9i7ql1ntzIlL5M9ofaLcm6JCVZVyRZUMXdvE8N0yTVZAR89fpOv+m07zuX7LM3Q6y/cF3ks6+e/w+lG569QCsdz67IqykN/KAPvtUBEdau221tNDqt9mGO9tTLa25g/Godu8UTiZ0tnfqqBtI/21vlTDsufulnK8SSTrPrzqH9bGZv6f1FgfOyrPAnq+89+Geo8z0oh+qdT+o9Z/Cj9X8/jOq/PdSu78jn3fB7v53eDyRHsixHe+GwtqsIdrM3cljTZm5m2z3uPVZSi8pmsKWLeLaNp1dRhKbFTSfT9fTKcdvjK1/u+MrvzFDUE/q6586FszM/lYNYBCs7DG1kya/I79TRYc49uY0YUcwJS4t2SZCFwLJRTITp2C/kBXyb9XDEyVbkKSNfXnmXglgEa6toY1mGE5hmbnlnOQ8H+8n03+brvPDlFXhpoAXhsrFMizMik1vlO7yHI78qt4Wvyurfq6LNOxRkBCa3cae4auBgcJ3VzKCMUmnxLQexCFY2fhtZ0oalvEBnGXM6yPypgXzf88t9SZYIWxhwqzdkFDCCysDcVrKHPZ2F8MCSnmR3DyqyKCYHFYHnsseUxM+0ln1uRc7kHizYjZKsV+LxcmnDTiAs/AfIYVY2R4pfJkVVlKZ0KC0pNYWzEuv4ZFI2YgUikyMrlI776tsBeqlyuadIcj78aXsv+sTAqFUh4aYLB7kt+EEymHwD60TZDMCxy4UUN3b5kOLHrhBSwtgVQ0ocu1JISWNXDil57CoVku4Eg5MhhB/k8MlTu1VidnHTRSVCERWCKKrxSqWrZrxqkpUU+UIIuuLiFfEoa56iQpVaxyUtdPRXO2yhc8NEwEHTAHhudFNcyxrPX87tObp45JqcLP/YsrbLDkAq2GIm2P3vvV46EXGAxE8ArPsnuEiDqEeBqJ8AORCICzBdS1drJKIJhnCcl4L4fxzDOGaixx/nGy9uroTsQH/yvcW8CrPXqsn16u8R79evX9f8yAKvdvAMIH0S3bM1Gg0w6t62/+x1SEe3Se9+cr1W9IR0c1s3aY9v9zq69tC908Jnc9tqEd1rekFpuL6dJeLkLbHArXCxCOwZasVfUJqjF0+QgRyg904fFD2y41h/uIP+/AtFU28FBx4AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/a5905ece7528/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+    "done": false
+   },
+   "command": "xsltproc style.xsl data.xml > /small/a5905ece7528/out.txt",
+   "duration_s": 0.042,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "197   writev(1</small/a5905ece7528/out.txt>, [{iov_base=\"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., iov_len=7808}], 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: fwrite()\nI/O error : No space left on device\n",
+   "stderr_bytes": 82,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAE9wK2sC/+1Y63OiSBD/fn/FlJ90ozC8MRVzlVOStdbSK81WchW3KIQx4Q6BAnwkm/zvN7wEVFhDKfflkkrswe7+9Wt6eqDaPAAAbZC6QvUaOdNNcqa4L7UmeKpFRK2l+v83ruHZjqUC13s1EIGXQFM8hdgsDHANSHehGAapcG3IIRUJHC2S1tIjvI1X+9EEcCPM56pIQcQqDATkFyCCleK44AvZAB0Af6MCOywbmdgK5KmkobUWS9dobURe5lnCVjzflpE87o2Gg7/eR/LgZnwn3fYHEqa7g5H0KHV9VS0KSMORNLwH9aEF3KX6Aua6gYDlAE13kOpZzmsjC2foM//PQYpm6CYiXIsQz4W1dB3SsFTFqB61LB5zlStP0NcRkGpYLqoXsx7IdMRpqkvHRe7a5+QrC311qGXxsvHMyBNcUeh3WQ+EXkMr0vNeIzsexhh5OBr+MRh1v6UN2rr92B8lXmNhXQ38VjTNQa4be+16ilevEVjrT9eTF5aGOhO5f9vrj9/x5+Su33uHAoRNzCi7+hvqsLDNNwFBEB9pG0M1qZS5qc4UNBOk0lCEMxp+Ni97qs+h+SzmnlrnyY1M6ctkfyzd4axzXJJ1geMZkd3P+1xRVVxNikfXb+7l2173oXdFvlgLRDpL00QOubacf3y6tbKfl+rf89U1PprSwI/y6FsTYGHpptuVJpPTah8XaE8dXrbiumvt2C2eSOxt6dRXDZD+2d0qZ9px8aGfrRCFOs2uO4f2s5m9o/cXBU7zvECfrL4P4J+hzg+g5NW7kNR7weDn1//DOKr/7li6ucef9+Pvw256P+Ac8Twf7YV8bdcR7HZvFLCmzdzOtgfce6qlFrXtYOsv4tl2O71CZqaKzGweTK8UtTu+CtWOr8LeDOV74h/31Llw9uanahDLYGWHoa0s/mXpvTrK5zyQ24gRxZywsmhXBFkKLBvFRNgf+5migO+y5kccb0XaZ6SrK+9KEMtg7RRtLEtQDNEuLO8sZ36wn1Xn1Q7yQldX4JWBloTLxjItTrBEYZXv8eZH/q3aFv5WVf9+K9u8Q0GCIQobd4qrAXKDa7wtFJ+Rqyy+1SCWwcrGbyuL2zBXFOgsY0EHsZ9byHEsp9pDskLY0oA7vSGjgGBEAha2kgPs6SyEF5b0JLt/UeFZNrmoMDSVvaYkfqa1HHIrcqbwYkFulWS9Yo+XSxt2AmHmP0AOs7K9UvwyKaIgtLm8tKTUlM5KrOOTSdmKlYhMgSxTOe7a0T20qlOFt0h8P/ypWyt5prioU8Ph9hcGMjvwA2cw+QY2sbIFgFOTCilqatIhRU9NJqSYqcmGFDs1uZDipiYfUvzUFGo43QkGxUMIP/Dlk/btFqk2Xd50VohQWAEjsmK8Ev1VO1618YqLfMGEv6LiFfYoa54gQtG3jkpa6OTPbthCbUVFwEBzD1hm9Ka4kTWevrJ1G10+0RTFtX/sWNsnRyAVbDYT7OH3wSCdiDhA7CcAgv4JLtMg4lEg4idAcgJxCeaBdL2BI5pgMMd5ybD/xzGMYyZ69HG+0ez2lZDuyc+OtbTrMPtaNXm9+nvEe3FxEfAjDax17wVA/0n0nq3VaoFJ/677ddDDHV3HvfvZtDrRE9zNdVn1e3x30JOlx/69FD6zda2DdQf00qdh8HYWi+NTYul2wsXS0xeoE38R0B8+YAR9rAt8rgv/Ancuto36HQAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/221ce817b537/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+    "done": false
+   },
+   "command": "xsltproc style.xsl data.xml > /small/221ce817b537/out.txt",
+   "duration_s": 0.038,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "202   writev(1</small/221ce817b537/out.txt>, [{iov_base=\"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., iov_len=7808}], 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: fwrite()\nI/O error : No space left on device\n",
+   "stderr_bytes": 82,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAE9wK2sC/+1Y63OiSBD/fn/FlJ90ozyGp6mYq5ySrLWWXmm2kqu4RSGMCbUIFOAj2eR/vxkBAR+soZT7ckkl9mB3//o1Tc9AhgUAoBXSF6haoSemTU80/6VSB0+ViKg0dPJ/5VuB6zk68INXC1F4CQwt0KjVzALXgPZnmmXRELI6kllpInAS7cwDKlgFlR91wKyk6XTKNSVOEAUG0F+ADBaa54MvdA20APMHXNvhuMjGVqBApy2jMZv7VmMli6rIU64WEFsG6rAz6Pf+eR+ovZvhnXLb7SmYbvcGyqPSJqoaLFD6A6V/D6p9B/hz/QVMTQsBxwOG6SE9cLzXWhbOMifkz0OaYZk2onyHks+FNfc92nJ0zSoftSged3VQnoLXEZBuOT6q5rPuyXTEaetzz0f+knCKpYW+PNSieNl4ZuQpIS/026x7Qm+gBR0Er5EdD0OM3B/0/+oN2t/SBm3cfuwOEq+xsKmv/dYMw0O+H3vtB1pQrVBY6y8/UGeOgVojtXvb6Q7f8efortt5ZySGqWNG1TffUItnmmIdUBT1kbYxVJNKmZ/qTOtmYiBRayJtwnw2Lzuqz6H5LOaeWufJjUzpy2R/qNzhrAtCknVJEDmZ3837VNN1XE1aAKs39+ptp/3QuaJfnBmivbltI49eOt5PQjc44acsTxbuNX41pYEf1cG3OsDCyk27rYxGp9U+zNGeenm5mu8vjWO3eCKxs6VTX9VA+md7q5xpx8Uv/WyFNLXT7LpzaD+b2Vt6f1PgUBQleLL63oN/hjrfg3Ko3mFS7zmDH6n/h2FU/+2hcnOPP++H3/vt9H7AORJFMdoLh7VdR7CbvZHDmjZzM9vuce+pklpUNoMtWcSzbTy9NjW8bybiZLqeXll2e3yF5Y6vcGeGIp6Q1z17Lpyd+akcxCJY2WFoI4t/ebhTR4c59+Q2YkQxJ1NatEuCLASWjWIiTMZ+Li/g26yHI463IiSMsLzyLgWxCNZW0cayFMtRzdzyznIeDvaz7r2667zA8gq8NNCCcNlYpsUpnsqt8h3ew5F/K7eFv5XVv9+KNu9QkOKo3Mad4qqBg8G13mYaYRRKi285iEWwsvHbyOI2LOQFOsuY00Hc5wbyPMcr9yVZImxhwK3ekFFAcTLF5LaSPezpLIQHlvQku3tQEXk+OahwkM0eUxI/01r2uRU5k3uwoDdKsl7xx8ulDTuBMPcfIIdZ2RwpfpsUWZKawqG0pNQUzkqs45NJ2YgViEyOLFc67tIzA7SosrmnSHw+/GU6C3Wi+ahVweEmCwvZLeYDZzD5hqljZTPAjG02pNixDUMKjm0upLixzYcUP7aFkBLGthhS4tiWKjjdCQYrMgzzgQ+fkNgts01Y3HReilB4CSPycrySyaoZr5p4JUS+YIKs2HiFPcqaJ8mMTKxjkxY6+rsdtlBX0xGw0DQAjh3dFNeyxsMr13TR5RPbZCXhx5a1XXoAUsHmM8Huf+/10omIA8R/AmDdP8FlGkQ+CkT+BMiBQFyC6Vq6WsMRTTC447zk+P/jGMYxEz14nG+Q31wJmYH67Dlzt8pkr1WT69U/I96Li4s1PzLA0gxeAEOeRPdsjUYDjLp37a+9Du7oJu7dz7bTip7gbm6qOunx7V5HVR6790r4zDWNFta9pueYZpn17SwWx2+Jud8KF/PAnKFW/AWhWXLxxFAYmdw7fRD0yI5j/WEP+vMvWuPuagceAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/a51dc2bb9d47/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+    "done": false
+   },
+   "command": "xsltproc style.xsl data.xml > /small/a51dc2bb9d47/out.txt",
+   "duration_s": 0.038,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "207   writev(1</small/a51dc2bb9d47/out.txt>, [{iov_base=\"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., iov_len=7808}], 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: fwrite()\nI/O error : No space left on device\n",
+   "stderr_bytes": 82,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAE9wK2sC/+1YbXOiSBD+fr9iyk+6URiGV1MxVzklWWstvdJsJVdxi0IYE2oRLAYTk03++w0CAr6whlLuyyWV2IPd/fTb9PSAoAQAwEtsPONqhZ1YDjvRyVOlDh4qEVFpGMH/JbH9uecagPivNmboEpi6rzPLmQ0uAUtmum2zusiZBppMmqYgs+7CZ/ylX/lRB3ApT6cG3xSQwWEI2C9AAc+6R8AXtgZaAP6BVna4c+xQK7BvsLbZmC2I3VgqkiYJzFz3A1sG2rAz6Pf+eR9ovavhjXrd7amUbvcG6r3aDlQ1OKD2B2r/FlT7LiAL4wlMLRsD1wOm5WHDd73XWhbOtibBn4d107YczBCXUU6FtSAea7uGbpePWhSPv9grz6DLCMiwXYKr+aw7Mh1xOsbCI5i8BJxSaaEvD7UoXjaeGXlGzAv9JuuO0Jv4mfX918iOuyFF7g/6f/UG7W9pg9Zu33cHiddU2DJWfuum6WFCYq+Jr/vVCkO1/iK+NnNN3Bpp3etOd/hOP0c33c47lCGsU0aNWG+4JcCmVAcMw3ykbQzVpFJGUp1p1UxMXlYESZfgZ/OypfoUmk9i7rF1Ht3IlL5M9ofqDc26KCZZl0WJV4TtvE91w6DVpPuoenWrXXfad50L9smdYdZbOA722BfX+xnQDcJDnTeFn5f0aEoD32uDb3VAhdWrdlsdjY6rfZijPXV4zXVCXsxDt3gisbWlU1/VQPpnc6ucaMfFh362QpricXbdKbSfzOwNvb8pcCRJMjpafe/AP0Gd70DZV+9yUu85g19Q/3fDqP7bQ/Xqln7eDr/32+n9QHMkSVK0F/Zru4xg13sjhzVt5nq23eHeQyW1qKwH22ARz7bx9NqcTqCJhMl0Nb1y3Ob4Kpc7vspbM1TgSXDcc6fC2ZqfykEsgpUdhtay9FdAW3W0n3NHbiNGHHPC0qJdEmQhsGwUE+Fg7OfzAr7Juj/idCuigBGVV96lIBbB2ijaWJbheKaZW95Zzv3BfjS81/kqL6i8Ai8NtCBcNpZpcUZgcqt8i3d/5N/KbeFvZfXvt6LNOxRkeCa3cae4amBvcO23mR4wiqXFtxzEIljZ+K1laRsW8wKdZczpIPPHBvY81yv3kCwRtjDgRm/IKGB4hYG5rWQHezoL4YUlPcluX1QkQUguKjzisteUxM+0ll1uRc7kXizYtZKsV8LhcmnDjiDM/wfIYVbWV4rfJkWR5aa4Ly0pNYWzEuv4ZFLWYgUikyPLl4774lk+fq5yubdIej/8ZbnP2kQnuFWh4Q4WNnZa8INmMPkG1qmyGYBjhwspbuygkEJjhw8pfuwIISWMHTGkxLEjhZQ0duQKTXeCwUkQwg96+USB3QrXRMVNF+QIRZApoqDEKyVYNeNVk67EyBdKBCsuXlGPsubJClQC67ikhY7+boctdK4bGNh46gPXid4U17LGo4u5NcfnD4jjJPRjw9ouOwCpYAuZYPe/93rpRMQBEj4BsOqf4DwNohwEonwCZE8gzsF0JV2t0YgmGPxhXvLC/3EM45iJHjrMNySsXwlZvvbouYt5FWZfqyavV/+MeM/Ozlb82AQvlv8EYPAkes/WaDTAqHvT/trr0I5u0d796Lit6Ant5pZmBD2+3eto6n33Vg2fzS2zRXWv6AWlObh6O0vF6SmxIK1wsfCtGW7FX6zojwAwgj7UBWmvC/8Cd7poovodAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/a52ec820180e/out.txt holds 8192 bytes, expected 27780 (sha256 56a11817a4ea7502, expected ea20508d30e8a250)",
+    "done": false
+   },
+   "command": "xsltproc style.xsl data.xml > /small/a52ec820180e/out.txt",
+   "duration_s": 0.038,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "212   writev(1</small/a52ec820180e/out.txt>, [{iov_base=\"47,item 647\\n648,item 648\\n649,item 649\\n650,item 650\\n651,item 651\\n\"..., iov_len=7808}], 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: fwrite()\nI/O error : No space left on device\n",
+   "stderr_bytes": 82,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAE9wK2sC/+1YbXOiSBD+fr9iyk+6URiGV1MxVzklOWst3dJsJVtxi0IYE+oQLMDEZJP/fjMCAr6whlLuyyWV2IPd/fTbND2DOA4AgJfYeMbVCjuxHHai+0+VOnioRESlYdD/S98O5p5rAD94tTFDlsDUA51ZzmxwCVh/pts2q4sIGwqCnAIx6y4CJlgGlZ91AJfydIoV3ZSMKYKA/QIU8Kx7PvjC1kALwD/Qyg53jh1iBQ4M1jYbs4VvN5aKpEkCM9cDastAG3YG/d6P94HWuxreqNfdnkrodm+g3qttqqrBAbU/UPu3oNp3gb8wnsDUsjFwPWBaHjYC13utZeFsa0L/PKybtuVgxncZ5VRYC99jbdfQ7fJRi+LxF3vlGXQZARm26+NqPuuOTEecjrHwfOy/UE6ptNCXh1oULxvPjDwj5oV+k3VH6E38zAbBa2TH3ZAg9wf9v3qD9te0QWu377uDxGsibBkrv3XT9LDvx177gR5UKwzR+ssPtJlr4tZI6153usN38jm66XbeoQxhnTBqvvWGWwJsSnXAMMxH2sZQTSplfqozrZrJFE4EycQT+Nm8bKk+heaTmHtsnUc3MqUvk/2hekOyLopJ1mVR4hVhO+9T3TBINekBql7dated9l3ngn1yZ5j1Fo6DPfbF9f6hdGM2nWpQkYNL8mpKA99rg691QITVq3ZbHY2Oq32Yoz318prrvv9iHrrFE4mtLZ36qgbSP5tb5UQ7Ln7pZyvE1I+z606h/WRmb+j9TYEjSZLR0ep7B/4J6nwHyr56R0m95wx+tP7vhlH9t4fq1S35vB1+77fT+4HkSJKkaC/s13YZwa73Rg5r2sz1bLvDvYdKalFZD7Z0Ec+28fQKTVlGTWEyXU2vJMwb4ysqd3xFWzMU9YS+7rlT4WzNT+UgFsHKDkNrWfIroK062s+5I7cRI445YWnRLgmyEFg2iokwHfv5vIBvsu6PONmKiDKi8sq7FMQiWBtFG8syHM80c8s7y7k/2I+G9zpf5QWVV+ClgRaEy8YyLc4ITG6Vb/Huj/xbuS38raz+/Va0eYeCDM/kNu4UVw3sDa79NtMpo1hafMtBLIKVjd9alrRhMS/QWcacDjJ/bGDPc71yX5IlwhYG3OgNGQUMrzAwt5XsYE9nITywpCfZ7YOKJAjJQYVHXPaYkviZ1rLLrciZ3IMFu1aS9Uo4XC5t2BGE+f8AOczK+kjx26QostwU96UlpaZwVmIdn0zKWqxAZHJk+dJxXzwrwM9VLvcUSc6Hvyz3WZvoPm5VSLjpwsZOC36QDCbfwDpRNgNw7HAhxY0dFFJo7PAhxY8dIaSEsSOGlDh2pJCSxo5cIelOMDgJQvhBDp+I2q1wTVTcdEGOUASZIApKvFLoqhmvmmQlRr4Qgq64eEU8yponK1Ch1nFJCx19a4ctdK4bGNh4GgDXiW6Ka1nj0cXcmuPzB8Rxkvhzw9ouOwCpYAuZYPe/93rpRMQBEj4BsOqf4DwNohwEonwCZE8gzsF0JV2tkYgmGPxhXvLC/3EM45iJHjrMNySsr4SsQHv03MW8CrPXqsn16p8R79nZ2Yofm+DFCp4ApE+ie7ZGowFG3Zv2370O6egW6d2PjtuKnpBubmkG7fHtXkdT77u3avhsbpktontFLwjNwdXtLBEnb4mF3woXi8Ca4Vb8BaU5evEEGcgBeu/0QdEjOw71h9vrz7/37AEVBx4AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:55:11Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 13890 bytes, expected 27780 (sha256 82d0164ad82f11bf, expected ea20508d30e8a250)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xsltproc style.xsl data.xml > out.txt",
+   "duration_s": 0.042,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 13890 bytes, expected 27780 (sha256 82d0164ad82f11bf, expected ea20508d30e8a250)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xsltproc style.xsl data.xml > out.txt",
+   "duration_s": 0.038,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 13890 bytes, expected 27780 (sha256 82d0164ad82f11bf, expected ea20508d30e8a250)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xsltproc style.xsl data.xml > out.txt",
+   "duration_s": 0.041,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 13890 bytes, expected 27780 (sha256 82d0164ad82f11bf, expected ea20508d30e8a250)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xsltproc style.xsl data.xml > out.txt",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 27780 bytes (sha256 ea20508d30e8a250)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 13890 bytes, expected 27780 (sha256 82d0164ad82f11bf, expected ea20508d30e8a250)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xsltproc style.xsl data.xml > out.txt",
+   "duration_s": 0.04,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "xsltproc -> /usr/bin/xsltproc",
+ "promise": "xsltproc writes the result of the stylesheet.",
+ "promise_url": "https://gnome.pages.gitlab.gnome.org/libxslt/xsltproc.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:55:10Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "xsltproc",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "Using libxml 21309, libxslt 10142 and libexslt 823"
+}

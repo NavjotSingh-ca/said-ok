@@ -4,7 +4,7 @@ For the Claude who looks after the owner's other projects.
 
 ## What exists
 
-Said OK is public at https://github.com/NavjotSingh-ca/said-ok. It tests which commands end with 0 when the job was not done, under deliberate faults, with proof, repeats and raw records, and a tested check for each lie. It has:
+Said OK is public at https://github.com/NavjotSingh-ca/said-ok. It tests which commands end with 0 when the job was not done, under deliberate faults, with proof, repeats and raw records, and a tested check for most lies. It has:
 
 - the data: `data/commands.json` and `.csv` (CC0), `data/sweep.json` (stage 5), `data/agent-trial.json` (stage 8)
 - the breaker: `./break` (Docker), `breaker/`

@@ -233,7 +233,7 @@ def build():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Said OK: commands that end with 0 when the job was not done</title>
-<meta name="description" content="Tested list of commands that say OK (exit code 0) when the job failed, and a tested check for each.">
+<meta name="description" content="Tested list of commands that say OK (exit code 0) when the job failed, and a tested check where we found one.">
 <style>%(css)s</style>
 </head>
 <body>
@@ -303,7 +303,7 @@ def build():
 
     # llms.txt: the same facts, for language models
     lines = ["# Said OK", "",
-             "> Tested list of shell commands that end with exit code 0 although the job was not done, with a tested check for each. "
+             "> Tested list of shell commands that end with exit code 0 although the job was not done, with a tested check where we found one. "
              "Results come from deliberate faults (full disk, server errors, a failing step in a pipe), checked by a separate program.", "",
              "Every number here comes from data/commands.json. A command not listed is not tested, which is not the same as safe.", "",
              "## Said 0 when the job was not done", ""]

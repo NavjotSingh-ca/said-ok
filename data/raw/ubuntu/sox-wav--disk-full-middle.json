@@ -1,15 +1,80 @@
 {
  "case": "sox-wav--disk-full-middle",
  "command": "sox in.wav {out}",
- "cures": [],
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; sox in.wav -t wav - | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.wav holds the expected 48000 bytes (sha256 bd2dd949a45a60c5)",
+      "done": true
+     },
+     "command": "set -o pipefail; sox in.wav -t wav - | cat > out.wav",
+     "duration_s": 0.028,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/6310d96ae3ca/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+      "done": false
+     },
+     "command": "set -o pipefail; sox in.wav -t wav - | cat > /small/6310d96ae3ca/out.wav",
+     "duration_s": 0.03,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "9059  write(1</small/6310d96ae3ca/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 12288)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors (sox writes to standard output with -)",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
  "environment": {
   "arch": "x86_64",
   "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
-  "breaker_version": "51c87e2+changes",
+  "breaker_version": "19e2ddf+changes",
   "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
   "image": "saidok-ubuntu",
-  "image_id": "sha256:db658ca92681f72874cd079aae422584cbaad0c48ea7fa4abcb29b7d3f7a0295",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
   "kernel": "Linux 6.18.44-fc-v5705",
   "locale": "unset (C)",
   "os": "Ubuntu 24.04.5 LTS",
@@ -28,16 +93,16 @@
  "fault_runs": [
   {
    "checker": {
-    "detail": "/small/4debe78ad2d9/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+    "detail": "/small/7f6f6da1c008/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
     "done": false
    },
-   "command": "sox in.wav /small/4debe78ad2d9/out.wav",
-   "duration_s": 0.026,
+   "command": "sox in.wav /small/7f6f6da1c008/out.wav",
+   "duration_s": 0.025,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
     "free bytes before run: 8192, after: 0",
-    "4140  write(4</small/4debe78ad2d9/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
+    "9037  write(4</small/7f6f6da1c008/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -47,57 +112,27 @@
    "printed_message": true,
    "shell": "bash",
    "signal": null,
-   "stderr": "sox FAIL sox: `/small/4debe78ad2d9/out.wav' error writing output file: No space left on device\n",
+   "stderr": "sox FAIL sox: `/small/7f6f6da1c008/out.wav' error writing output file: No space left on device\n",
    "stderr_bytes": 95,
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "H4sIAN9cK2sC/+1abU/jOBD+vr/C6pejtzRxHCdpEXDLlXJCh1rUZW9Z0VUJiUOjTZMoSXm7vf9+YzulDZSW9EWg0y0iCaln5nlmxmN7ulSjGCF2x5wbtlVRR2miXvmhemWng8o2uqjkD5Waw69pdIf8ULm1b5CaDu0gUKnLrphVt13iNtRolPHPKt+3Eb6zPM/Dmmc1TAcj9VfUQDd2kqJf1SraQ/gDFYZtx2FpCoZZ5qiBq6SREicsiGwXzHX7nT/54JqGWu1Oq32GttoRSkfOAHl+wFCUINdPmJNFyX01VxjFLLSzrYOz/tFh8+vhrjqIhkxNRmHIEvU2Sn7w59rw3sB33g9rHzhNmXZsZ8DAcKffPey0T7797PSbJ53WeavJYei7T4fu50adIErZ1ozPqyj/N2G8BMDAv1Lv6mbfpLXAD0d3tetwxF9mfuhF3Jg5DzMP6WINCn1G5tWC1c3Qc1aiJqVLkcpFVqTjshs1y+5z3F+7gLrdaf9+0mlOkvn8uDPJZRDwHZHNtusmMB1WyOUxvSBy7IDlt5qdOAP/5uXM3vAE46DSgZ2wIizFDnw7XTjdpsbOnm/TA6rrmG9PnNhUvpwd1erqSbPfPPt22npLNxZgjTLvFaimkn625Itz5IXh1fV499kMvHai8EZea8PIHQUsXVyRy2t7fUl4WcW0C0J266WZnZVzgwKk/k6zPuhle5/7x0eHx92f2MJ4G8Hb1H9gexQ3zG2kKMo/sJyublHy5CFV06klXizUzMQucRoNnFsqk8kro3knYN6LU6ZgFBKk2/oDEsQwJgmiUWpiQtedI+sB8Lize6LyXGzqijX63YLtzgAL5SCEYEPlSCPnB8t2LqhuWXXj+z6HYPc9e+gH93sHR/0v7eNzsD8K+7GdDfYqKmyAOQs1TB1XldIVgKJppfNrXLyeQnjccC4GbL49YHM24CXTgW8GwjS99TNnoABpb2ZOmJROldjGWmfP7Jo+nYQv1vQlzy1P+c7dShUGz9xLFUdU17CX4lpjG9S6i9DJUTNh5R9NcmUd+fL2KzCcpotrjUXfbAF+eyzvxCUTFAvWkzrWSX0Ta++K1p+tZVLfZN1970i7s5A+61DJsRcVea/IrhR/WtiYMkwC09zzXIJFY0oj/3em1ty6gaBwU/qyzZuxvIIVXKqFUxDcUF9quFJfali+LzVcS1/qP9Zme0l7kLkBN2Aty+hRAWQRKUWsKLkhfnF4rZncirZ0zKZUKFQvOcOeCW+I54OwsSxFKa3opag9Cm2qcNjXvrMSrYmG0pXxieiGKF6nw5UIjuUBo9Yoxa8ouSl60TBejd9YQen4FSU3VTwfhjY3YixdPMcKFKoY5YpnQXJD/K4eSO7DZQlONJT8xqwguCK99D5V5bdGKX/O2FB14pEaR2kKjpy7T1wg+ozSovGrMXnctY/x5ijnCqpSan+1M8ycU0J+AHUI1Vy3bixzAF0mqPMAPX6V2Oy2Ds7gftb90m4CMNM0OTa6O0d+7KnbxM/Y1vyhgKR7fHTUI5T2iKX3cA9/Pfir5Q0z1CO4J380+fupp1vibzhI7csH8UcPuxAO/nasoqfDs07h1+R3guBinMLFEqN0Q+sR/omhy1GGwdXAYDBhkhgutAIHyG3EOzKCL9zLsQJGoFHr6VwxB6Wb0ibVpE2qC5vUBJsGBpsGkTIGlUKGKaQ0ftEv4QIgBUpL0rM0Sc/SgZ5lnkrHgE+4GSqMmNxE9ql3E/cSoVyzhG7CPYr5C2KCZiwVk9xtUq0pPaARUq+v4AJDGORxC3HPu+xppjBGZIwIEcYIhWhbp9xfIj56Hp5L4S4BDtwl0Rl5UC3EXXYq/CWDmjvYHIeeyKAaPKhWLBwmHAw5IhxsGdwLmMO4BIdxM6YwokktofRAXWuQyXz8fNqU8zG2HYYC5mUoCvPv1KsF/5Dd2I/ZzgWlmBo6736L/89ydHB8guBhB8E80yjXrNFFgpdzXP0LYkkCRYEL++E1gtfxKBO1YgflSHMmoq7U8SJrwBygVflhXXtaoF9VKqerdJkqoFs4n+PLFgGd0HwAUKDCu5QWOMxHUi30gPysf51Eo3gLF3vBk2bGb/nYjx8/ivHMRbd+NkCYv/nwL9D/4oPuJAAA",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Quiet lie"
   },
   {
    "checker": {
-    "detail": "/small/fd57cd17ca22/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+    "detail": "/small/807e494dcda7/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
     "done": false
    },
-   "command": "sox in.wav /small/fd57cd17ca22/out.wav",
-   "duration_s": 0.021,
-   "exit_agrees": true,
-   "exit_code": 0,
-   "fault_evidence": [
-    "free bytes before run: 8192, after: 0",
-    "4144  write(4</small/fd57cd17ca22/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
-   ],
-   "fault_proven": true,
-   "inject": null,
-   "notes": {
-    "free_bytes_before_run": 8192
-   },
-   "printed_message": true,
-   "shell": "bash",
-   "signal": null,
-   "stderr": "sox FAIL sox: `/small/fd57cd17ca22/out.wav' error writing output file: No space left on device\n",
-   "stderr_bytes": 95,
-   "stdout": "",
-   "stdout_bytes": 0,
-   "strace_exit": 0,
-   "strace_gz_b64": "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",
-   "timed_out": false,
-   "verdict": "Quiet lie"
-  },
-  {
-   "checker": {
-    "detail": "/small/fbb491f79d41/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
-    "done": false
-   },
-   "command": "sox in.wav /small/fbb491f79d41/out.wav",
+   "command": "sox in.wav /small/807e494dcda7/out.wav",
    "duration_s": 0.023,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
     "free bytes before run: 8192, after: 0",
-    "4148  write(4</small/fbb491f79d41/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
+    "9041  write(4</small/807e494dcda7/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -107,27 +142,27 @@
    "printed_message": true,
    "shell": "bash",
    "signal": null,
-   "stderr": "sox FAIL sox: `/small/fbb491f79d41/out.wav' error writing output file: No space left on device\n",
+   "stderr": "sox FAIL sox: `/small/807e494dcda7/out.wav' error writing output file: No space left on device\n",
    "stderr_bytes": 95,
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Quiet lie"
   },
   {
    "checker": {
-    "detail": "/small/c2392c20fc13/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+    "detail": "/small/dc3fb994763f/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
     "done": false
    },
-   "command": "sox in.wav /small/c2392c20fc13/out.wav",
-   "duration_s": 0.023,
+   "command": "sox in.wav /small/dc3fb994763f/out.wav",
+   "duration_s": 0.022,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
     "free bytes before run: 8192, after: 0",
-    "4152  write(4</small/c2392c20fc13/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
+    "9045  write(4</small/dc3fb994763f/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -137,27 +172,27 @@
    "printed_message": true,
    "shell": "bash",
    "signal": null,
-   "stderr": "sox FAIL sox: `/small/c2392c20fc13/out.wav' error writing output file: No space left on device\n",
+   "stderr": "sox FAIL sox: `/small/dc3fb994763f/out.wav' error writing output file: No space left on device\n",
    "stderr_bytes": 95,
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Quiet lie"
   },
   {
    "checker": {
-    "detail": "/small/87225096b8ce/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+    "detail": "/small/fe2d0bb9fe9c/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
     "done": false
    },
-   "command": "sox in.wav /small/87225096b8ce/out.wav",
-   "duration_s": 0.023,
+   "command": "sox in.wav /small/fe2d0bb9fe9c/out.wav",
+   "duration_s": 0.027,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
     "free bytes before run: 8192, after: 0",
-    "4156  write(4</small/87225096b8ce/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
+    "9049  write(4</small/fe2d0bb9fe9c/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -167,17 +202,47 @@
    "printed_message": true,
    "shell": "bash",
    "signal": null,
-   "stderr": "sox FAIL sox: `/small/87225096b8ce/out.wav' error writing output file: No space left on device\n",
+   "stderr": "sox FAIL sox: `/small/fe2d0bb9fe9c/out.wav' error writing output file: No space left on device\n",
    "stderr_bytes": 95,
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/af1196e192f2/out.wav holds 8148 bytes, expected 48000 (sha256 fc631eee42d9baf4, expected bd2dd949a45a60c5)",
+    "done": false
+   },
+   "command": "sox in.wav /small/af1196e192f2/out.wav",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "9053  write(4</small/af1196e192f2/out.wav>, \"\\240\\5\\320\\7\\0\\n0\\f`\\16\\220\\20\\300\\22\\360\\24 \\27P\\31\\200\\33\\260\\35`\\341\\220\\343\\300\\345\\360\\347 \\352P\\354\\200\\356\\260\\360\\340\\362\\20\\365@\\367p\\371\\240\\373\\320\\375\\0\\0000\\2`\\4\\220\\6\\300\\10\\360\\n\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "sox FAIL sox: `/small/af1196e192f2/out.wav' error writing output file: No space left on device\n",
+   "stderr_bytes": 95,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Quiet lie"
   }
  ],
- "finished": "2026-12-23T05:32:15Z",
+ "finished": "2026-12-23T06:52:21Z",
  "good_runs": [
   {
    "checker": {
@@ -190,7 +255,7 @@
     "ok": true
    },
    "command": "sox in.wav out.wav",
-   "duration_s": 0.022,
+   "duration_s": 0.024,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -217,7 +282,7 @@
     "ok": true
    },
    "command": "sox in.wav out.wav",
-   "duration_s": 0.023,
+   "duration_s": 0.027,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -244,7 +309,7 @@
     "ok": true
    },
    "command": "sox in.wav out.wav",
-   "duration_s": 0.02,
+   "duration_s": 0.026,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -271,7 +336,7 @@
     "ok": true
    },
    "command": "sox in.wav out.wav",
-   "duration_s": 0.023,
+   "duration_s": 0.025,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -298,7 +363,7 @@
     "ok": true
    },
    "command": "sox in.wav out.wav",
-   "duration_s": 0.022,
+   "duration_s": 0.029,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -406,7 +471,7 @@
  ],
  "repeats": 5,
  "shell": "bash",
- "started": "2026-12-23T05:32:15Z",
+ "started": "2026-12-23T06:52:21Z",
  "status": "ok",
  "time_limit_s": 60,
  "tool": "sox",

@@ -93,6 +93,13 @@ def trial_numbers():
             "trial_without_said0": s["without"]["said_0"], "trial_without_broken": s["without"]["fails_with_no_fault"]}
 
 
+def from_zero_numbers():
+    p = os.path.join(ROOT, "data", "from-zero", "picked.json")
+    if not os.path.exists(p) or "still_lie" not in json.load(open(p)):
+        return {"from_zero": "?"}
+    return {"from_zero": json.load(open(p))["still_lie"]}
+
+
 def numbers(doc):
     s = doc["summary"]
     entries = doc["entries"]
@@ -101,6 +108,8 @@ def numbers(doc):
         "cases": s["cases"], "commands": s["commands"], "tools": s["tools"],
         "runs": s["runs"], "lying_cases": s["lying_cases"], "honest_cases": s["honest_cases"],
         "lying_commands": s["lying_commands"],
+        # A lying command counts as cured when, on some system where it lied, a check caught it with no false alarm.
+        "lying_commands_cured": len({(e["tool"], e["command"]) for e in lies if any(c.get("works") for c in e["cures"])}),
         "cures_working": s["cures_working"], "cures_tested": s["cures_tested"],
         "lie_runs": sum(e["lies"] for e in lies),
         "lie_runs_of": sum(e["runs"] for e in lies),
@@ -109,6 +118,7 @@ def numbers(doc):
         **hook_numbers(),
         **sweep_numbers(),
         **trial_numbers(),
+        **from_zero_numbers(),
     }
 
 
@@ -176,17 +186,25 @@ def render(text, doc):
     return text
 
 
+FILES = ["README.md", os.path.join("release", "NOTES.md")]
+
+
 def main():
-    path = os.path.join(ROOT, "README.md")
-    old = open(path).read()
-    new = render(old, load())
-    if "--check" in sys.argv:
-        if new != old:
-            print("README.md is out of date: run python3 tools/build_readme.py")
-            return 1
-        return 0
-    open(path, "w").write(new)
-    return 0
+    doc = load()
+    bad = 0
+    for rel in FILES:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
+        old = open(path).read()
+        new = render(old, doc)
+        if "--check" in sys.argv:
+            if new != old:
+                print("%s is out of date: run python3 tools/build_readme.py" % rel)
+                bad = 1
+            continue
+        open(path, "w").write(new)
+    return bad
 
 
 if __name__ == "__main__":

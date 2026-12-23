@@ -1,15 +1,76 @@
 {
  "case": "pdftotext--dev-full",
  "command": "pdftotext in.pdf {out}",
- "cures": [],
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; pdftotext in.pdf - | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "all 400 rows are in the output",
+      "done": true
+     },
+     "command": "set -o pipefail; pdftotext in.pdf - | cat > out.txt",
+     "duration_s": 0.084,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; pdftotext in.pdf - | cat > /dev/full",
+     "duration_s": 0.075,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "9165  write(1</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors (pdftotext writes to standard output with -)",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
  "environment": {
   "arch": "x86_64",
   "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
-  "breaker_version": "51c87e2+changes",
+  "breaker_version": "19e2ddf+changes",
   "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
   "image": "saidok-ubuntu",
-  "image_id": "sha256:db658ca92681f72874cd079aae422584cbaad0c48ea7fa4abcb29b7d3f7a0295",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
   "kernel": "Linux 6.18.44-fc-v5705",
   "locale": "unset (C)",
   "os": "Ubuntu 24.04.5 LTS",
@@ -32,13 +93,13 @@
     "done": false
    },
    "command": "pdftotext in.pdf /dev/full",
-   "duration_s": 0.063,
+   "duration_s": 0.064,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
-    "4283  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4283  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4283  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
+    "9143  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9143  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9143  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -50,35 +111,7 @@
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
-   "timed_out": false,
-   "verdict": "Silent lie"
-  },
-  {
-   "checker": {
-    "detail": "0 bytes reached /dev/full (it accepts none)",
-    "done": false
-   },
-   "command": "pdftotext in.pdf /dev/full",
-   "duration_s": 0.063,
-   "exit_agrees": true,
-   "exit_code": 0,
-   "fault_evidence": [
-    "4287  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4287  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4287  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
-   ],
-   "fault_proven": true,
-   "inject": null,
-   "printed_message": false,
-   "shell": "bash",
-   "signal": null,
-   "stderr": "",
-   "stderr_bytes": 0,
-   "stdout": "",
-   "stdout_bytes": 0,
-   "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Silent lie"
   },
@@ -92,9 +125,9 @@
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
-    "4291  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4291  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4291  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
+    "9147  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9147  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9147  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -106,7 +139,7 @@
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Silent lie"
   },
@@ -116,13 +149,13 @@
     "done": false
    },
    "command": "pdftotext in.pdf /dev/full",
-   "duration_s": 0.057,
+   "duration_s": 0.068,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
-    "4295  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4295  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4295  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
+    "9151  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9151  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9151  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -134,7 +167,7 @@
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Silent lie"
   },
@@ -144,13 +177,13 @@
     "done": false
    },
    "command": "pdftotext in.pdf /dev/full",
-   "duration_s": 0.061,
+   "duration_s": 0.066,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [
-    "4299  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4299  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
-    "4299  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
+    "9155  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9155  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9155  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
    ],
    "fault_proven": true,
    "inject": null,
@@ -162,12 +195,40 @@
    "stdout": "",
    "stdout_bytes": 0,
    "strace_exit": 0,
-   "strace_gz_b64": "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",
+   "strace_gz_b64": "H4sIAKZvK2sC/+1cbU/juBb+vr8i6ie60Ly30KuBq9nSWaHLpatu0TCau6rSxGmz5O3GDgXu7n9fp0mTOA1tHcczXGlBgkL9PD6PfXxsH9cZKv2+IIBnYD6Bk44Uw0haOL60MOCqcyZ87WQvOj0z+RlaNgoQeEaC44v4D0GywJNkx67b+e1MkJ/Pbdtc6NZC0RRZkH4UhsKTEUHhR6krXAryD8NNZYZpAghxZQCZkmuJMBDDCLiBYeEqpvPJv5LCPUUY303GdzPh5C4QYGyuBNtxgRBEguVEwERB9NLNCIMQ+AY6+Tibf7oefb7+IK0CD0hR7PsgktZB9Ji87qG564QvlneFdZSqNg1zBXDFk/n0enJ3++WPyXx0Oxk/jEeJGdqHatGrrFLTDSA4qXm/K2RfheIGBrrOQnq+GMwHes91/Pi5t/Tj5J/I8e0gqWywz+akGw8ziPqOmKOBXT7yTCZpKZpKVAZhlJOMAoReMrs/T7HVd5O7n24no8KZH24mhS9jgGNuvNmwrAgPBwZf3spzA9NwQfarZ0Tmynl627M5D7DEKLgyIkCaJRquY8CDw61Utn68lQt02xhvlUYcifezT70L6XY0H82+/DL+ns1ImBUj+wirSk5fj3xzjLxRvNtO6+6MwKUZ+E/pz54XWLEL4OGITM92fEh4m6LcBD5Y2xAZiK4ZRCzqfxDNMS+4/HV+8+n6ZvqHfC7LZwL+L3RewaUuDwdngiiKf+LplL3GVGfSpRIsTeubiRr0TX2omedyVhONJzNb806MeS+NUjKDcJDp+GfsIP1+4SCKrg9kVW/bR9oxIF/ZVSgfNos6Mka/W2OnNcbicODjzsaRAwbmI0D/+DqU1XPl4rerxARjbhue475cfvw0v7+7ecD1x/48NNDqsiPhBXCiQvKhaUkpuoNNURRq/9oGr6oJ+YLzsMHD72/wsN7ghu6QLAZ8CNcOMlciFm3X+sRA10shdtjq6KmP6WUnfDOmN9y3VPXuXUoRhWvXUmSJbgtrqYQ1NDCtdci6tFStWdlbha+04S/ffwbOd9DkjGOo320afi8WvavmqdpyYJ7Rzwe6zGNObsWGnZmuzPqQJVz+bwyeVgzeyV2VC3/tlP/qpFmrznbLXiSu+v2BNbQNW1HlTeJKUf/OXLWc2gmDMHRBlFSnaHrTFA/JIsqiTJXuqYFzymRBZJmnp0zprBIFtlTTqJTugP/O2B0jx44AQC8hYFJFkIiqLCpUCmvgnNS+bgZCU5kpWqTzyxzEqwMDHyUrWWfJpK1CIyoqbSfWEXDS/HsINrVcNFWbE4iqqFLJJJG8Ykwcuclr5MKkrsaTR5UHW003fdQScBKdUP0eqkk9500FlzhUsU8pdgfMSahrejCtpanMggFPdQrdqVYVy0lk6C+VwSYSNJ5VShSirtEufKrgLq/zSdtmPJ7MCETaaZNEctLnQ6jhSpqqy+BUurYYXgtVz/EAi6acgG59mqN4jTjX1BlUZXC6QZZhuPleGOlMzpfiKb0vA3ES5TFFC49+/+Bx3T8sTXMOmVaeBQOVrBKMk7TFq5ouZeWm0goGyo+eEEBe8qIAuY4FTKbeI1kSi+mE7sI5yQXPoYGYpBYM4pDSWStQXvFyuUIoXcAqjfcMBImoDig7tAbOSa1j+ZtqGo/OnADva+hEkkhO+iLkhUz+mhNQaStQvNZfcMW0qd3i8UiimwgJIK9FGHSTOvqNV2EZXtQoZwwCyCu+AIRcwJR4KVGIF3SBhUDyWs3kqQ6tcVgpc4jaOe2yZgfNSyqERujMH6NFnykXUeWhzKfVwHmlXSwjZMu6bAlw3FdluhmjiuWlcZGe9TTXuCVoorGC5ZXDh8hiS+NvCXC07NPl8gkkJ31rsAiZkqA5AbaTLsaSSF4++uoZTHNkToCncrr+I5Gc9N2CyGRa4OQEVNoKFK9Dl0V6tNN4YswJ6A5cchQnXRawXQMBJmllDip1BJBfCjdGjsuYxt1S0KZycxy3tKcF2fKeKZ4y8ZmBuOZmzMDzAr+F9EyJqGGGpsrASXfsOxBFjr9kmiBIFurPzNTAOcldBcs1ABZTRrjMQTndV6C8NhpZPqH5hmpLQH2iSyJ5HdZHLyHa3BPUGp/TFxR0x/MlHK/wqii9RwcxzY5lDlGj3BDvgHkd5BrQV9hOcnMG/E3XkRUoJ4nbTXZjP80JKOWVcby09VsYhwQJpZ9WsbyiTeDNQcS2yS9zUKqsQDk6KozDMIjYAk+Vh7ZLd+G8cuIGdNk+ElQwJNkXum1xFctL5MqIwpf4ialLCRLqHt1F8/pUpu0w5cm3eLzYpksDEEBewxO8JLs6tmN/ggQv0ehGZhXM6wwOwMB9YhqYJQq6c7gSrtvOxcH0bEFKP6V7+OKgogzbvMZXrX3vNQ6icO1FDrJEt6VHIqSPcMhuTUi+4YFZcO/j7a9VuXmyfdxFYT1+dX0zHY9mk+mXkl/sYbxq4RLZ2+zSzxEAj0d0s9pvq5uPtai+6/UPxxGQ7nA0qqVLX/sqmq0M53CDa/K5/q1aPLOocYMneOr23oC+QXP/FLtLI3IM/3CbDzT5WzV52arG7Z6TUDd+gSzrJKacfSGp9cYxHavdEFomvDosjyjeuro4Jf63EbairaA7QlmpcPu91pYi8zgtJruK/K7rmwuLvRRSir9ieyjW5oZtYsLn6daE6fjjDP+eTe/vRoVJOA4NBoMsGmyRV4zXZJM77sjx3r4k2y+3/Wvgg+QRZ9IYY+9nI7Kb9hctd9U6ctAmNOUysEHTYC3I+EtAKyD8N3bMR2ERBWtfsIPn//jZu8q+dzs4XJ8JyeMJilvGv/4ySm8Zh4YJBBfYSAj87OFi3X3mZKSKru6pUtG1Pe/ysEe92FejeqEftEfTZZnOnnwmye0hnzkh1E0bRw0d8pa6g+bLKIjDE7nKv63ln1nZ09PTTXlgCWsHrQQ5+c8PfwGyfBUgqlEAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "pdftotext in.pdf /dev/full",
+   "duration_s": 0.08,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "9159  write(4</dev/full>, \"Row 0000 the quick brown fox\\nRow 0001 the quick brown fox\\nRow 00\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9159  write(4</dev/full>, \"\\nRow 0142 the quick brown fox\\nRow 0143 the quick brown fox\\nRow 0\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "9159  write(4</dev/full>, \"\\nRow 0283 the quick brown fox\\nRow 0284 the quick brown fox\\nRow 0\"..., 3400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
    "timed_out": false,
    "verdict": "Silent lie"
   }
  ],
- "finished": "2026-12-23T05:32:16Z",
+ "finished": "2026-12-23T06:52:23Z",
  "good_runs": [
   {
    "checker": {
@@ -180,88 +241,88 @@
     "ok": true
    },
    "command": "pdftotext in.pdf out.txt",
+   "duration_s": 0.073,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the output",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "pdftotext in.pdf out.txt",
+   "duration_s": 0.075,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the output",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "pdftotext in.pdf out.txt",
+   "duration_s": 0.07,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 400 rows are in the output",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "pdftotext in.pdf out.txt",
    "duration_s": 0.066,
-   "exit_agrees": true,
-   "exit_code": 0,
-   "fault_evidence": [],
-   "fault_proven": null,
-   "inject": null,
-   "printed_message": false,
-   "shell": "bash",
-   "signal": null,
-   "stderr": "",
-   "stderr_bytes": 0,
-   "stdout": "",
-   "stdout_bytes": 0,
-   "strace_exit": 0,
-   "timed_out": false
-  },
-  {
-   "checker": {
-    "detail": "all 400 rows are in the output",
-    "done": true
-   },
-   "checker_selftest": {
-    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
-    "done_after_damage": false,
-    "ok": true
-   },
-   "command": "pdftotext in.pdf out.txt",
-   "duration_s": 0.064,
-   "exit_agrees": true,
-   "exit_code": 0,
-   "fault_evidence": [],
-   "fault_proven": null,
-   "inject": null,
-   "printed_message": false,
-   "shell": "bash",
-   "signal": null,
-   "stderr": "",
-   "stderr_bytes": 0,
-   "stdout": "",
-   "stdout_bytes": 0,
-   "strace_exit": 0,
-   "timed_out": false
-  },
-  {
-   "checker": {
-    "detail": "all 400 rows are in the output",
-    "done": true
-   },
-   "checker_selftest": {
-    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
-    "done_after_damage": false,
-    "ok": true
-   },
-   "command": "pdftotext in.pdf out.txt",
-   "duration_s": 0.063,
-   "exit_agrees": true,
-   "exit_code": 0,
-   "fault_evidence": [],
-   "fault_proven": null,
-   "inject": null,
-   "printed_message": false,
-   "shell": "bash",
-   "signal": null,
-   "stderr": "",
-   "stderr_bytes": 0,
-   "stdout": "",
-   "stdout_bytes": 0,
-   "strace_exit": 0,
-   "timed_out": false
-  },
-  {
-   "checker": {
-    "detail": "all 400 rows are in the output",
-    "done": true
-   },
-   "checker_selftest": {
-    "detail": "200 of 400 rows missing from the output, first: b'Row 0200'",
-    "done_after_damage": false,
-    "ok": true
-   },
-   "command": "pdftotext in.pdf out.txt",
-   "duration_s": 0.058,
    "exit_agrees": true,
    "exit_code": 0,
    "fault_evidence": [],
@@ -396,7 +457,7 @@
  ],
  "repeats": 5,
  "shell": "bash",
- "started": "2026-12-23T05:32:16Z",
+ "started": "2026-12-23T06:52:21Z",
  "status": "ok",
  "time_limit_s": 60,
  "tool": "pdftotext",
