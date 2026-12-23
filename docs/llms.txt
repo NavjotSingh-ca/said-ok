@@ -11,8 +11,8 @@ Every number here comes from data/commands.json. A command not listed is not tes
 - `curl -s -o file.txt URL` when server answers 404: said 0 (Alpine 3.21 5/5, Ubuntu 24.04 5/5). Check: add --fail (-f), `curl -sf -o out.txt URL`
 - `curl -s -o file.txt URL` when server answers 500: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: add --fail (-f), `curl -sf -o out.txt URL`
 - `sudo apt-get update` when server answers 500: said 0 (Debian 12 5/5, Ubuntu 24.04 5/5). Check: add --error-on=any, `sudo apt-get update -qq --error-on=any`
-- `mysqldump {db} | gzip > dump.sql.gz` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; mysqldump mydb | gzip > out.txt`
-- `pg_dump {db} | gzip > dump.sql.gz` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; pg_dump mydb | gzip > out.txt`
+- `mysqldump mydb | gzip > dump.sql.gz` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; mysqldump mydb | gzip > out.txt`
+- `pg_dump mydb | gzip > dump.sql.gz` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; pg_dump mydb | gzip > out.txt`
 - `gzip -c data.txt > data.txt.gz & wait` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: wait for the job's process id: wait $!, `gzip -c data.txt > data.txt.gz & wait $!`
 - `busybox sh -c 'cat data.txt | gzip > data.txt.gz'` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; cat data.txt | gzip > data.txt.gz`
 - `x=$(cat data.txt); printf '%s\n' "$x" > copy.txt` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: add && after the assignment, `x=$(cat data.txt) && printf '%s\n' "$x" > copy.txt`
@@ -31,7 +31,7 @@ Every number here comes from data/commands.json. A command not listed is not tes
 - `printf 'gzip -c data.txt > data.txt.gz\necho done\n' > job.sh; . ./job.sh` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -e at the top of the sourced file, `printf 'set -e\ngzip -c data.txt > data.txt.gz\necho done\n' > job.sh; . ./job.sh`
 - `while read -r f; do gzip "$f"; done < list.txt` when one step fails: said 0 (Alpine 3.21 5/5, Ubuntu 24.04 5/5). Check: add || exit 1 inside the loop, `while read -r f; do gzip "$f" || exit 1; done < list.txt`
 - `zsh -c 'cat data.txt | gzip > data.txt.gz'` when one step fails: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: setopt pipefail, `setopt pipefail; cat data.txt | gzip > data.txt.gz`
-- `mysql --force {db} < schema.sql` when one bad SQL statement: said 0 (Ubuntu 24.04 5/5). Check: leave out --force, so mysql stops and fails at the first error, `mysql mydb < schema.sql`
+- `mysql --force mydb < schema.sql` when one bad SQL statement: said 0 (Ubuntu 24.04 5/5). Check: leave out --force, so mysql stops and fails at the first error, `mysql mydb < schema.sql`
 - `psql -q -f schema.sql` when one bad SQL statement: said 0 (Ubuntu 24.04 5/5). Check: add -v ON_ERROR_STOP=1, `psql -q -v ON_ERROR_STOP=1 -f schema.sql`
 - `psql -q < schema.sql` when one bad SQL statement: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: add -v ON_ERROR_STOP=1, `psql -q -v ON_ERROR_STOP=1 < schema.sql`
 - `sqlite3 app.db .dump > dump.sql` when database file missing: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: check that the file exists first, `test -f app.db && sqlite3 app.db .dump > out.txt`
@@ -100,7 +100,7 @@ Every number here comes from data/commands.json. A command not listed is not tes
 - `php app.php   (app.php saves out.txt with file_put_contents)` when disk fills up: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: in the program: exit(1) when file_put_contents returns false, `php -r '$s = ""; for ($i = 0; $i < 5000; $i++) $s .= sprintf("line %06d the quick brown fox jumps over the lazy dog\n", $i); if (file_put_contents("out.txt", $s) === false) exit(1);'`
 - `Rscript app.R > out.txt   (app.R prints with cat)` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `sox in.wav out.wav` when disk fills up: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors (sox writes to standard output with -), `set -o pipefail; sox in.wav -t wav - | cat > out.txt`
-- `perl -pi -e 's/fox/cat/' {file}` when read-only folder: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: make the inplace warning fatal: -Mwarnings=FATAL,inplace, `perl -Mwarnings=FATAL,inplace -pi -e 's/fox/cat/' {file}`
+- `perl -pi -e 's/fox/cat/' data.txt` when read-only folder: said 0 (Alpine 3.21 5/5, Debian 12 5/5, Ubuntu 24.04 5/5). Check: make the inplace warning fatal: -Mwarnings=FATAL,inplace, `perl -Mwarnings=FATAL,inplace -pi -e 's/fox/cat/' {file}`
 - `curl -s -o file.txt URL` when connection cut, no length sent: said 0 (Alpine 3.21 30/30, Debian 12 30/30, Ubuntu 24.04 30/30). Check: none found
 - `wget -q -O file.txt URL` when connection cut, no length sent: said 0 (Alpine 3.21 30/30, Debian 12 30/30, Ubuntu 24.04 30/30). Check: none found
 - `sudo apt-get update` when mirror-down: said 0 (Debian 12 5/5, Ubuntu 24.04 5/5). Check: add --error-on=any, `sudo apt-get update -qq --error-on=any`

@@ -10,6 +10,7 @@ writes. Nothing is typed by hand.
 import csv
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +42,11 @@ def shown(rec):
     out = rec.get("out") or "out.txt"
     if out == "out":
         out = "out.txt"
-    return rec.get("command", "").replace("{out}", out).replace("{url}", "URL")
+    text = rec.get("command", "").replace("{out}", out).replace("{url}", "URL")
+    # Other placeholders get a plain name a person would write.
+    names = {"db": "mydb", "file": "data.txt", "outdir": "dest", "repo": "repo", "remote": "origin",
+             "clone": "repo", "src": "origin"}
+    return re.sub(r"\{(\w+)\}", lambda m: names.get(m.group(1), m.group(1)), text)
 
 
 TIMING_FAULTS = ("http-cut", "http-cut-no-length")

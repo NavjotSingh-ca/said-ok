@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, symlinkSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { lookup, render, hook, followedByCheck, data } from "../bin/said-ok.mjs";
@@ -177,4 +178,16 @@ test("no program has two case labels in the rules (the second would never run)",
 test("go test with no test files is caught", () => {
   const ans = lookup("go test ./...");
   assert.ok(ans.known.some((k) => k.rule === "go-test" && k.lies));
+});
+
+test("the tool works when run through a link, as npm and npx run it", () => {
+  const dir = mkdtempSync(join(tmpdir(), "said-ok-link-"));
+  try {
+    const link = join(dir, "said-ok");
+    symlinkSync(BIN, link);
+    const r = spawnSync("node", [link, "--version"], { encoding: "utf8" });
+    assert.match(r.stdout, /^\d+\.\d+\.\d+/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -3,7 +3,7 @@
 // Command line tool, MCP server and Claude Code hook in one file.
 // No dependencies. It never runs the command you give it, and needs no network.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findings } from "./rules.mjs";
@@ -127,7 +127,8 @@ export function render(ans) {
       lines.push(`${k.subject}: can say OK when it failed. ${k.say}`);
       for (const e of k.by_fault) {
         lines.push(`  tested: ${e.command}, ${lowerFirst(e.fault_description)} Said 0 in ${e.said_0} runs (${e.system}${e.documented === "documented" ? ", documented behaviour" : ""}).`);
-        const cc = e.cure ? e.cure.command.replace(/\{out\}/g, "out.txt") : "";
+        const PLAIN = { out: "out.txt", url: "URL", db: "mydb", file: "data.txt", outdir: "dest" };
+        const cc = e.cure ? e.cure.command.replace(/\{(\w+)\}/g, (_, k) => PLAIN[k] || k) : "";
         if (e.cure) lines.push(`  check: ${e.cure.label}${cc.length <= 100 ? ": " + cc : ""}  (caught ${e.cure.caught}, false alarms ${e.cure.false_alarms})`);
         else if (k.check) lines.push(`  check: ${k.check} (not tested as a cure yet)`);
         else lines.push(`  check: no tested check yet; look at the result itself before trusting the 0.`);
@@ -286,6 +287,11 @@ async function main(argv) {
   process.stdout.write((json ? JSON.stringify(ans, (k, v) => (typeof v === "function" ? undefined : v), 1) : render(ans)) + "\n");
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// npm and npx run the tool through a link in node_modules/.bin, so compare real paths.
+const isMain = (() => {
+  try { return !!process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); }
+  catch { return false; }
+})();
+if (isMain) {
   main(process.argv.slice(2)).catch((e) => { process.stderr.write("said-ok: " + e.message + "\n"); process.exitCode = 2; });
 }
