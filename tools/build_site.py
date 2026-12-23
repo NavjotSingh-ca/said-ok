@@ -11,6 +11,7 @@ external fonts or scripts.
 import html
 import json
 import os
+import shutil
 import re
 import sys
 
@@ -242,6 +243,14 @@ def build():
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Said OK: commands that end with 0 when the job was not done</title>
 <meta name="description" content="Tested list of commands that say OK (exit code 0) when the job failed, and a tested check where we found one.">
+<meta property="og:title" content="Said OK: did the job really happen?">
+<meta property="og:description" content="Commands that say OK (exit code 0) when the job failed, and a tested check where we found one.">
+<meta property="og:url" content="https://navjotsingh-ca.github.io/said-ok/">
+<meta property="og:image" content="https://navjotsingh-ca.github.io/said-ok/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Said OK: the server answered 404, the saved file is the error page, and the exit code is 0">
+<meta name="twitter:card" content="summary_large_image">
 <style>%(css)s</style>
 </head>
 <body>
@@ -309,6 +318,7 @@ def build():
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "index.html"), "w").write(page)
     open(os.path.join(ROOT, "docs", ".nojekyll"), "w").close()
+    shutil.copy(os.path.join(ROOT, "images", "share.png"), os.path.join(ROOT, "docs", "share.png"))
 
     # llms.txt: the same facts, for language models
     lines = ["# Said OK", "",
