@@ -17,6 +17,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unit tests and data checks
         run: python3 -m unittest discover -s tests -v
+      - name: Lookup tool, MCP server and hook tests
+        run: node --test tests/lookup.test.mjs
+      - name: Clean install of the npm package, run through npm's link
+        run: |
+          set -eu
+          npm pack --silent
+          d="$(mktemp -d)"
+          cp said-ok-*.tgz "$d/"
+          cd "$d"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund ./said-ok-*.tgz > /dev/null
+          ./node_modules/.bin/said-ok --version
+          ./node_modules/.bin/said-ok "curl -s -o f.txt URL" | grep -q "can say OK"
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./node_modules/.bin/said-ok mcp | grep -q check_command
+          echo '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"for f in *.log; do gzip \"$f\"; done"},"tool_response":{"stdout":"","stderr":""}}' | ./node_modules/.bin/said-ok hook | grep -q additionalContext
       - name: The data is built from the raw records, not edited by hand
         run: |
           python3 tools/build_data.py > /dev/null
