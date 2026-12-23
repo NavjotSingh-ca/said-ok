@@ -20,14 +20,13 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Now
 
-- macOS: run again with the fixed small disk (16 MiB, Spotlight off, checked empty before each case).
-- GitHub Pages is switched on (2026-12-23).
-- 2026-12-23: another Claude checked 40 results on a real disk and fixed the lookup. See the last part of AUDIT.md. Pull before you go on.
+- macOS full-disk cases: run again with the fixed disk filler (GitHub run 51433920081, dispatched 2026-12-23 20:44 UTC). Until one works, no macOS full-disk result is published.
+- Tesseract on Alpine: run again with the English data and ImageMagick added to the image.
+- GitHub Pages is on (2026-12-23). Another Claude added the "Works well with" section and marketplace entries for the owner's other projects (commits bb8cf1f and a394d82). Pull before you go on.
 
 ## Next
 
-- Bring in the macOS results; say plainly what was and was not tested there.
-- Families from the plan not tested yet (listed in README): Docker, Docker Compose, systemctl, nginx, kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, yq, Tesseract, LibreOffice, cosign, Bun, Deno.
+- Families from the plan still not tested, each with its reason in README.md: systemctl, nginx, kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign, Bun, Deno. The packaging ones need a local copy of their registry, like the apt and npm mirrors we already have.
 - pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
 - The release waits for the owner's button (release/RELEASE.md).
 
@@ -37,6 +36,10 @@ This file is the memory of the project. If everything else is lost, this file an
 - redis-cli < file says OK when a command in the middle fails, and its -e option does not change that (draft report in drafts/, not sent). pg_restore is honest on a cut dump and a full disk.
 - The sweep now covers 100 commands; 31 said 0 when one call failed.
 - Draft reports (not sent) for GNU strings, GNU parallel, BusyBox and redis-cli.
+- Docker: `docker run -d` and `docker compose up -d` say OK when the program in the container dies at once (documented; `--wait`, or asking Docker a moment later, catches it); `docker build` is honest. These run on a fresh GitHub machine (host workflow), because our containers have no Docker daemon.
+- LibreOffice (`soffice --convert-to`) says OK and writes no PDF on a full disk or a read-only folder, on all three Linux systems; Tesseract says OK when its text cannot be written; yq is honest. Checks were tested for each lie.
+- Second attack (AUDIT.md section 13): one proof hit the wrong file and was fixed; the lookup mixed up docker forms and was fixed; 20 random honest results were swept call by call, and 6 said 0 at some call; secrets scan clean.
+- The check workflow now validates a clean copy of the Claude Code plugin and runs its hook and MCP server the way the plugin files say.
 
 ## Done in stage 9 so far
 

@@ -13,7 +13,18 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 - `METHOD.md`, `AUDIT.md`, `PROGRESS.md` (the state of the work), `drafts/` (reports for makers, not sent)
 - `data/from-zero/`: 20 lies picked at random and repeated from zero on GitHub
 - `release/`: the release, prepared and not published (`RELEASE.md` has the steps), and `server.json` for the MCP registry
-- workflows: `check` (every push, including a clean npm install), `repeat` (weekly sample, all cases on request, opens an issue in this repository when a result changes), `macos` (the faults that need no strace), `site-check` (the site in a real browser)
+- workflows: `check` (every push, including a clean npm install and a clean copy of the plugin), `host` (Docker cases, on the GitHub machine itself), `repeat` (weekly sample, all cases on request, opens an issue in this repository when a result changes), `macos` (the faults that need no strace), `site-check` (the site in a real browser)
+
+## How to repeat it
+
+`git clone`, then `./break run CASE-ID` (needs Docker and Python 3). Every published lie has its own one-line command in `data/commands.json` (`repeat`). On GitHub: run the `repeat` workflow with a list of case ids.
+
+## What is weak
+
+- macOS: only server errors, cut downloads and failing steps so far; the full-disk cases broke three times there (see METHOD.md).
+- Docker, LibreOffice and Tesseract are new and tested on fewer systems than the rest.
+- The sweep shows that some "honest" results lie under other faults (AUDIT.md section 13).
+- No person has reviewed the work yet; the second check was another Claude.
 
 ## Buttons the owner should press
 
@@ -23,4 +34,4 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 
 ## How the projects could point to each other
 
-Halfway answers "a command was killed, is it safe to run again?". Said OK answers "a command ended by itself with 0, did it really work?". Real Limits answers "what limit will this software hit?", and a limit (file size, open files, a full disk) is often the fault that makes a command lie, so Said OK pages could link to the matching Real Limits entry. homebound keeps an agent inside its folder; its hook and Said OK's hook could share one install guide. Each README could carry one line "If you got here because..., see ...". Not done; this is a suggestion only.
+Halfway answers "a command was killed, is it safe to run again?". Said OK answers "a command ended by itself with 0, did it really work?". Real Limits answers "what limit will this software hit?", and a limit (file size, open files, a full disk) is often the fault that makes a command lie, so Said OK pages could link to the matching Real Limits entry. homebound keeps an agent inside its folder; its hook and Said OK's hook could share one install guide. Each README could carry one line "If you got here because..., see ...". Said OK's README now has a "Works well with" table and its marketplace lists the other projects; another Claude session added them (commits bb8cf1f and a394d82), not this one.
