@@ -49,6 +49,16 @@ class Ctx:
         return out
 
 
+def public_log():
+    """True where the log is public: GitHub's machines."""
+    return os.environ.get("SAIDOK_RUNNER", "local").startswith("github")
+
+
+def security_lie(rec):
+    counts = rec.get("verdict_counts") or {}
+    return rec.get("family") == "security" and any(counts.get(v) for v in ("Silent lie", "Quiet lie"))
+
+
 def one_run(case, server, faulty, command_template=None, keep_trace=False, damage_check=False):
     ctx = Ctx(case, server)
     try:
@@ -201,6 +211,10 @@ def main():
             json.dump(rec, f, indent=1, sort_keys=True)
         os.replace(path + ".tmp", path)
         summary = rec.get("verdict_counts") or rec.get("status")
+        if public_log() and security_lie(rec):
+            # A security tool that says "verified" when it was not is reported privately first (METHOD.md).
+            print("  %s: held back (security result; the record stays on this machine)" % case.id, file=sys.stderr, flush=True)
+            continue
         print("  %s: %s" % (case.id, summary), file=sys.stderr, flush=True)
         for cure in rec.get("cures", []):
             print("    cure %r: caught %d of %d, false alarms %d of %d" % (

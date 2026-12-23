@@ -81,6 +81,13 @@ class DiskFull(Fault):
                             "The output goes to a small disk with only %d KiB free, so it fills up in the middle." % (free // 1024))
 
     def apply(self, ctx):
+        if NO_TRACE:
+            # One small disk serves every case here (no container per case), so check that it is empty.
+            st = os.statvfs(SMALL_DISK)
+            free, total = st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
+            if free < total // 2:
+                raise RuntimeError("the small disk is not empty before the run: %d of %d bytes free; it holds %s"
+                                   % (free, total, sorted(os.listdir(SMALL_DISK))[:20]))
         base = os.path.join(SMALL_DISK, ctx.token)
         os.mkdir(base)
         ctx.small_dir = base

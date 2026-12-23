@@ -95,6 +95,11 @@ def run(env, ids, all_cases=False, repeats=None, build_args=(), sweep=False):
 
 def show(path):
     rec = json.load(open(path))
+    counts = rec.get("verdict_counts") or {}
+    if (os.environ.get("SAIDOK_RUNNER", "local").startswith("github") and rec.get("family") == "security"
+            and any(counts.get(v) for v in ("Silent lie", "Quiet lie"))):
+        print("\n== %s: held back (security result)" % rec["case"])
+        return
     print("\n== %s  (%s)" % (rec["case"], rec.get("environment", {}).get("os")))
     print("command:  %s" % rec.get("command"))
     print("fault:    %s" % rec.get("fault", {}).get("description"))
