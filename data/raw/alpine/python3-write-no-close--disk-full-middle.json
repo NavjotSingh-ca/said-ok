@@ -1,0 +1,427 @@
+{
+ "case": "python3-write-no-close--disk-full-middle",
+ "command": "python3 -c \"f = open('{out}', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/06f92eee4554/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/06f92eee4554/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.064,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2369  write(3</small/06f92eee4554/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2369  write(3</small/06f92eee4554/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2369  write(3</small/06f92eee4554/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/2d7308a60f26/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/2d7308a60f26/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.044,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2373  write(3</small/2d7308a60f26/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2373  write(3</small/2d7308a60f26/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2373  write(3</small/2d7308a60f26/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/e8b682b0d418/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/e8b682b0d418/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.042,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2377  write(3</small/e8b682b0d418/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2377  write(3</small/e8b682b0d418/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2377  write(3</small/e8b682b0d418/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/0bf0b4a50918/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/0bf0b4a50918/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.078,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2381  write(3</small/0bf0b4a50918/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2381  write(3</small/0bf0b4a50918/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2381  write(3</small/0bf0b4a50918/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/ab00bf3d34a2/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/ab00bf3d34a2/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.077,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2385  write(3</small/ab00bf3d34a2/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2385  write(3</small/ab00bf3d34a2/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2385  write(3</small/ab00bf3d34a2/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:21:53Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.052,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.082,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.063,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.068,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.084,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "python3 app.py   (app.py opens out.txt and writes, but never closes it)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.12",
+ "promise": "f.write writes each line to the file.",
+ "promise_url": "https://docs.python.org/3/library/io.html#io.TextIOBase.write",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:21:52Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "Python 3.12.16"
+}

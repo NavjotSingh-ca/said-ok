@@ -1,0 +1,468 @@
+{
+ "case": "comm--dev-full",
+ "command": "comm -12 data.txt data.txt > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; comm -12 data.txt data.txt | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "set -o pipefail; comm -12 data.txt data.txt | cat > out.txt",
+     "duration_s": 0.063,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; comm -12 data.txt data.txt | cat > /dev/full",
+     "duration_s": 0.013,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "4154  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 2183) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:7e103b98e90519ab7d6d3766abbafd26e804303aa5b7ca15a1b30a4379042f53",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "comm -12 data.txt data.txt > /dev/full",
+   "duration_s": 0.061,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4128  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "4128  writev(1</dev/full>, [{iov_base=\"line 000001 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000019 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)",
+    "4128  writev(1</dev/full>, [{iov_base=\"line 000020 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000038 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI1ELGsC/82d7U9aaR6Gv+9f8cRPtlV43l+SoZsu0q4ZoxvtpJ3MbAjCsWUHweGA2mn7v88PRcW+rTXezd1kpihwznXDQa9+uryxSanqvOqfVutrzcPhuHnYq9+ubajf1pY31jb7i//3J8fHatNYNejNeo3Z+ezmxlPVHFSnzaP5aLT23w2lz9PR0cCFQ9uvtFbNxyqr0960Vo+bj1RL6X/4i5NOTqqxnLKa9ZujwebxvB5tnufYjb5x0pstTrzX3d/a29359cNed+fZ/ovO8+2djtxu7+x1Xnfai0NtGtXZ3evsvlTruxNVz/tv1dFwVKnJVA2G06o/m0zfPbp9utHwcPHftOoNRsNx1agnjYw617yeNkeTfm/048963/O5n776/IZ9ujxRfzSpq/VvP/QL7/TykeP+fFpX9dnikfGHvfQ/7qz3Pd/t1/PW8xvhWy/9pw/9wku/+HjOZu+WHK/25cy7e7v/2tlr/7wKdD379fbezWp58rB/sbs3GEyrur5aXc96s/W1hhz1fT3rHk8GVeugu/18a3v/g/x98GJ764NOWm/IA7v18K+q5XWJG6rRaHxcZbw8zMpbVq/8GLr8YZJDqawc63vfl88OjTgyBPehj/ngkCvHu/Xu73deyLsews27nkJ02X/+vh/1+n25mnozu/7sZff5VvvV1k/Nt5Pjqjmdj8fVtHk2mf6xuL05dMkPZtXxU/k9tHri1929nzeUPLnzrN3uHBw87NH3v3H0lV9eJ726Phvc9SN+84zPPtIrdz1Sq38+/aiAPnGL3/C3rg5zFB/mE/fQR4bgrhzz/1zQWedk7INd0J+cHHBRf3KGr17Y+dYvjAufW1zWr/aXl3V7v/Pspfz9cv+X3fbqZS5vQ4xxeYlfPffp8pDXF/j1Hbcvb7Vy+msT/QT5t7XljTVR0MVfV/J56/ZSPrUzrnc0ODy6kE9jPrPP650rR/nSp3c56JsvcPPqGE+/98j+e498Nh3OqtN1s/JKyivzfjg57cqPrKq1thAwpS/+qNnbSv05H/b/UIfTydlYHU3O1f/mxye1mpxW04u7R72/3qnB5I0wLo4xqsatED7K5X9zxN/HK3eaj/IC25uP2MF/2pcfsZOe+MGoOpqpyXipC4++n9l8D/Pv46snrsnHcIVR63x7wvUJTLn/i4IcbjV4uMucw10BDw+Jc3jI4OEpcg5PCTy8BM7hJWKHG+MphxsTwMOd4xzuPHh4sJzDgwMPT4ZzeLLg4UVzDi9gc7Oa09ysAZubtZzmZi3Y3KznNDfrweZmI6e52Qg2N5s5zc1msLk5zWluToPNzVlOc3MWbG7Oc5qb82Bzc5HT3FwEm5vLnObmMtjcXOE0N6/B5uYNp7l5AzY37zjNzTuwufnAaW4+gM3NJ05z8wlsbr5wmpsvYHMLhtPcggGbW3Cc5hYc2NxC4DS3EMDmFhKnuYUENreQOc0tFLC5Rc1pblGDzS1aTnOLFmxu0XOaW/Rgc4uR09xiBJtbzJzmFjPY3JLmNLekweaWLKe5JQs2t+Q5zS15sLmlyGluKYLNLSVOc0sZbG6pcJpbKmBzy4bT3LIBm1t2nOaWHdjccuA0txzA5pYTp7nlBDa3XDjNLRewuRXDaW7FgM2tOE5zKw5sbiVwmlsJYHMrkdPcSgKbW8mc5lYy1tzkDkpzWwDfa7i583AbOYfbBB7uA+dwH8HDo+ccHgN4eHacw7PHDpcPE+Vwox14uDWcw60FD/eac7g34OGhcA6PGjw8Zc7hqYCHF05zMwVsbtZwmps1YHOzjtPcrAObmw2c5mYD2Nxs4jQ3m8DmZgunudkCNjdnOM3NGbC5Ocdpbs6Bzc15TnNzAWxuLnKam4tgc3OZ09xcBpub15zm5jXY3LzlNDdvwebmPae5eQ82Nx85zc1HsLn5zGluPoPNLWhOcwsabG7BcppbsGBzC47T3IIHm1sInOYWAtjcQuI0t5DA5hYKp7mFAja3aDjNLRqwuUXHaW7Rgc0tBk5ziwFsbjFxmltMYHOLhdPcYgGbWzKc5pYM2NyS5TS35MDmljynuSUPNrcUOc0tRbC5pcxpbimDzS1rTnPLGmxu2XKaW7Zgc8ue09yyB5tbjpzmliPY3HLmNLecweZWNKe5FQ02t8LZUDDFgs2tcDYUhAtsboWzoSBcYHMrnA0F4QKbW+FsKAgX1tys5mwoCNf9zM3eeThnQ0G4PHg4Z0NBuBx4OGdDQbgseDhnQ0G4DHa44WwoWHPPhsLdh3M2FISrgIdzNhSEK4OHczYUhCuBh3M2FIQrYodbzoaCcIHNzXI2FIQLbG6Ws6EgXGBzs5wNBeECm5vlbCgIF9jcLGdDwToNNjfH2VAQLrC5Oc6GgnCBzc1xNhSEC2xujrOhIFxgc3OcDQXhApub52woCBfY3DxnQ0G4wObmORsKwgU2N8/ZUBAusLl5zoaC9QVsboGzoSBcYHMLnA0F4QKbW+BsKAgX2NwCZ0NBuMDmFjgbCsIFNrfI2VAQLrC5Rc6GgnCBzS1yNhSEC2xukbOhIFxgc4ucDQUbM9jcImdDQbjA5pY4GwrCBTa3xNlQEC6wuSXOhoJwgc0tcTYUhAtsbomzoSBcYHPLnA0F4QKbW+ZsKAgX2NwyZ0NBuMDmljkbCjYnsLllzoaCcIHNrXA2FIQLbG6Fs6EgXGBzK5wNBeECm1vhbCgIF9jcCmdDQbiw5uY0Z0NBuO5nbu7OwzkbCsJlwcM5GwrCZcDDORsKTt+zoXD34ZwNBeEq4OGcDQXhytjhhrOhIFwJPJyzoSBcETycs6EgXAE8nLOhIFwePJyzoSBcYHOznA0F4QKbm+VsKAgX2NwsZ0PB2QA2N8vZUBAusLlZzoaCcIHNzXE2FIQLbG6Os6EgXGBzc5wNBeECm5vjbCgIF9jcHGdDQbjA5uY5GwrCBTY3z9lQEC6wuXnOhoL8zAWbm+dsKAgX2Nw8Z0NBuMDm5jkbCsIFNrfA2VAQLrC5Bc6GgnCBzS1wNhSEC2xugbOhIFxgcwucDQXhAptb5GwoCBfY3CJnQ0H+0Qg2t8jZUBAusLlFzoaCcIHNLXI2FIQLbG6Js6EgXGBzS5wNBeECm1vibCgIF9jcEmdDQbjA5pY4GwrCBTa3zNlQEC6wuWXOhoLLFmxumbOhIFxgc8ucDQXhAptb5mwoCBfY3DJnQ0G4wOZWOBsKwgU2t8LZUBAusLkVzoaCcIHNrXA2FIQLbG6Fs6EgXFhz85qzoeD1PRsK/s7DORsKwlXAwzkbCsKVwcM5GwrClcDDORsKwhWxww1nQ0G4Ang4Z0NBHu3BwzkbCsLlwMM5GwrCZcHDORsKwmXAwzkbCt5qsLlZzoaCcIHNzXI2FIQLbG6Ws6EgXGBzs5wNBeECm5vlbCgIF9jcHGdDQbjA5uY4GwrCBTY3x9lQEC6wuTnOhoJwgc3NcTYUvCtgc/OcDQXhApub52woCBfY3DxnQ0G4wObmORsKwgU2N8/ZUBAusLkFzoaCcIHNLXA2FIQLbG6Bs6EgXGBzC5wNBeECm1vgbCj4kMHmFjgbCsIFNrfI2VAQLrC5Rc6GgnCBzS1yNhSEC2xukbOhIFxgc4ucDQXhAptb4mwoCBfY3BJnQ0G4wOaWOBsKwgU2t8TZUPApgc0tcTYUhAtsbpmzoSBcYHPLnA0F4QKbW+ZsKAgX2NwyZ0NBuMDmljkbCsIFNrfC2VAQLrC5Fc6GgnCBza1wNhSEC2xuhbOh4EsEm1vhbCgIF9jcCmdDQbgextyMvbV795ednZt79T0WVOfDWffNdDI/WdeP1Jf+tNQ/l4998uTJxeOrgTobzt4qvfjO4r6k1ObmpjrYftH+986Wel8Pu/XwzXjSWn5nQ8l3+pNB1WrvbHU7r7dfdi6/dzIctBbHvvhiLl/IO6svvqhnvdm8bl1+MZ8Nj6vW1R2L20Y1Hyvd0EbV6nHz4+L0S5A7D0pfG/Q3l1COugUOAQA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "comm -12 data.txt data.txt > /dev/full",
+   "duration_s": 0.054,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4133  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "4133  writev(1</dev/full>, [{iov_base=\"line 000001 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000019 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)",
+    "4133  writev(1</dev/full>, [{iov_base=\"line 000020 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000038 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "comm -12 data.txt data.txt > /dev/full",
+   "duration_s": 0.062,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4138  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "4138  writev(1</dev/full>, [{iov_base=\"line 000001 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000019 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)",
+    "4138  writev(1</dev/full>, [{iov_base=\"line 000020 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000038 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "comm -12 data.txt data.txt > /dev/full",
+   "duration_s": 0.06,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4143  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "4143  writev(1</dev/full>, [{iov_base=\"line 000001 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000019 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)",
+    "4143  writev(1</dev/full>, [{iov_base=\"line 000020 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000038 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "comm -12 data.txt data.txt > /dev/full",
+   "duration_s": 0.061,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4148  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)",
+    "4148  writev(1</dev/full>, [{iov_base=\"line 000001 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000019 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)",
+    "4148  writev(1</dev/full>, [{iov_base=\"line 000020 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}, {iov_base=\"line 000038 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T22:00:46Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "comm -12 data.txt data.txt > out.txt",
+   "duration_s": 0.053,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "comm -12 data.txt data.txt > out.txt",
+   "duration_s": 0.058,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "comm -12 data.txt data.txt > out.txt",
+   "duration_s": 0.054,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "comm -12 data.txt data.txt > out.txt",
+   "duration_s": 0.059,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "comm -12 data.txt data.txt > out.txt",
+   "duration_s": 0.054,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "comm -> /bin/busybox",
+ "promise": "comm -12 prints the lines found in both files.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/comm-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T22:00:44Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "comm",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "comm: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: comm [-123] FILE1 FILE2\n\nCompare FILE1 with FILE2\n\n\t-1\tSuppress lines unique to FILE1\n\t-2\tSuppress lines unique to FILE2\n\t-3\tSuppress lines common to both files"
+}

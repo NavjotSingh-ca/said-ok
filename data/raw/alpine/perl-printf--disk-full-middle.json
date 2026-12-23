@@ -1,0 +1,427 @@
+{
+ "case": "perl-printf--disk-full-middle",
+ "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/167003b7041d/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > /small/167003b7041d/out.txt",
+   "duration_s": 0.017,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2026  write(1</small/167003b7041d/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2026  write(1</small/167003b7041d/out.txt>, \"line 000293 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2026  write(1</small/167003b7041d/out.txt>, \"line 000440 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unable to flush stdout: No space left on device\n",
+   "stderr_bytes": 48,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAJxoK2sC/82Z8W+bOBTHf7+/wop0unRNgm3AwNT01CO0Fy1KpqRTe2onRMA0bAQYhqbduv99QGlLkrZrcknkSAkGP7/vx/az/RQwxDIA9Iba17ReE8ZeIIwtNqk1wEWtLNSadv4b0dgHTQr+imIvSNz6Zc33Agr+hMQByYSCb6lnfwXjOJwFwA1vwJd0GjEQXtO4qPatWqvV+twA8EZxXVuDoua6EgTCO6CCaytm4J2wB9oA/oELpDCiQQZEE1vwneY0ZX7zRiUmkVqRleRYA3PYGfR7/90NzN7R8MQ47vaMrKz3Bsa5oeeumggY/YHRPwX1fghYak+A6/kUhDFwvJjaSRjf7s3L+d44/8bUcvLetVjYUrellbJY8EPb8nevuq6eePBi+xY+LIVsP2S0/rrpMzNdWgZ2GjPKZrkl2dnQ7051Xb358Zxr35JfG/pF02eG3qHXQpLclhxnw0y5P+j/0xvoH6pAj90+7w6eep019uyi35bjxJSxh16zxErqtVbm9QdLzGno0PbI7B53usO77Do66XbuoAJhIzM0mfedtiWokQbIdomfVcZ7N5UpY5VNqthMKFIIUSwIV52XJdfb8LwV3E373Dhkxd/c7A+Nk2zWZflp1hWZiKq0PO+uZdtZNFkJrh+dmscd/axzIEzCKRXiNAhoLMzC+GteblI50r5Yon2YnVJV4XNz8KEBssbGka4bo9FmvQ9f8V45vCKLsZnz1iX+1GJpSVeq9kD1s7hUtrTi8vN/PjpUdzMrbtOet4Jb8fmbgEYSVPDG4nlBewsxvaDwYlyTx7hmU8v3BUSyWBLHCpSQI4Rp0kpukiLOz4ZlnOtD4+g0u54OP/X1atxn80IIKWP+ZW+HpezjGnjFtIr5mM4udO2iVhZqTVqktGtmst9vgRNeXV4Gl7VKUis5iuRSPHaLpBahpayWLGUCOY4s2GFMzbwo6IOhkVfkN9l5vWpi8Bt3S8P51nbP9CBPGdLYCpxw+lbKSpMlkmrd3jObGyfCQer7q6jm9s9KFhXz23hVchZ7Ca2jVwM+i98ibGHxWSlwg4eGefQ2gIo0nEPn19UAVhZEkjJHOg9wvzWPPur3W3NkZXmlT90EhEGZZu6tN0BYEzcxQFvjkyTINZ+sKlzzKaLENZ+qIp75EMTqWnxoR3xIkbnmEzHmmk8iGtd8BBGu+RQics2nIcgzH4byeucH3hEfhhLXfKKMuOaTNJVrPiLJXPMpGuaaTxM1nvlEqK53fog74sOiyDWfqEKu+WSscM1HFIlrPhUjrvk0ovLMJyG03vkh7YgPE8w1nwQ1rvlkmXDNp0CRaz5VhlzzaZryf/gQUdfBwweRF9H3FyJGovI55/kUWGOfgiQErp+yCWCJk9G+By+4uwxqDSAV2pL6+G7DS8yrOEyjOlr8A/nhb+S/S9v9/f3Cnjpg5iUTgPIn5cuiZrMJRt0T/d9eB/xgnsm8qyBsl08aIHti56+49F7HNM67p8b9s8hz2rnv4ibNbhAs3idm7RMrSVkb3dck3pS2HyqK8s9csdR+cx/kl/rwC+PZJY+3JAAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/18368b49154a/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > /small/18368b49154a/out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2031  write(1</small/18368b49154a/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2031  write(1</small/18368b49154a/out.txt>, \"line 000293 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2031  write(1</small/18368b49154a/out.txt>, \"line 000440 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unable to flush stdout: No space left on device\n",
+   "stderr_bytes": 48,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAJxoK2sC/82Zf2/iNhjH/9+rsJCm0SsQ2/l9Kp26kHboEEzQUzu1pygkTskuJFnsFHrXe+9L0rQN0PYKA2SkNk78+Pl+bD+2HwiGIgSAzIlzS+o1YeyHwtimk1oDXNXKQq3p5P9jkgSgScBvceKHzKtf1wI/JOBXqLiATQj4N/Wdr2CcRLMQeNEc/JNOYwqiW5IU1YFda7VaXxoAzlXPIw6GimIjCIQPQAO3dkLBB+EAtAH8BRdIUUzCDIgwRwjc5jSlQXOuKZYitWKb5VgDa9gZ9Ht/3w+s3snwzDzt9sysbPQG5qVp5K6aCJj9gdk/B/V+BGjqTIDnBwRECXD9hDgsSu4OFuUCf5z/JcR28961aNTSdqWV0kQIIscO9q+6qZ549Gr7Fj4uhZwgoqT+tukLM11ahk6aUEJnuaWyt6Hfn+qmeovjudC+Jb819MumLwy9S24Fxu5Kjothptwf9P/oDYxPVaCnbl92B8+9zhr7TtFv23UTQuljrymzWb3Wyrx+p8yaRi5pj6zuaac7vM+uo7Nu5x6qEDYyQ4v630hbgrrSANku8aPK+OCmMmW0skkVm4nrYRV6UIbrzsuK61143gnutn1uHbLib2H2h+ZZNuuy/DzrqqyImrQ6757tOFk02QzXT86t045x0TkSJtGUCEkahiQRZlHyNS83b+7EG6ra4XF2SlWFL63BpwbIGpsnhmGORtv1PnzDe+Xwim1KZ+57l/hzi5UlXak6ANXP8lLZ0YrLz/+F6CCetJ0Vt23PO8Gt+PxJQCMJqnhr8bykvYOYXlJ4Na7RU1zTqR0EAtJERRtLOpIlW4hS1mJzVsT5xbCMc2Nonpxn1/Ph575RjftsXhRFKWP+dW/HpezTGnjDtIr5lM4ude2qVhZqTVKktBtmst/ugBvdXF+H17VKUmuLqqSNtbFXJLUIrWS1aCUTyHFkwYkSYuVFwRgMzbwiv8nO63UTg5+4WxnO97Z7oQd5ypAmduhG0/dSVpqskFTrDl7Y3DgRDtMgWEc1t39RsqhY3MarkrPEZ6SO3gz4LH6LsIXFZ63ADR8b5tHbABrScQ6dX9cDWFsQSeoC6SLAw9Y8+st42JpjO8srA+IxEIVlmnmw2QBhXdzGAO2MT5Ig13yypnLNp4oS13yahnjmQxBrG/GhPfEhVeaaT8SYaz5J0bnmU5DCNZ+qiFzz6QjyzIehvNn5gffEh6HENZ8oI675JF3jmk+RZK75VB1zzaeLOs98ItQ2Oz/EPfFhUeSaT9Qg13wyVrnmU1SJaz4NI675dEXjmU9CaLPzQ9oTH1Yw13wS1Lnmk2WFaz4VilzzaTLkmk/X1f/DhxRtEzx8FPsx+Xgl4uwL+Jec53NojwMCWAS8IKUTQJmb0X4Er7i7DmsNIBXakvb0bsNn1k0SpXEdLf+A/Pgz8u+l7eHhYWFPXDDz2QSg/En5sqjZbIJR98z4s9cB36lvUf8mjNrlkwbInjj5Ky6j17HMy+65+fAs9t127ru4SbMbBIv3iVl7ZrOUtssa5k9J+7GiKP/IFUvtd/cBvtaH/wBGX1QZtyQAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/a375154ef583/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > /small/a375154ef583/out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2036  write(1</small/a375154ef583/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2036  write(1</small/a375154ef583/out.txt>, \"line 000293 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2036  write(1</small/a375154ef583/out.txt>, \"line 000440 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unable to flush stdout: No space left on device\n",
+   "stderr_bytes": 48,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAJxoK2sC/82Zf2/iNhjH/9+rsJCm0SsQO4nz41Q6dSHt0CGYoKd2ak9RSJwju5BksVNor/fel6RpG6DtFQbISBAnfvx8P7Yf24+ICCUMAJkT54bUa8LYD4WxTSe1BriqlYVa08l/Y5IEoEnAb3Hih8yrX9cCPyTgV6i4gE0I+Df1nW9gnESzEHjRHPyTTmMKohuSFNWBXWu1Wl8aAM5Vz/NUrGGsjSEQPgAN3NgJBR+EA9AG8BexQIpiEmZAhDlC4DanKQ2ac02xFLkV2yzHGljDzqDf+/t+YPVOhmfmabdnZmWjNzAvTSN31UTA7A/M/jmo9yNAU2cCPD8gIEqA6yfEYVFye7AoF/jj/JsQ281716JRS9uVVkoTIYgcO9i/6qZ60tGr7VvicSnkBBEl9bdNX5jp0jJ00oQSOsstlb0N/f5UN9VbHM+F9i381tAvm74w9C65ERi7LTkuhplyf9D/ozcwPlWBnrp92R089zpr7DtFv23XTQilj72mzGb1Wivz+p0yaxq5pD2yuqed7vA+u47Oup17qELYyAwt6t+Rtgx1pQGyXeJHlfHBTWXKaGWTKjYTx9NlfYxcuO68rLjeheed4G7b59YhK/4WZn9onmWzjvHzrKtYkTR5dd4923GyaLKZWD85t047xkXnSJhEUyIkaRiSRJhFybe83NRSqCnzm7vj7JSqCl9ag08NkDU2TwzDHI226334hvfK4RXblM7c9y7x5xYrS7pSdQCqn+WlsqMVl5//i9EBne2suG173gluxedPAhrJUBW3Fs9L2juI6SWFV+NaeYprOrWDQLAlFSMsEw9rkhClrMXmrIjzi2EZ58bQPDnPrufDz32jGvfZvCiKUsb8696OS9mnNfCGaRXzKZ1d6tpVrSzUmqRIaTfMZO9ugRt9vb4Or2uVpFbH2MWOPvaKpBahlaxWWckEchwsOFFCrLwoGIOhmVfkN9l5vW5i8BN3K8P53nYv9CBPGdLEDt1o+l7KSpMVkmrdwQubGyfCYRoE66jm9i9KFhWL23hVcpb4jNTRmwGfxW8RtrD4rBW44WPDPHobQEO6mEPn1/UA1hZEsrpAugjwsDWP/jIetubYzvLKgHgMRGGZZh5sNkCiLm1jgHbGJ8uQaz6sqVzzqZLMNZ+mIZ75EBS1jfjQnviQirnmk0SRaz5Z0bnmU5DCNZ+qSFzz6QjyzCdCvNn5Ie6JT4Qy13wSRlzzybrGNZ8iY675VF3kmk+XdJ75JKhtdn5Ie+ITJYlrPkmDXPNhUeWaT1Flrvk0EXHNpysaz3wyQpudH/Ke+ERF5JpPhjrXfBgrXPOpUOKaT8OQaz5dV/8PH1K0TfDEo9iPyccrSVQ18UvO8zm0xwEBLAJekNIJoMzNaD+CV9xdh7UGkAttWXt6t+Ez62sSpXEdLf+B/Pg38u+l7eHhYWFPXDDz2QSg/En5sqjZbIJR98z4s9cB36lvUf9rGLXLJw2QPXHyV1xGr2OZl91z8+FZ7Lvt3Hdxk2Y3CBbvE7P2zGYpbaOHGuZPSfuxoij/yBVL7Xf3Ab/Wh/8Aq/BenLckAAA=",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/28a57c1bde08/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > /small/28a57c1bde08/out.txt",
+   "duration_s": 0.017,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2041  write(1</small/28a57c1bde08/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2041  write(1</small/28a57c1bde08/out.txt>, \"line 000293 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2041  write(1</small/28a57c1bde08/out.txt>, \"line 000440 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unable to flush stdout: No space left on device\n",
+   "stderr_bytes": 48,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAJxoK2sC/82Zf2/iNhjH/9+rsJCm0SsQOz+dU+nUhbRDh2CCntqpPUUhca7ZhYTFTml7vfc+J03bAG2vMEBGgjixn+f7sf3YfkRkqEIAyA3xrkm9Jo3DWBq79KrWABe1slBrevnvlKQRaBLw2zQNYxbUL2tRGBPwK9R9wK4I+DcLvW9gnCazGATJDfgnm0wpSK5JWlRHbq3Van1pAHhjBEEwxhibqgeB9AFgcO2mFHyQ9kAbwF/kAimZkpgDEeZJkd+cZDRq3mDd0dXW1GU51sAZdgb93t/3A6d3NDyxj7s9m5et3sA+t63cVRMBuz+w+6eg3k8AzbwrEIQRAUkK/DAlHkvS2715uSgc59+UuH7euxZNWnhbWhlNpSjx3Gj3quvqKQev2rfkw1LIixJK6m83fWGmy5axl6WU0FneUt/Z0O9OdV29+fGcs29pbw39YtMXht4n1xJjtyXH2ZAr9wf9P3oD61MV6Knb593Bc6+5cegV/XZ9PyWUPvaaMpfVay3u9TtlziTxSXvkdI873eE9v45Oup17aEDY4A0dGt6RtgpNvQH4LvGjyvjgpjJltLJJFZsJQbKGEfHgqvOy5HobnreCu2mfG4es+Jub/aF9wmdd055n3dB0BavL8x64nsejyWVy/ejUOe5YZ50D6SqZECnN4pik0ixJv+XlJruLQjfw8SE/parC587gUwNwY/vIsuzRaLPeh294rxxeU5fSmf/eJf5ssbSkK1V7oPpZXCpbWnH5+T8fHf54Mytu0563glvx+ZOARio05I3F84L2FmJ6QeHVuEZPcU0nbhRJMnY1w0Njn0AsJRlrsRtWxPnZsIxza2gfnfLr6fBz36rGPZ8XXdfLmH/d22Ep+7QG3mhaxXxKZxe6dlErC7UmKVLaNTPZu1vgJ18vL+PLWiWpVZBrBoEyDoqkFqGlrBYtZQI5jiZ5SUqcvChZg6GdV+Q3/LxeNTH4ibul4Xyv3Qs9yFOGLHVjP5m8l7JiskRSrdt7YXMTRDjOomgV1bz9i5JFxfw2XpWcpSEjdfRmwPP4LcIWFp+VAjd+NMyjtwEwMuUcOr+uBrCyIFKNOdJ5gIetefSX9bA1T12eV0YkYCCJyzRzb70Bkk1lEwO0NT5VhULzadgQms9QVKH5MEYi8yEo47X40I74kKEJzafIstB8qm4KzacjXWg+Q1eE5jMRFJlPhtp654e8Iz5uJDSfoiGh+VQTC82nq5rQfIYpC81nKqbIfArE650fyo74ZEURmk/BUGg+TTaE5tMNVWg+LCOh+Uwdi8ynIrTe+aHuiE/WZaH5VGgKzadputB8BlSE5sMaFJrPNI3/w4d0vA6efDANp+TjhSJzB19yns+xO44IYAkIooxeAcp8TvsRvOLuMq41gFpoq/jp3UbInK9pkk3raPEP5Me/kX8v2+7v7xftiQ9mIbsCKH9SvixqNptg1D2x/ux1wHcaOjT8Gift8kkD8Cde/orL6nUc+7x7aj88m4Z+O/dd3GT8BsHifSK3Zy7LaLusYeGEtB8rivKPXLHUfncf4Gt9+A8vwn9PtyQAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/154a9f30da73/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > /small/154a9f30da73/out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2046  write(1</small/154a9f30da73/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2046  write(1</small/154a9f30da73/out.txt>, \"line 000293 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)",
+    "2046  write(1</small/154a9f30da73/out.txt>, \"line 000440 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8192) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unable to flush stdout: No space left on device\n",
+   "stderr_bytes": 48,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAJxoK2sC/82Zf2/aOBjH/79XYSGdRlcgdn5nKj31QtpDQzBBp/bUTlFInJJrSHKxU9qte+/npGkboO0KB8hIECf283w/th/bj4gIZQUAfIvdG1yvCeMgEsYOmdQa4KJWFmpNN/9NcBqCJgYfkjSIqF+/rIVBhMHvUPUAnWDwbxa412CcxrMI+PEt+CebJgTENzgtqkOn1mq1vjUAvNV83zWw7BvOGALhI9DBjZMS8FHYA20AfxMLpDjBEQPC1BVCrznNSNi81VVblVuJQ3OsgT3sDPq9v+8Hdu9oeGIdd3sWK5u9gXVumbmrJgJWf2D1T0G9HwOSuRPgByEGcQq8IMUujdO7vXm5MBjn3xQ7Xt67Folb+ra0MpIKYew64e5V19WTDl61b4mHpZAbxgTX3276wkyXLSM3Swkms7ylurOh353qunrz4zln31LeGvrFpi8MvYdvBErvSo6zIVPuD/p/9gbm5yrQU7fPu4PnXjPjwC367Xheigl57DWhDq3XWszrD0Ltaezh9sjuHne6w3t2HZ10O/dQg7DBGtok+I7bMjTUBmC7xM8q44ObypSRyiZVbCa+grGhiQpcdV6WXG/D81ZwN+1z45AVf3OzP7RO2KwryvOsa4oq6fLyvPuO67JocqhYPzq1jzvmWedAmMRTLKRZFOFUmMXpdV5uXnvydWqP7UN2SlWFz+3B5wZgxtaRaVqj0Wa9D9/wXjm8EoeQmffeJf5ssbSkK1V7oPpZXCpbWnH5+T8fHUjezIrbtOet4FZ8/iKgmY4mbiyeF7S3ENMLCq/GtfoU12TqhKGAFNkxfAl6jiYJcUZb9JYWcX42LOPcHFpHp+x6OvzaN6txz+ZFVdUy5l/3dljKPq2BN5pWMZ/S2YWuXdTKQq2Ji5R2zUz2+x3w4qvLy+iyVklqlbFuKJI49oukFqGlrFZdygRyHEVw4xTbeVEwB0Mrr8hv2Hm9amLwC3dLw/leuxd6kKcMWepEXjx9L2XFZImkWrf3wubGiXCUheEqqnn7FyWLivltvCo5SwOK6+jNgGfxW4QtLD4rBW70aJhHbwPoyBBz6Py6GsDKgkjW5kjnAR625tEX82FrThyWV4bYpyCOyjRzb70BEg1pEwO0NT5ZhlzzKbrGNZ8myVzz6TrimQ9BUV+LD+2ID2kK13ySKHLNJ6sG13wqUrnm01SJaz4DQZ75RKisd36IO+JjRlzzSQrimk82dK75VFnhmk8zRK75DMngmU+C+nrnh7QjPlGSuOaTdMg1nyJqXPOpmsw1ny4irvkMVeeZT0ZovfND3hGfqIpc88nQ4JpPUVSu+TQocc2nK5BrPsPQ/g8fUvV18MSDJEjwpwtJ1KH8Lef5GjnjEAMaAz/MyAQQ6jHaT+AVd5dRrQHkQlvWn95tBNS+SuMsqaPFP5Af/0b+o2y7v79ftMcemAV0AlD+pHxZ1Gw2wah7Yv7V64AfJLBJcBXF7fJJA7Anbv6Ky+x1bOu8e2o9PEsCr537Lm4ydoNg8T6R2VOHZqSNHmpoMMXtx4qi/DNXLLXf3QfltT78B81xOxu3JAAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:22:20Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > out.txt",
+   "duration_s": 0.017,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "perl -e 'printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $_) for 0..4999' > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "perl app.pl > out.txt   (app.pl prints with printf)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "perl -> /usr/bin/perl",
+ "promise": "printf writes each line to standard output.",
+ "promise_url": "https://perldoc.perl.org/functions/printf",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:20Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "perl",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "v5.40.4"
+}
