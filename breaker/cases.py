@@ -41,8 +41,10 @@ class Cure:
 class Case:
     def __init__(self, id, tool, family, command, promise, promise_url, fault,
                  checker, setup, version, cures=(), time_limit=60, notes="",
-                 out="out", programs=None, label=None):
+                 out="out", programs=None, label=None, shell="bash", prepare=None):
         self._programs = programs
+        self.shell = shell
+        self.prepare = prepare
         self.label = label
         self.id = id
         self.tool = tool

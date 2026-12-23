@@ -17,10 +17,11 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import core  # noqa: E402
-from cases import BY_ID, CASES  # noqa: E402
+from registry import BY_ID, CASES  # noqa: E402
 from server import LocalServer  # noqa: E402
 
 WORKROOT = os.path.expanduser("~/work")
+CACHE = os.path.expanduser("~/cache")
 
 
 class Ctx:
@@ -34,6 +35,7 @@ class Ctx:
         self.inject = None
         self.fault_on = False
         self.expected = None
+        self.cache = CACHE
 
     def path(self, var):
         p = self.vars[var]
@@ -53,7 +55,8 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             case.fault.apply(ctx)
         command = ctx.render(command_template or case.command)
-        run = core.run_traced(command, ctx.dir, inject=ctx.inject, time_limit=case.time_limit)
+        run = core.run_traced(command, ctx.dir, inject=ctx.inject, time_limit=case.time_limit,
+                              shell=case.shell)
         done, detail = case.checker(ctx, run)
         result = {k: v for k, v in run.items() if not k.startswith("_")}
         result["exit_agrees"] = run["strace_exit"] == run["exit_code"]
@@ -95,6 +98,10 @@ def run_case(case, server, repeats=None):
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "status": "ok", "problems": [],
     }
+    if case.prepare:
+        # Done once per case, outside every run folder (for example: compile a program).
+        record["prepared"] = case.prepare(CACHE)
+    record["shell"] = case.shell
     # Rule 1: good runs first. Rule 2: the checker can say no, after every good run.
     good = [one_run(case, server, False, damage_check=True) for _ in range(n)]
     record["good_runs"] = good
@@ -151,6 +158,7 @@ def main():
         print("refusing to run as root (METHOD.md rule 8)", file=sys.stderr)
         return 2
     os.makedirs(WORKROOT, exist_ok=True)
+    os.makedirs(CACHE, exist_ok=True)
     selected = CASES if args.all else [BY_ID[i] for i in args.ids]
     env = core.environment()
     recorder = core.recorder_selftest(WORKROOT)

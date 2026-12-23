@@ -44,6 +44,15 @@ def shown(rec):
     return rec.get("command", "").replace("{out}", out).replace("{url}", "URL")
 
 
+TIMING_FAULTS = ("http-cut", "http-cut-no-length")
+
+
+def enough_repeats(rec):
+    """METHOD.md rule 5: at least 5 runs, at least 30 when timing can play a part."""
+    need = 30 if rec.get("fault", {}).get("id") in TIMING_FAULTS else 5
+    return len(rec.get("fault_runs", [])) >= need and len(rec.get("good_runs", [])) >= 5
+
+
 def entry(env, rec, notes):
     counts = rec.get("verdict_counts", {})
     valid = sum(n for v, n in counts.items() if v != "Not a test")
@@ -102,11 +111,15 @@ def entry(env, rec, notes):
 def build():
     notes = json.load(open(NOTES)) if os.path.exists(NOTES) else {}
     entries = []
+    skipped = []
     for env in sorted(os.listdir(RAW)) if os.path.isdir(RAW) else []:
         d = os.path.join(RAW, env)
         for name in sorted(os.listdir(d)):
             if name.endswith(".json"):
                 rec = json.load(open(os.path.join(d, name)))
+                if rec.get("status") == "ok" and not enough_repeats(rec):
+                    skipped.append("%s/%s" % (env, rec["case"]))
+                    continue
                 entries.append(entry(env, rec, notes))
     order = {v: i for i, v in enumerate(SEVERITY + ["Not a test", "Broken test"])}
     entries.sort(key=lambda x: (order.get(x["result"], 99), -x["lies"], x["id"], x["env"]))
@@ -123,6 +136,8 @@ def build():
         "cures_tested": sum(len(x["cures"]) for x in entries),
         "cures_working": sum(1 for x in entries for c in x["cures"] if c["works"]),
     }
+    if skipped:
+        print("not published (too few repeats, a trial run?): %s" % ", ".join(skipped), file=sys.stderr)
     doc = {"about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
            "schema": "data/schema.json", "summary": summary, "entries": entries}
     with open(os.path.join(ROOT, "data", "commands.json"), "w") as f:

@@ -92,8 +92,20 @@ class DiskFull(Fault):
         ctx.notes["free_bytes_before_run"] = st.f_bavail * st.f_frsize
 
     def proof(self, ctx, run):
-        lines = _lines(run["_trace"], r"^\d+\s+\w+\(.*" + re.escape(SMALL_DISK + "/" + ctx.token) + r".*= -1 ENOSPC.*$")
-        return bool(lines), ["free bytes before run: %s" % ctx.notes.get("free_bytes_before_run")] + lines[:3]
+        where = re.escape(SMALL_DISK + "/" + ctx.token)
+        lines = _lines(run["_trace"], r"^\d+\s+\w+\(.*" + where + r".*= -1 ENOSPC.*$")
+        st = os.statvfs(SMALL_DISK)
+        free_after = st.f_bavail * st.f_frsize
+        ev = ["free bytes before run: %s, after: %d" % (ctx.notes.get("free_bytes_before_run"), free_after)]
+        if lines:
+            return True, ev + lines[:3]
+        # Some programs stop after a short write (the kernel wrote fewer bytes than asked,
+        # because the disk ran out) and never make the call that would return ENOSPC.
+        # Then the proof is: the disk is full after the run, and the program wrote there.
+        wrote = _lines(run["_trace"], r"^\d+\s+(write|pwrite64|writev)\(\d+<" + where + r"[^>]*>.*= \d+.*$")
+        if free_after < 4096 and wrote:
+            return True, ev + ["no ENOSPC call; the disk was full after the run"] + wrote[-1:]
+        return False, ev
 
     def cleanup(self, ctx):
         if getattr(ctx, "filler", None) and os.path.exists(ctx.filler):
@@ -182,3 +194,78 @@ class Inject(Fault):
     def proof(self, ctx, run):
         lines = _lines(run["_trace"], r"^.*\(INJECTED\)$")
         return bool(lines), lines[:3]
+
+
+class ReadOnlyDir(Fault):
+    """The output folder exists, but the user may not write in it."""
+    id = "read-only-dir"
+    description = "The output folder exists but is read-only for this user."
+
+    def apply(self, ctx):
+        d = os.path.join(ctx.dir, "ro")
+        os.mkdir(d)
+        ctx.vars["out"] = os.path.join(d, os.path.basename(ctx.vars["out"]))
+        ctx.vars["outdir"] = d
+        os.chmod(d, 0o555)
+        ctx.notes["folder_mode"] = oct(os.stat(d).st_mode & 0o777)
+
+    def proof(self, ctx, run):
+        lines = _lines(run["_trace"], r"^\d+\s+\w+\(.*/ro\b.*= -1 (EACCES|EPERM|EROFS).*$")
+        return bool(lines), ["folder mode: %s" % ctx.notes.get("folder_mode")] + lines[:3]
+
+
+class InputDamaged(Fault):
+    """The input file is cut in half, or has one byte changed in the middle."""
+
+    def __init__(self, name, how="cut"):
+        self.name, self.how = name, how
+        self.id = "input-cut" if how == "cut" else "input-byte-changed"
+        self.description = ("The input file %s is cut off in the middle." % name if how == "cut"
+                            else "One byte in the middle of the input file %s is changed." % name)
+
+    def apply(self, ctx):
+        p = os.path.join(ctx.dir, self.name)
+        with open(p, "rb") as f:
+            data = f.read()
+        if self.how == "cut":
+            new = data[: len(data) // 2]
+        else:
+            i = len(data) // 2
+            new = data[:i] + bytes([data[i] ^ 0x55]) + data[i + 1:]
+        with open(p, "wb") as f:
+            f.write(new)
+        import hashlib
+        ctx.notes["input"] = {"name": self.name, "size_before": len(data), "size_after": len(new),
+                              "sha256_before": hashlib.sha256(data).hexdigest()[:16],
+                              "sha256_after": hashlib.sha256(new).hexdigest()[:16]}
+
+    def proof(self, ctx, run):
+        n = ctx.notes.get("input", {})
+        changed = n and n["sha256_before"] != n["sha256_after"]
+        opened = _lines(run["_trace"], r'^\d+\s+\w+\(.*' + re.escape(self.name) + r'.*= \d+.*$')
+        return bool(changed and opened), ["input changed: %s" % n] + opened[:2]
+
+
+class Arranged(Fault):
+    """A fault that is put in place by the case itself (a bad SQL line, misnamed tests).
+
+    Proof: `verify(ctx)` checks, just before the run, that the fault is in
+    place, and the trace shows the tested program opened the file.
+    """
+
+    def __init__(self, id, description, arrange, verify, opened=None):
+        self.id, self.description = id, description
+        self.arrange, self.verify, self.opened = arrange, verify, opened
+
+    def apply(self, ctx):
+        self.arrange(ctx)
+        ctx.notes["arranged"] = self.verify(ctx)
+
+    def proof(self, ctx, run):
+        ok, what = ctx.notes.get("arranged", (False, "not checked"))
+        ev = ["arranged: %s" % what]
+        if self.opened:
+            lines = _lines(run["_trace"], r'^\d+\s+\w+\(.*' + re.escape(self.opened) + r'.*= \d+.*$')
+            ev += lines[:2]
+            ok = ok and bool(lines)
+        return ok, ev

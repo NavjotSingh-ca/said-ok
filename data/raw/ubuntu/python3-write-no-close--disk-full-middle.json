@@ -1,0 +1,146 @@
+{
+ "case": "python3-write-no-close--disk-full-middle",
+ "command": "python3 -c \"f = open('{out}', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "b804a4b+changes",
+  "busybox": "none",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:46d7e5c7924e7933ac4d7026ad0e410c2924aaf018d2843d5ca1d60579e42b84",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/4a4e6830d6b4/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"f = open('/small/4a4e6830d6b4/out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.048,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192",
+    "2110  write(3</small/4a4e6830d6b4/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2110  write(3</small/4a4e6830d6b4/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)",
+    "2110  write(3</small/4a4e6830d6b4/out.txt>, \"quick brown fox jumps over the lazy dog\\n\", 40) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T04:31:51Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"f = open('out.txt', 'w')\nfor i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.047,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "python3 app.py   (app.py opens out.txt and writes, but never closes it)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.12",
+ "promise": "f.write writes each line to the file.",
+ "promise_url": "https://docs.python.org/3/library/io.html#io.TextIOBase.write",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 1,
+ "shell": "bash",
+ "started": "2026-12-23T04:31:51Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 1
+ },
+ "version": "Python 3.12.3"
+}
