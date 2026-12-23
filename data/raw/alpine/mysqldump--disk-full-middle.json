@@ -1,0 +1,422 @@
+{
+ "case": "mysqldump--disk-full-middle",
+ "command": "mysqldump {db} > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "the dump holds 388 of 1500 items and 0 of 500 orders",
+    "done": false
+   },
+   "command": "mysqldump run_8c482e973653 > /small/8c482e973653/dump.sql",
+   "duration_s": 0.106,
+   "exit_agrees": true,
+   "exit_code": 5,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "3258  writev(1</small/8c482e973653/dump.sql>, [{iov_base=\"9'),\\n(390,'item 390'),\\n(391,'item 391'),\\n(392,'item 392'),\\n(393,\"..., iov_len=201}, {iov_base=\",\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "3258  writev(1</small/8c482e973653/dump.sql>, [{iov_base=\"(401,'item 401')\", iov_len=16}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump: Got errno 28 on write\n",
+   "stderr_bytes": 145,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 5,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds 388 of 1500 items and 0 of 500 orders",
+    "done": false
+   },
+   "command": "mysqldump run_c8e3b6649b91 > /small/c8e3b6649b91/dump.sql",
+   "duration_s": 0.091,
+   "exit_agrees": true,
+   "exit_code": 5,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "3263  writev(1</small/c8e3b6649b91/dump.sql>, [{iov_base=\"9'),\\n(390,'item 390'),\\n(391,'item 391'),\\n(392,'item 392'),\\n(393,\"..., iov_len=201}, {iov_base=\",\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "3263  writev(1</small/c8e3b6649b91/dump.sql>, [{iov_base=\"(401,'item 401')\", iov_len=16}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump: Got errno 28 on write\n",
+   "stderr_bytes": 145,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 5,
+   "strace_gz_b64": "H4sIAIpoK2sC/+1a63PaOBD/fn+FypdCArblt3shdynQHFMKN4RO00k6rrFF4qkfnGXy6ON/PwlsYxvjEBLIh7vMJMjrffx2tZJ2RQRe5gFAd8i8QdUKO7Y9dmzg60odXFSiQaVh0r/uPf7HsWbuFAQzTzdVJIxlWdTGGgTHgMWu4ThsmspSXobIVL7UAXenTCbIQLIAFcQB9gBADtwYAQYHbA00AfebMAfiT5FHYKDQZB2r4c6w07hTZV0WmakRUjADfdge9Huffw703snwtPOu2+uQcas36Jx3WlRVA4JOf9Dpj0C17wM8M6/BxHYQ8ANg2QEyQz+4r2XNOfaY/gbIsBzbQwz2GXVXtmY4YB3fNJz9W93WnnC0Vp7hjyNDpuNjVC1nLZjpiNMzZwFG+JZyynsL/f6sbmsvG8+MPCOVhT7PWhB6C92wYXgf4fg0JJb7g/7b3qD1Pg0ocfu8O1h6TYRtc+63YVkBwjj2GodGWK0wROsPHOqub6Hmmd591+4Of5LPs9Nu+yencFydMOrY/o6aIqfJdcAwzK80xoWa1JTh1Na02E00bqxxkwn32HlZUb0LzTuB+9w6nx1kSl9m9oedUzLrkrScdUWSBVVcnfeJYZokm4yQr56M9Hft1qf2EXvtu4glp46HAvbWD77RccNWpqaDFf6YnE1pw+f64H0dEOHOSavVOTt7Xu3DEu2pw2tqYHxrbbrElxIrSzr1qgbSP/mlsqMVl5z62RRB6HmW3U7U7w54XvEDSS6qKs+L6rNleRGEHaR7kZm1eS8keV9WAtKF8GkYLYTWsHMyIp+j4cd+K70wyEzJshwtihJ1x5HhZJWU8aaRJnVukYsXlfRTJV/lxmWsJo8nnKyY3KKMFVbKWGG/ZayQr6UwduipL+zKzEoZtReDW5jKVkSx6EryFPHUUlvsSoDN4H4a+vuN8b5sbmctG8WUdFmw02y1tcH+Thng3uK8B3OPNpQN20KQEaLWa01wU1y19ZmMQ8s8PNxB+1O2W+zJ5nbWcvvBUprhGKF878jzrs/pK9PU8X7zek8mtzKWjeNSuCzaKa5Mft8GdohuqvzR1J6iNxcCFBT+C6lqLn7Y/o1OinjUrBBQ9MFBXpP7RYq45Zt0ARCzaL/Iwc9TnNqz2HgDUu/4RDn/LMrbaEpmxwiRBaaBfxUYLvAMFzGgG4Jb23HAGIEAuf4NYbA9YIDJLJwFlOYgoqBeIZXqUjnkuAQfGT8Lwksv9Q4u1UfKo2KbVk7uPWN6k8IqWxbFZZUtCEKuws5WYImejXuxhcTxOlWMxT6ojYxIA9ZpjQbDz1SzeJRRkE3t/Mvaap9XFBqCwzUC27DGDYyCGxRsFi/I8ZsEbJ32h6OYc6dATan7RfxppJneOJqqwt44HzOytpfJsOgJVY1XxirkHrvnRXrTvRSzcb5qa6NfrG+jvC0QXdk/i3hqhQGbt9HXRoDiyWBN8oRRiNmuZ6E75s51HvaUF3kNrnV2Qxsbnx8P6So8Th4UWrNGaG7apLl+zLYSyxwXJXLysnjxp01jh6WPtFlZnyBpu1mBYvM5nlxamD5JGjMk3Ng3v6GQbPsir4h02/+BDX1iuLZz3zx5p3/sd89JApDemXa6zQobulMWG7blf2vMVyBDFVTImQAXq26NgyYKQmaK3BLvxKMMN2ZNo0EH9sSmJyBmzCAs3GjKJWrF20ciVHTPlrv2Wb1fK3YQb3uMJArK/UvnUrlTLCdB1bAmGsNl9kZLU7fdG/8P2n8+aNtdiIsrF+J5s2UX4ssCFZbfC25asLIHH15p85/LywZAnjEmUxheI4ANzxr7d4DODzhgQaayFZelrQifgKvRAB/o4dR+C+bfvUOOgVoDQkZkoNiIXtXBhORUz/Zmd6C6uGisXXqNBv0FKyW9kPVvfhvbAaOTt70O+EoQuvgrqF56gDxYX0mXEFYhrIH+YAT6H3u9+vwNbSq+0ptPemLmLMjysqqHsvYE53+/9NiDVyIHOQjOOiNAjRlmiAKdHNK66djIC4mVP7FB+hndxDHpgCWSUQDy7kMp635VEuqvqddAEl7X0r2JmOp9+Ke4QUJWlcTYivi6NidIMUGKCHJMkCOCEhMUAiznBi9m3ahnso9PQ5efAJ1MfQyLjBa4IFQSkhKT1ISkxiRtQXox5Eo8sWQUYVLEhCTGJCkhSTFJflnkvMBFmMhogYkXYEKCMYlPSHxMEl4YuRqnBhlFmFQ1IakxSUtIWkTSuJdFLohxapDRApMgSglJiklyQpJjkvI05CovPAF4FD8hjh8go5gEExKMSXxC4mOSkLv04Tm4GfBFeXP2d2tR3kwNEwEHTULge9G/h9QecWOUXL29Aad+CFAQeD7JD6psLp4BIWTPsPm5lDq/Y4TCUyJbJedOFC0yyh4N8kbmNw9Q3IrlmqvCogrd2aF+FfizaVXKVkBL3j8i3sPDwzk/ssCtHV4DiVKiL4cbpDY46562/uq1SZlpk4LyyvObEYWUmLZu0sKz1WvrnfPuqLOgTW2rSXXPH2bkgRQU3PyBVrAz3JQWb0LbRU1IvyHlGHJ60y9II67VF78olgjVxt7x67z7F2VsiWTSKAAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds 388 of 1500 items and 0 of 500 orders",
+    "done": false
+   },
+   "command": "mysqldump run_3031ae666bc7 > /small/3031ae666bc7/dump.sql",
+   "duration_s": 0.103,
+   "exit_agrees": true,
+   "exit_code": 5,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "3268  writev(1</small/3031ae666bc7/dump.sql>, [{iov_base=\"9'),\\n(390,'item 390'),\\n(391,'item 391'),\\n(392,'item 392'),\\n(393,\"..., iov_len=201}, {iov_base=\",\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "3268  writev(1</small/3031ae666bc7/dump.sql>, [{iov_base=\"(401,'item 401')\", iov_len=16}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump: Got errno 28 on write\n",
+   "stderr_bytes": 145,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 5,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds 388 of 1500 items and 0 of 500 orders",
+    "done": false
+   },
+   "command": "mysqldump run_b6d1027a927d > /small/b6d1027a927d/dump.sql",
+   "duration_s": 0.111,
+   "exit_agrees": true,
+   "exit_code": 5,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "3273  writev(1</small/b6d1027a927d/dump.sql>, [{iov_base=\"9'),\\n(390,'item 390'),\\n(391,'item 391'),\\n(392,'item 392'),\\n(393,\"..., iov_len=201}, {iov_base=\",\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "3273  writev(1</small/b6d1027a927d/dump.sql>, [{iov_base=\"(401,'item 401')\", iov_len=16}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump: Got errno 28 on write\n",
+   "stderr_bytes": 145,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 5,
+   "strace_gz_b64": "H4sIAIpoK2sC/+1a63PaOBD/fn+FypdCArblt3shdynQHFMKN4RO00k6rrFF4qkfnGXyaJv//SSwjW2MQ0igH+4ykyCv9/Hb1UraFRF4hQcA3SHzBlUr7Nj22LGBryt1cFGJBpWGSf+69/gfx5q5UxDMPH0sW5DjFUPjFQscAxa7huOwaSpLeRkiU/lSB9ydMpmYkqqI4pjjAHsAIAdujACDA7YGmoD7TZgD8afIIzBQaLKO1XBn2GncqbIui8zUCCmYgT5sD/q9zz8Heu9keNp51+11yLjVG3TOOy2qqgFBpz/o9Eeg2vcBnpnXYGI7CPgBsOwAmaEf3Ney5hx7TH8DZFiO7SEG+4y6K1szHLCObxrO/q1ua084WivP8MeRIdPxMaqWsxbMdMTpmbMAI3xLOeW9hX5/Vre1l41nRp6RykKfZy0IvYVu2DC8j3B8GhLL/UH/bW/Qep8GlLh93h0svSbCtjn327CsAGEce41DI6xWGKL1Bw5117dQ80zvvmt3hz/J59lpt/2TUziuThh1bH9HTZHT5DpgGOYhjXGhJjVlOLU1zXeTiaqJsqpq3FPnZUX1LjTvBO5L63xxkCl9mdkfdk7JrEvSctYVSRZUcXXeJ4ZpkmwyQr56MtLftVuf2kfste8ilpw6HgrYWz/4RseNyTfvynY0eEzOprThc33wvg6IcOek1eqcnb2s9mGJ9tThNTUwvrU2XeJLiZUlnXpVA+mf/FLZ0YpLTv1siijqyyy7najfHfC84keSXFRVnhfVF8vyIgg7SPciM2vzXkjyvqwEpAvh0zBaCK1h52REPkfDj/1WemGQmZJlOVoUJeqOI8PJKinjTSNN6twiFy8q6adKvsqNy1jD0jRTVsyojBVWylhhv2WskK+lMHboqS/sysxKGbUXg1uYylZEsehK8hTx1FJb7EqAzeB+Gvr7jfG+bG5nLRvFlHRZsNNstbXB/k4Z4N7ivAdzTzaUDdtCkBGi1mtNcFNctfWZjEPLPDzcQftTtlvsyeZ21nL7wVKa4RihfO/I867P6SvT1PF+83pPJrcylo3jUrgs2imuTH7fBnaIbqr80dSeojcXAhRU7gupai5+2P6NTop41KwQUPTBQV6TeyBF3PJNugCIWbQHcvDzFKf2IjbegNQ7PlHOv4jyNpqS2TFCZIFp4F8Fhgs8w0UM6Ibg1nYcMEYgQK5/QxhsDxhgMgtnAaU5iCioV0ilulQOOS7BR8YvgvDSS72DS/WR8qjYppWTe8+Y3qSwypZFcVllC4KQq7CzFViiZ+NebCFxvE4VY7GPaiMj0oB1WqPB8DPVLB5lFGRTO/+yttrnFYWG4HCNwDascQOj4AYFm8WLVLSbBGyd9sejmHOnQE2p+0X8aaSZ3jiaqsLeOB8zsraXybDoCS2RkyfamHvqnhfpTfdSzMb5qq2NfrG+jfK2QHRl/yziqRUGbN5GXxsBiieDNckTRiFmu56F7pg713ncU17kNbjW2Q1tbHx+PKar8Dh5VGjNGqG5aZPm+inbSixzXJTIycvixZ82jR2WPtJmZX2CpO1mBYrN53hyaWH6JGnMkHBj3/yGQrLtiwKv0m3/Bzb0ieHazn3z5J3+sd89JwlAemfa6TYrbOhOWWzYlv+tMV+BDFVQIWcChFxtvYMmCkJmitwS78SjDDdmTaNBB/bEpicgZswgLNxoyiVqxdtHIlR0z5a79lm9Xyt2EG97jCQKyv1L51K5UywnQdWwJhrDpfdGBY75bffG/4P2nw/adhfi4sqFeN5s2YX4skCF5feCmxas7MGHV9r85/KyAZBnjMkUhtcIYMOzxv4doPMDDliQqWzFZWkrwmfgajTAB3o4td+C+XfvkGOg1oCQERkoNqJXdTAhOdWzvdkdqC4uGmuXXqNBf8FKSS9k/ZvfxnbA6ORtrwO+EoQu/gqqlx4gD9ZX0iWEVQhroD8Ygf7HXq8+f0Obiq/05pOemDkLsrys6qGsPcP53y899uCVyEEOgrPOCFBjhhmiQCeHtG46NvJCYuVPbJB+RjdxTDpgiWQUgLz7UMq6X5WE+mvqNZCE17V0byKmeh/+OW6QkFUlMbYivq7NCVJMkCKCHBPkiKDEBIUAy7nBi1k36pns49PQ5WdAJ1MfwyKjBS4IlYSkxCQ1IakxSVuQfhlyJZ5YMoowKWJCEmOSlJCkmCT/WuS8wEWYyGiBiRdgQoIxiU9IfEwSfjFyNU4NMoowqWpCUmOSlpC0iKRxvxa5IMapQUYLTIIoJSQpJskJSY5JyvOQq7zwDOBR/IQ4foCMYhJMSDAm8QmJj0lC7tKH5+BmwBflzdnfrUV5MzVMBBw0CYHvRf8eUnvCjVFy9fYGnPohQEHg+SQ/qLK5eAaEkD3D5udS6vyOEQrPiWyVnDtRtMgoezTIG5nfPEBxK5ZrrgqLKnRnh/pV4M+mVSlbAS15/4h4Dw8P5/zIArd2eA0kSom+HG6Q2uCse9r6q9cmZaZNCsorz29GFFJi2rpJC89Wr613zrujzoI2ta0m1T1/mJEHUlBw8wdawc5wU1q8CW0XNSH9hpRjyOlNvyCNuFZfPFAsEaqNvePXefcvWj7mCNIoAAA=",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds 388 of 1500 items and 0 of 500 orders",
+    "done": false
+   },
+   "command": "mysqldump run_ec56a1bdda12 > /small/ec56a1bdda12/dump.sql",
+   "duration_s": 0.117,
+   "exit_agrees": true,
+   "exit_code": 5,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "3278  writev(1</small/ec56a1bdda12/dump.sql>, [{iov_base=\"9'),\\n(390,'item 390'),\\n(391,'item 391'),\\n(392,'item 392'),\\n(393,\"..., iov_len=201}, {iov_base=\",\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "3278  writev(1</small/ec56a1bdda12/dump.sql>, [{iov_base=\"(401,'item 401')\", iov_len=16}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump: Got errno 28 on write\n",
+   "stderr_bytes": 145,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 5,
+   "strace_gz_b64": "H4sIAItoK2sC/+0aa3PaSPL7/YpZvgRskDR6IeWM7xwgPmpZuMKk4q14S5FHQ6yNHpxG2HiT/PebEZKQhJAxNuTDHVWYUU+/p2e6e2RJbLcBwEuM7nG9xt/aHn9rkrtaE3yqxYNaC7G/7iP5j2Mt3DkIFp6BkaKa8NayTCiCc8AT13QcPgvlGS5HaWp/NIGwbM9m1kyX25aCBMCfACiAezMg4IRvgA4Q/iZFivhz7FE1cIh4x2q5C+K0lppqqDI3N0OmzNiY9Maj4e/fx8bwYnLZfz8Y9um4Oxz3r/tdxqoFQX807o+moD7yAVmgOzCzHQz8AFh2gFHoB4+NvDjHvmXfAJuWY3uYIz6nHUrWggS84yPTOb7UfeVJZ1vpOfE8FoQcn+B6NWrJSseYHloEBJMHhqkezfXHk7qvvLw/c/ScUuX6ImqJ6y18z4fhY6zHxwmVPBqP3g3H3V+zCqVmXw/Ga6spsY0iu03LCjAhidUkNMN6jaNcv5HQcH0Ld66MwfveYPKd/l5dDnrfhbYgNCmiQey/cEcWdLUJOI77kdVxxSazZCRzNEWnyUxXZ6oMsfDcddlgfQjOB1H3tXm+upIZfrnVn/Qv6aorynrV24oqafLmus9MhGg0maFYv5ga73vdj70z/s53MU+zjocD/sEPvrJx6/Gr2l568M9zmpuygq+N8a9NQIn7F91u/+rqdblPKrhnktfcJOTB2nWLryk2tnRmqgGyn+JWOdCOS7N+PkQE63W23UHYH07xIuMnglzWNFGUtVeL8jIVDhDuZWK2xr2Wxn1VCcg2wsdJvBG6k/7FlP5OJx9G3ezGoCulqmq8KSrYnceC011ShZvVNK1zy0z8VMs+1YpVblLGtnUIFawjYVXGShtlrHbcMlYr1lKEOCzrS4cSs1FGHUXgHqLyFVFCuhE8ZTiNzBG74WAUPM5D/7g+PpbM/aTlvZihrnJ2Fq2x1dl/MQR4ND8fQdyzBeXdtiLkpLj12uLcDFZjeyST0EKnpwdof6pOiyPJ3E9a4TxYU3MCJ1WfHUXc7TH9BSGDHDeujyRyL2F5P66Jq7ydwcrF90Ngh/i+Lp7N7Tl++0mSRE34g1Y1n77Z/r1Bi3jcqVGl2IODvY7wgxZx65lsAZCg6D9o4heZnvqryHgLMnNiylx8FeY9PKerY4bYAvPA/xKYLvBMF3NgEIIH23HALQYBdv17imB7wASzRbgIGMzBlEGzRivVNXMoCKl+dPwqGt54mTm4Zh8zj4ttVjm5jxzyZqVVtirL6ypbkqRChZ2vwFI+O/diK4rzbaw4i3+SGx3RBqzfnY4nvzPO8lmOQT60i5ONzT6vzDVUD9cMbNO6bREc3ONgN39BQdzFYdu4P+3FgjklbCrNL8PPaprrjeOlKu2Niz6je3sdDFFPiAWRNoQICc8982K+2V6K2zle9a3eL+e3U9yWkG6cn2U4jVKHRW30nRngZDF4RJ8IDgk/8Cy85Jau87SloizqcKuxO8rYOX88xas0nTxJtGWPsNi0aXP9nGMloTkvC+R0snzzZ0UTh2ePrFnZHiBZuXmCcvEFnEJYIJ8GDQopNvHRVxyujn2JHfvfiGnMTNd2HjsX740Po8E1DQDaO7NOt1PjQ3fOE9O2/K+taAdyjEGN5gQIhcZ2AxEOQm6O3Qrr5LMcNuGR2WIDe2azDEg4FISlB001RaP8+EiJyu7ZCtc+m/dr5QaSfdNIyqDavmwsVRvFCwrUTGumc0LubBSxtO/Z+H+n/c87bb8LcXnjQrwotupCfF2gwup7wV0LVv7kt1/06HNz0wLYM2/pEoZ3GBDTs279JWDrA054kKts5XVpK8MX6NVqgd9Ycuq9A9G7dyhwUG9ByMkclFvxVBPMaEwNbW+xBPXVRWPjxmu12BdslPRS3r7oNrYPphfvhn3wmWroks+gfuMB+mB9pl1CWIewAUbjKRh9GA6b0QxrKj6zm0+WMQsSVHVd1UNVf4Hxf7/x+JNfZAEKEFz1p4AJM1GIA4MmaQM5NvZCKuWfxKT9jIFIAjrhKWXsgKL5UMmbX1ek5htmNVCkN41sbyJneh/xJWZQl9UVOZEiv2lEACUBKDFATQBqDGgngDZVrGCGKOfNaOaiT8yqrr5Adbr0iVp0tNILwnYKaicgLQVpCUhfgX6a5u1kYeko1qktpyA5ASkpSElA6s/VXJSEWCc6WukkSjAFwQQkpiAxAUk/WXMtCQ06inXStBSkJSA9BekxSBd+ruaSnIQGHa10kmQlBSkJSE1BagJqv0xzTZReoHjsPynxH6CjBARTEExAYgoSE5BUuPQRBbib4qvy5urf3VV5MzcRBg6ehcD34n8PaTzjxii9ensLLv0Q4CDwfBofjFlEnlNCyuewKC9l8neiofQSz9Zp3om9RUf51KDuJH53ByWtWKG5Ki2q8NIOjS+Bv5jXlXwFtMb9R4x7enoa4WMLPNjhHVAYJH453KK1wdXgsvuvYY+WmTYtKL94fieG0BLTNhArPLvDntG/Hkz7K9jctjqMd/SwoA+0oBCiB1bBLkhHWc2Etos7kL0hFTiavdkL0hiLTYjxhBhN/GC6xFrtbF17m3X/BSWQ24TSKAAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:22:03Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump holds 978 of 1500 items and 0 of 500 orders",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysqldump run_04338970544e > dump.sql",
+   "duration_s": 0.172,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\n",
+   "stderr_bytes": 112,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump holds 978 of 1500 items and 0 of 500 orders",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysqldump run_163c440ba38b > dump.sql",
+   "duration_s": 0.118,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\n",
+   "stderr_bytes": 112,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump holds 978 of 1500 items and 0 of 500 orders",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysqldump run_238609dff872 > dump.sql",
+   "duration_s": 0.106,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\n",
+   "stderr_bytes": 112,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump holds 978 of 1500 items and 0 of 500 orders",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysqldump run_ac2a5bb6bfdf > dump.sql",
+   "duration_s": 0.098,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\n",
+   "stderr_bytes": 112,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump holds 978 of 1500 items and 0 of 500 orders",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysqldump run_e4d870a6e9fc > dump.sql",
+   "duration_s": 0.103,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\n",
+   "stderr_bytes": 112,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "dump.sql",
+ "problems": [],
+ "programs": "mysqldump -> /usr/bin/mariadb-dump",
+ "promise": "mysqldump writes a dump of the database to standard output.",
+ "promise_url": "https://mariadb.com/kb/en/mariadb-dump/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:21:59Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mysqldump",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "mysqldump: Deprecated program name. It will be removed in a future release, use '/usr/bin/mariadb-dump' instead\nmysqldump from 11.4.14-MariaDB, client 10.19 for Linux (x86_64)"
+}
