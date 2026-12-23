@@ -403,7 +403,8 @@ export const PROGRAMS = {
   "pigz-c--disk-full-middle"
  ],
  "pnpm": [
-  "pnpm-install--http-404"
+  "pnpm-install--http-404",
+  "pnpm-install--http-500"
  ],
  "pr": [
   "pr-t--dev-full",
