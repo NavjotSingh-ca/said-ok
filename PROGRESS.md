@@ -20,8 +20,7 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Now
 
-- macOS full-disk cases: run again with the fixed disk filler (GitHub run 51433920081, dispatched 2026-12-23 20:44 UTC). Until one works, no macOS full-disk result is published.
-- Tesseract on Alpine: run again with the English data and ImageMagick added to the image.
+- macOS full-disk cases are "not applicable": HFS+, FAT and APFS RAM disks were tried, and none gave a full disk that could be made and proven (METHOD.md). The FAT results are held back, not published.
 - GitHub Pages is on (2026-12-23). Another Claude added the "Works well with" section and marketplace entries for the owner's other projects (commits bb8cf1f and a394d82). Pull before you go on.
 
 ## Next

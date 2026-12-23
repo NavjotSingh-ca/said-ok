@@ -21,7 +21,7 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 
 ## What is weak
 
-- macOS: only server errors, cut downloads and failing steps so far; the full-disk cases broke three times there (see METHOD.md).
+- macOS: only server errors, cut downloads and failing steps; we found no way to make and prove a full disk there (see METHOD.md).
 - Docker, LibreOffice and Tesseract are new and tested on fewer systems than the rest.
 - The sweep shows that some "honest" results lie under other faults (AUDIT.md section 13).
 - No person has reviewed the work yet; the second check was another Claude.
