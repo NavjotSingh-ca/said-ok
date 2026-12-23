@@ -172,6 +172,7 @@ NODE = "https://nodejs.org/api/console.html#consolelogdata-args"
 PY = "https://docs.python.org/3/library/functions.html#print"
 
 NODE_PRINT = "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}"
+NODE_WRITE = "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}"
 PY_PRINT = "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}"
 
 CASES = [
@@ -257,13 +258,15 @@ CASES = [
          NODE_PRINT,
          "console.log prints each line to standard output.", NODE,
          F.DevFull(), C.OutputEquals(), expect(TEXT), "node --version",
-         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check")],
+         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check"),
+                Cure(NODE_WRITE, "use process.stdout.write instead of console.log")],
          out="out.txt"),
     Case("node-console-log--disk-full-middle", "node", "languages",
          NODE_PRINT,
          "console.log prints each line to standard output.", NODE,
          F.DiskFull(8192), C.OutputEquals(), expect(TEXT), "node --version",
-         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check")],
+         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check"),
+                Cure(NODE_WRITE, "use process.stdout.write instead of console.log")],
          out="out.txt"),
     Case("python3-print--dev-full", "python3", "languages",
          PY_PRINT,
