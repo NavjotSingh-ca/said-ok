@@ -20,15 +20,22 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Now
 
-- On GitHub: the slowest shard (0) of the full Debian and Alpine repeat; it holds the pnpm cases.
-- macOS: the first run tested server errors, cut downloads and failing steps. Its full-disk cases broke because the small disk was not empty before each case; a fix is written and not pushed yet, so the macOS runs wait.
+- macOS: run again with the fixed small disk (16 MiB, Spotlight off, checked empty before each case).
 - Waiting for the owner: GitHub Pages must be switched on (Settings, Pages, Deploy from a branch, main, /docs). Tools here cannot change repository settings.
 
 ## Next
 
-- Bring in the last GitHub results and add notes for any new system-specific lies.
-- pnpm on a cut download is not tested on Ubuntu: each of its 30 runs hangs about 5 minutes, so the run was stopped after 2 hours. pnpm on a 404 and on a 500 hangs too (recorded as "Hung").
-- Final pass: every .md file true, every number from the data; then stop at the release (release/RELEASE.md).
+- Bring in the macOS results; say plainly what was and was not tested there.
+- Families from the plan not tested yet (listed in README): Docker, Docker Compose, systemctl, nginx, kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, yq, Tesseract, LibreOffice, cosign, Bun, Deno.
+- pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
+- The release waits for the owner's button (release/RELEASE.md).
+
+## Done in stage 10 (going around again)
+
+- New faults: 403, 429, a sign-in page sent with 200, a file size limit, too few open files. curl saves 403 and 429 pages as the file; curl, wget and aria2c save a sign-in page; Node, Go and Java say OK when a file size limit cuts their output; too few open files is reported by every command we tried (sort -m works around it).
+- redis-cli < file says OK when a command in the middle fails, and its -e option does not change that (draft report in drafts/, not sent). pg_restore is honest on a cut dump and a full disk.
+- The sweep now covers 100 commands; 31 said 0 when one call failed.
+- Draft reports (not sent) for GNU strings, GNU parallel, BusyBox and redis-cli.
 
 ## Done in stage 9 so far
 
