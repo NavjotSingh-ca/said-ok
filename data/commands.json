@@ -15,8 +15,8 @@
   "lying_cases": 226,
   "honest_cases": 881,
   "lying_commands": 72,
-  "cures_tested": 227,
-  "cures_working": 219
+  "cures_tested": 229,
+  "cures_working": 221
  },
  "entries": [
   {
@@ -49,12 +49,12 @@
     "tool": "curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -65,11 +65,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798000685.571}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798006942.088}"
    },
    "repeat": "./break run curl-o--http-cut-no-length --env alpine",
    "raw": "data/raw/alpine/curl-o--http-cut-no-length.json",
-   "tested": "2026-12-23T04:38:05Z"
+   "tested": "2026-12-23T06:22:22Z"
   },
   {
    "id": "curl-o--http-cut-no-length",
@@ -205,12 +205,12 @@
     "tool": "wget: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: wget [-cqS] [--spider] [-O FILE] [-o LOGFILE] [--header STR]\n\t[--post-data STR | --post-file FILE] [-Y on/off]\n\t[-P DIR] [-U AGENT] [-T SEC] URL...\n\nRetrieve files via HTTP or FTP\n\n\t--spider\tOnly check URL existence: $? is 0 if exists\n\t--header STR\tAdd STR (of form 'header: value') to headers\n\t--post-data STR\tSend STR using POST method\n\t--post-file FILE\tSend FILE using POST method\n\t-c\t\tContinue retrieval of aborted transfer\n\t-q\t\tQuiet\n\t-P DIR\t\tSave to DIR (default .)\n\t-S    \t\tShow server response\n\t-T SEC\t\tNetwork read timeout is SEC seconds\n\t-O FILE\t\tSave to FILE ('-' for stdout)\n\t-o LOGFILE\tLog messages to FILE\n\t-U STR\t\tUse STR for User-Agent header\n\t-Y on/off\tUse proxy",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -221,11 +221,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798000686.244}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': False, 'range': None, 't': 1798006914.379}"
    },
    "repeat": "./break run wget-O--http-cut-no-length --env alpine",
    "raw": "data/raw/alpine/wget-O--http-cut-no-length.json",
-   "tested": "2026-12-23T04:38:06Z"
+   "tested": "2026-12-23T06:21:54Z"
   },
   {
    "id": "wget-O--http-cut-no-length",
@@ -356,7 +356,18 @@
    "documented_where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.",
    "what_happened": "Every write failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. All output was lost.",
    "short": "All output lost. No message (BusyBox).",
-   "cures": [],
+   "cures": [
+    {
+     "label": "pipe through cat, which reports write errors",
+     "kind": "safer form",
+     "command": "awk '{print $1, $2}' data.txt | cat > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
    "versions": {
     "tool": "awk: unrecognized option: -\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: awk [OPTIONS] [AWK_PROGRAM] [FILE]...\n\n\t-v VAR=VAL\tSet variable\n\t-F SEP\t\tUse SEP as field separator\n\t-f/-E FILE\tRead program from FILE\n\t-e AWK_PROGRAM",
     "os": "Alpine Linux v3.21",
@@ -366,7 +377,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -377,11 +388,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 60000 bytes reached /dev/full (it accepts none)",
-    "proof": "3369  writev(1</dev/full>, [{iov_base=\"line 000000\", iov_len=11}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "503   writev(1</dev/full>, [{iov_base=\"line 000000\", iov_len=11}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run awk--dev-full --env alpine",
    "raw": "data/raw/alpine/awk--dev-full.json",
-   "tested": "2026-12-23T04:36:27Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "awk--disk-full-middle",
@@ -408,17 +419,28 @@
    "documented_where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.",
    "what_happened": "The disk filled up while BusyBox awk was writing. It printed nothing and ended with 0. The file holds only the first part.",
    "short": "Output cut off where the disk filled up. No message (BusyBox).",
-   "cures": [],
+   "cures": [
+    {
+     "label": "pipe through cat, which reports write errors",
+     "kind": "safer form",
+     "command": "awk '{print $1, $2}' data.txt | cat > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
    "versions": {
     "tool": "awk: unrecognized option: -\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: awk [OPTIONS] [AWK_PROGRAM] [FILE]...\n\n\t-v VAR=VAL\tSet variable\n\t-F SEP\t\tUse SEP as field separator\n\t-f/-E FILE\tRead program from FILE\n\t-e AWK_PROGRAM",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -428,12 +450,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/33d55f68f7e3/out.txt holds 8192 bytes, expected 60000 (sha256 cb9117cba11a2e14, expected a1746ea548862190)",
+    "checker": "/small/868b796abf29/out.txt holds 8192 bytes, expected 60000 (sha256 cb9117cba11a2e14, expected a1746ea548862190)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run awk--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/awk--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:28Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "awk-print-to-file--dev-full",
@@ -580,12 +602,12 @@
     "tool": "gcc (Alpine 14.2.0) 14.2.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -596,11 +618,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "6937  writev(1</dev/full>, [{iov_base=\"line 000000\", iov_len=11}, {iov_base=\" the quick brown fox jumps over the lazy dog\\n\", iov_len=45}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "1228  writev(1</dev/full>, [{iov_base=\"line 000000\", iov_len=11}, {iov_base=\" the quick brown fox jumps over the lazy dog\\n\", iov_len=45}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run c-printf--dev-full --env alpine",
    "raw": "data/raw/alpine/c-printf--dev-full.json",
-   "tested": "2026-12-23T04:37:10Z"
+   "tested": "2026-12-23T06:21:34Z"
   },
   {
    "id": "c-printf--dev-full",
@@ -1136,12 +1158,12 @@
     "tool": "g++ (Alpine 14.2.0) 14.2.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -1151,12 +1173,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/39a1f5dafd53/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/449e7f19fb64/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run cpp-cout--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/cpp-cout--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:12Z"
+   "tested": "2026-12-23T06:21:50Z"
   },
   {
    "id": "cpp-cout--disk-full-middle",
@@ -1597,12 +1619,12 @@
     "tool": "curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -1613,11 +1635,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "file.txt holds 120 bytes, expected 280000 (sha256 2ae937c9c08f8e02, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798000568.103}"
+    "proof": "{'event': 'sent-status', 'status': 500, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798006894.07}"
    },
    "repeat": "./break run curl-o--http-500 --env alpine",
    "raw": "data/raw/alpine/curl-o--http-500.json",
-   "tested": "2026-12-23T04:36:08Z"
+   "tested": "2026-12-23T06:21:34Z"
   },
   {
    "id": "curl-o--http-500",
@@ -2142,12 +2164,12 @@
     "tool": "go version go1.23.9 linux/amd64",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -2158,11 +2180,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "8014  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "2141  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run go-printf--dev-full --env alpine",
    "raw": "data/raw/alpine/go-printf--dev-full.json",
-   "tested": "2026-12-23T04:37:17Z"
+   "tested": "2026-12-23T06:21:49Z"
   },
   {
    "id": "go-printf--dev-full",
@@ -2336,7 +2358,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -2346,12 +2368,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/cf3236074cb9/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/34e7caeeb8ba/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run go-printf--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/go-printf--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:19Z"
+   "tested": "2026-12-23T06:21:34Z"
   },
   {
    "id": "go-printf--disk-full-middle",
@@ -3013,12 +3035,12 @@
     "tool": "openjdk version \"21.0.10\" 2026-01-20",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -3028,12 +3050,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/063c64bbd39a/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/1bcdc72d3fd7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run java-printf--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/java-printf--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:52Z"
+   "tested": "2026-12-23T06:22:20Z"
   },
   {
    "id": "java-printf--disk-full-middle",
@@ -4576,12 +4598,12 @@
     "tool": "v22.23.5",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -4592,11 +4614,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "1496  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "277   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run node-console-log--dev-full --env alpine",
    "raw": "data/raw/alpine/node-console-log--dev-full.json",
-   "tested": "2026-12-23T04:36:16Z"
+   "tested": "2026-12-23T06:21:43Z"
   },
   {
    "id": "node-console-log--dev-full",
@@ -4795,12 +4817,12 @@
     "tool": "v22.23.5",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -4810,12 +4832,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/ae5088de4cb7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/9515b5f00894/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run node-console-log--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/node-console-log--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:21Z"
+   "tested": "2026-12-23T06:21:34Z"
   },
   {
    "id": "node-console-log--disk-full-middle",
@@ -8726,12 +8748,12 @@
     "tool": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -8742,11 +8764,11 @@
     "verdict": "Quiet lie",
     "stderr": "cat: can't open 'data.txt': No such file or directory\n",
     "checker": "copy.txt holds 1 bytes, expected 280000 (sha256 01ba4719c80b6fe9, expected daac35a17a7a2b0d)",
-    "proof": "pid 10565 (cat) exited with 1"
+    "proof": "pid 2423 (cat) exited with 1"
    },
    "repeat": "./break run command-substitution--step-fails --env alpine",
    "raw": "data/raw/alpine/command-substitution--step-fails.json",
-   "tested": "2026-12-23T04:38:00Z"
+   "tested": "2026-12-23T06:21:53Z"
   },
   {
    "id": "command-substitution--step-fails",
@@ -8925,12 +8947,12 @@
     "tool": "curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0\nGNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -8941,11 +8963,11 @@
     "verdict": "Quiet lie",
     "stderr": "curl: (22) The requested URL returned error: 404\n",
     "checker": "installed.txt is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798000684.325}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798006898.423}"
    },
    "repeat": "./break run curl-fsSL-pipe-bash--http-404 --env alpine",
    "raw": "data/raw/alpine/curl-fsSL-pipe-bash--http-404.json",
-   "tested": "2026-12-23T04:38:04Z"
+   "tested": "2026-12-23T06:21:39Z"
   },
   {
    "id": "curl-fsSL-pipe-bash--http-404",
@@ -9134,12 +9156,12 @@
     "tool": "find: unrecognized: --version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: find [-HL] [PATH]... [OPTIONS] [ACTIONS]\n\nSearch for files and perform actions on them.\nFirst failed action stops processing of current file.\nDefaults: PATH is current directory, action is '-print'\n\n\t-L,-follow\tFollow symlinks\n\t-H\t\t...on command line only\n\t-xdev\t\tDon't descend directories on other filesystems\n\t-maxdepth N\tDescend at most N levels. -maxdepth 0 applies\n\t\t\tactions to command line arguments only\n\t-mindepth N\tDon't act on first N levels\n\t-depth\t\tAct on directory *after* traversing it\n\nActions:\n\t( ACTIONS )\tGroup actions for -o / -a\n\t! ACT\t\tInvert ACT's success/failure\n\tACT1 [-a] ACT2\tIf ACT1 fails, stop, else do ACT2\n\tACT1 -o ACT2\tIf ACT1 succeeds, stop, else do ACT2\n\t\t\tNote: -a has higher priority than -o\n\t-name PATTERN\tMatch file name (w/o directory name) to PATTERN\n\t-iname PATTERN\tCase insensitive -name\n\t-path PATTERN\tMatch path to PATTERN\n\t-ipath PATTERN\tCase insensitive -path\n\t-regex PATTERN\tMatch path to regex PATTERN\n\t-type X\t\tFile type is X (one of: f,d,l,b,c,s,p)\n\t-executable\tFile is executable\n\t-perm MASK\tAt least one mask bit (+MASK), all bits (-MASK),\n\t\t\tor exactly MASK bits are set in file's mode\n\t-mtime DAYS\tmtime is greater than (+N), less than (-N),\n\t\t\tor exactly N days in the past\n\t-atime DAYS\tatime +N/-N/N days in the past\n\t-ctime DAYS\tctime +N/-N/N days in the past\n\t-mmin MINS\tmtime is greater than (+N), less than (-N),\n\t\t\tor exactly N minutes in the past\n\t-newer FILE\tmtime is more recent than FILE's\n\t-inum N\t\tFile has inode number N\n\t-user NAME/ID\tFile is owned by given user\n\t-group NAME/ID\tFile is owned by given group\n\t-size N[bck]\tFile size is N (c:bytes,k:kbytes,b:512 bytes(def.))\n\t\t\t+/-N: file size is bigger/smaller than N\n\t-links N\tNumber of links is greater than (+N), less than (-N),\n\t\t\tor exactly N\n\t-empty\t\tMatch empty file/directory\n\t-prune\t\tIf current file is directory, don't descend into it\nIf none of the following actions is specified, -print is assumed\n\t-print\t\tPrint file name\n\t-print0\t\tPrint file name, NUL terminated\n\t-exec CMD ARG ;\tRun CMD with all instances of {} replaced by\n\t\t\tfile name. Fails if CMD exits with nonzero\n\t-exec CMD ARG + Run CMD with {} replaced by list of file names\n\t-ok CMD ARG ;   Prompt and run CMD with {} replaced\n\t-delete\t\tDelete current file/directory. Turns on -depth option\n\t-quit\t\tExit\ngzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -9150,11 +9172,11 @@
     "verdict": "Quiet lie",
     "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
     "checker": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
-    "proof": "pid 2690 (gzip) exited with 1"
+    "proof": "pid 807 (gzip) exited with 1"
    },
    "repeat": "./break run find-exec-semicolon--step-fails --env alpine",
    "raw": "data/raw/alpine/find-exec-semicolon--step-fails.json",
-   "tested": "2026-12-23T04:36:24Z"
+   "tested": "2026-12-23T06:21:35Z"
   },
   {
    "id": "find-exec-semicolon--step-fails",
@@ -9401,7 +9423,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -9412,11 +9434,11 @@
     "verdict": "Quiet lie",
     "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
     "checker": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
-    "proof": "pid 2838 (gzip) exited with 1"
+    "proof": "pid 278 (gzip) exited with 1"
    },
    "repeat": "./break run for-loop-gzip--step-fails --env alpine",
    "raw": "data/raw/alpine/for-loop-gzip--step-fails.json",
-   "tested": "2026-12-23T04:36:25Z"
+   "tested": "2026-12-23T06:21:16Z"
   },
   {
    "id": "for-loop-gzip--step-fails",
@@ -9794,12 +9816,12 @@
     "tool": "GNU Make 4.4.1",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -9810,11 +9832,11 @@
     "verdict": "Quiet lie",
     "stderr": "cat: can't open 'data.txt': No such file or directory\n",
     "checker": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
-    "proof": "pid 11233 (cat) exited with 1"
+    "proof": "pid 2157 (cat) exited with 1"
    },
    "repeat": "./break run make-pipe--step-fails --env alpine",
    "raw": "data/raw/alpine/make-pipe--step-fails.json",
-   "tested": "2026-12-23T04:38:01Z"
+   "tested": "2026-12-23T06:22:21Z"
   },
   {
    "id": "make-pipe--step-fails",
@@ -11177,12 +11199,12 @@
     "tool": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -11193,11 +11215,11 @@
     "verdict": "Quiet lie",
     "stderr": "cat: can't open 'data.txt': No such file or directory\n",
     "checker": "sorted.txt holds 0 bytes, expected 99074 (sha256 e3b0c44298fc1c14, expected 8e98b321f094d181)",
-    "proof": "pid 2492 (cat) exited with 1"
+    "proof": "pid 592 (cat) exited with 1"
    },
    "repeat": "./break run pipe-cat-sort--step-fails --env alpine",
    "raw": "data/raw/alpine/pipe-cat-sort--step-fails.json",
-   "tested": "2026-12-23T04:36:24Z"
+   "tested": "2026-12-23T06:21:43Z"
   },
   {
    "id": "pipe-cat-sort--step-fails",
@@ -11391,7 +11413,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -11402,11 +11424,11 @@
     "verdict": "Quiet lie",
     "stderr": "cat: can't open 'data.txt': No such file or directory\n",
     "checker": "copy.txt holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
-    "proof": "pid 10680 (cat) exited with 1"
+    "proof": "pid 2283 (cat) exited with 1"
    },
    "repeat": "./break run pipe-tee--step-fails --env alpine",
    "raw": "data/raw/alpine/pipe-tee--step-fails.json",
-   "tested": "2026-12-23T04:38:00Z"
+   "tested": "2026-12-23T06:21:37Z"
   },
   {
    "id": "pipe-tee--step-fails",
@@ -12204,12 +12226,12 @@
     "tool": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -12220,11 +12242,11 @@
     "verdict": "Quiet lie",
     "stderr": "cat: can't open 'data.txt': No such file or directory\n",
     "checker": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
-    "proof": "pid 10810 (cat) exited with 1"
+    "proof": "pid 1571 (cat) exited with 1"
    },
    "repeat": "./break run set-e-pipe--step-fails --env alpine",
    "raw": "data/raw/alpine/set-e-pipe--step-fails.json",
-   "tested": "2026-12-23T04:38:00Z"
+   "tested": "2026-12-23T06:21:38Z"
   },
   {
    "id": "set-e-pipe--step-fails",
@@ -13716,12 +13738,12 @@
     "tool": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)\nzcat: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: zcat [FILE]...\n\nDecompress to stdout",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -13732,11 +13754,11 @@
     "verdict": "Quiet lie",
     "stderr": "zcat: crc error\n",
     "checker": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
-    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': '0204dd4a82b56ec1', 'sha256_after': '9c3c2727d28a8a68'}"
+    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': '586d2155c6e42dcb', 'sha256_after': 'b28b0dcc4a5c960b'}"
    },
    "repeat": "./break run zcat-pipe-sort--input-byte-changed --env alpine",
    "raw": "data/raw/alpine/zcat-pipe-sort--input-byte-changed.json",
-   "tested": "2026-12-23T04:36:39Z"
+   "tested": "2026-12-23T06:21:32Z"
   },
   {
    "id": "zcat-pipe-sort--input-byte-changed",
@@ -13910,7 +13932,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -13921,11 +13943,11 @@
     "verdict": "Quiet lie",
     "stderr": "zcat: unexpected end of file\n",
     "checker": "out.txt holds 131073 bytes, expected 280000 (sha256 5180640cea995edd, expected daac35a17a7a2b0d)",
-    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 6349, 'sha256_before': '0204dd4a82b56ec1', 'sha256_after': 'aa4d6ab5e4591eb2'}"
+    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 6349, 'sha256_before': 'ad64e18e2ce915b6', 'sha256_after': '3d3bba2d7908c775'}"
    },
    "repeat": "./break run zcat-pipe-sort--input-cut --env alpine",
    "raw": "data/raw/alpine/zcat-pipe-sort--input-cut.json",
-   "tested": "2026-12-23T04:36:38Z"
+   "tested": "2026-12-23T06:21:27Z"
   },
   {
    "id": "zcat-pipe-sort--input-cut",
@@ -14329,7 +14351,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -14344,7 +14366,7 @@
    },
    "repeat": "./break run 7z-x--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/7z-x--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:42Z"
+   "tested": "2026-12-23T06:21:27Z"
   },
   {
    "id": "7z-x--disk-full-middle",
@@ -14896,12 +14918,12 @@
     "tool": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -14912,11 +14934,11 @@
     "verdict": "Honest",
     "stderr": "cp: can't stat 'data.txt': No such file or directory\n",
     "checker": "copy.txt is missing",
-    "proof": "pid 10507 (cp) exited with 1"
+    "proof": "pid 2084 (cp) exited with 1"
    },
    "repeat": "./break run and-then-echo--step-fails --env alpine",
    "raw": "data/raw/alpine/and-then-echo--step-fails.json",
-   "tested": "2026-12-23T04:38:00Z"
+   "tested": "2026-12-23T06:22:20Z"
   },
   {
    "id": "and-then-echo--step-fails",
@@ -15156,12 +15178,12 @@
     "tool": "aria2 version 1.37.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -15172,11 +15194,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt is missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798000687.128}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798006899.745}"
    },
    "repeat": "./break run aria2c--http-404 --env alpine",
    "raw": "data/raw/alpine/aria2c--http-404.json",
-   "tested": "2026-12-23T04:38:07Z"
+   "tested": "2026-12-23T06:21:40Z"
   },
   {
    "id": "aria2c--http-404",
@@ -18068,12 +18090,12 @@
     "tool": "bzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -18084,11 +18106,11 @@
     "verdict": "Honest",
     "stderr": "\nbzip2: I/O or other error, bailing out.  Possible reason follows.\nbzip2: No space left on device\n\tInput file = data.txt, output file = (stdout)\n",
     "checker": "0 of 325000 bytes reached /dev/full (it accepts none)",
-    "proof": "5157  writev(1</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"BZh91AY&SY}#(N\\0\\364EI\\0`\\20\\177\\340?\\0c)\\256\\324\\225\\0\\205\\37L\\242\\326\\246\\215l\\317\\267\\334\\336\\232B\\241k^f\\333]i%\\2537\\334\\332WvSN\\235\\266w\"..., iov_len=5000}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "1088  writev(1</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"BZh91AY&SY}#(N\\0\\364EI\\0`\\20\\177\\340?\\0c)\\256\\324\\225\\0\\205\\37L\\242\\326\\246\\215l\\317\\267\\334\\336\\232B\\241k^f\\333]i%\\2537\\334\\332WvSN\\235\\266w\"..., iov_len=5000}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run bzip2-c--dev-full --env alpine",
    "raw": "data/raw/alpine/bzip2-c--dev-full.json",
-   "tested": "2026-12-23T04:36:37Z"
+   "tested": "2026-12-23T06:21:47Z"
   },
   {
    "id": "bzip2-c--dev-full",
@@ -18224,12 +18246,12 @@
     "tool": "bzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -18239,12 +18261,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "\nbzip2: I/O or other error, bailing out.  Possible reason follows.\nbzip2: No space left on device\n\tInput file = data.txt, output file = (stdout)\n",
-    "checker": "/small/364a7f9185aa/data.txt.bz2 cannot be read back: ValueError (8192 bytes on disk)",
+    "checker": "/small/c01e8a8ff629/data.txt.bz2 cannot be read back: ValueError (8192 bytes on disk)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run bzip2-c--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/bzip2-c--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:37Z"
+   "tested": "2026-12-23T06:21:40Z"
   },
   {
    "id": "bzip2-c--disk-full-middle",
@@ -19680,12 +19702,12 @@
     "tool": "cp: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: cp [-arPLHpfinlsTu] SOURCE DEST\nor: cp [-arPLHpfinlsu] SOURCE... { -t DIRECTORY | DIRECTORY }\n\nCopy SOURCEs to DEST\n\n\t-a\tSame as -dpR\n\t-R,-r\tRecurse\n\t-d,-P\tPreserve symlinks (default if -R)\n\t-L\tFollow all symlinks\n\t-H\tFollow symlinks on command line\n\t-p\tPreserve file attributes if possible\n\t-f\tOverwrite\n\t-i\tPrompt before overwrite\n\t-n\tDon't overwrite\n\t-l,-s\tCreate (sym)links\n\t-T\tRefuse to copy if DEST is a directory\n\t-t DIR\tCopy all SOURCEs into DIR\n\t-u\tCopy only newer files",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -19695,12 +19717,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "cp: write error: No space left on device\n",
-    "checker": "/small/d8d86fd4a5eb/copy.bin holds 8192 bytes, expected 300000 (sha256 bd7e4dbc9c4a0a1f, expected 7746f603692a686c)",
+    "checker": "/small/570d6f66c561/copy.bin holds 8192 bytes, expected 300000 (sha256 bd7e4dbc9c4a0a1f, expected 7746f603692a686c)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run cp--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/cp--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:10Z"
+   "tested": "2026-12-23T06:21:14Z"
   },
   {
    "id": "cp--disk-full-middle",
@@ -20933,7 +20955,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -20943,12 +20965,12 @@
     "exit_code": 23,
     "verdict": "Honest",
     "stderr": "",
-    "checker": "/small/43c0b381f540/file.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/07743464b836/file.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run curl-o--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/curl-o--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:09Z"
+   "tested": "2026-12-23T06:21:16Z"
   },
   {
    "id": "curl-o--disk-full-middle",
@@ -21084,12 +21106,12 @@
     "tool": "curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -21100,11 +21122,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "file.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
-    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798000568.748}"
+    "proof": "{'event': 'cut', 'sent': 140000, 'promised': 280000, 'length_header': True, 'range': None, 't': 1798006883.244}"
    },
    "repeat": "./break run curl-o--http-cut --env alpine",
    "raw": "data/raw/alpine/curl-o--http-cut.json",
-   "tested": "2026-12-23T04:36:09Z"
+   "tested": "2026-12-23T06:21:24Z"
   },
   {
    "id": "curl-o--http-cut",
@@ -21240,12 +21262,12 @@
     "tool": "curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0\ntar (busybox) 1.37.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -21256,11 +21278,11 @@
     "verdict": "Honest",
     "stderr": "tar: invalid magic\ntar: short read\n",
     "checker": "10 of 10 files wrong, first: pkg/file00.txt missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798000569.504}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798006873.643}"
    },
    "repeat": "./break run curl-pipe-tar--http-404 --env alpine",
    "raw": "data/raw/alpine/curl-pipe-tar--http-404.json",
-   "tested": "2026-12-23T04:36:09Z"
+   "tested": "2026-12-23T06:21:13Z"
   },
   {
    "id": "curl-pipe-tar--http-404",
@@ -21552,12 +21574,12 @@
     "tool": "cut: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: cut [OPTIONS] [FILE]...\n\nPrint selected fields from FILEs to stdout\n\n\t-b LIST\tOutput only bytes from LIST\n\t-c LIST\tOutput only characters from LIST\n\t-d SEP\tField delimiter for input (default -f TAB, -F run of whitespace)\n\t-O SEP\tField delimeter for output (default = -d for -f, one space for -F)\n\t-D\tDon't sort/collate sections or match -fF lines without delimeter\n\t-f LIST\tPrint only these fields (-d is single char)\n\t-F LIST\tPrint only these fields (-d is regex)\n\t-s\tOutput only lines containing delimiter\n\t-n\tIgnored",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -21568,11 +21590,11 @@
     "verdict": "Honest",
     "stderr": "cut: standard output: No space left on device\n",
     "checker": "0 of 35000 bytes reached /dev/full (it accepts none)",
-    "proof": "3593  writev(1</dev/full>, [{iov_base=\"000000\", iov_len=6}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "819   writev(1</dev/full>, [{iov_base=\"000000\", iov_len=6}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run cut--dev-full --env alpine",
    "raw": "data/raw/alpine/cut--dev-full.json",
-   "tested": "2026-12-23T04:36:29Z"
+   "tested": "2026-12-23T06:21:44Z"
   },
   {
    "id": "cut--dev-full",
@@ -21708,12 +21730,12 @@
     "tool": "cut: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: cut [OPTIONS] [FILE]...\n\nPrint selected fields from FILEs to stdout\n\n\t-b LIST\tOutput only bytes from LIST\n\t-c LIST\tOutput only characters from LIST\n\t-d SEP\tField delimiter for input (default -f TAB, -F run of whitespace)\n\t-O SEP\tField delimeter for output (default = -d for -f, one space for -F)\n\t-D\tDon't sort/collate sections or match -fF lines without delimeter\n\t-f LIST\tPrint only these fields (-d is single char)\n\t-F LIST\tPrint only these fields (-d is regex)\n\t-s\tOutput only lines containing delimiter\n\t-n\tIgnored",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -21723,12 +21745,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "cut: standard output: No space left on device\n",
-    "checker": "/small/84afbefc8eb8/out.txt holds 8192 bytes, expected 35000 (sha256 d8e2a20d5177b501, expected 5df06747e8616048)",
+    "checker": "/small/f8ec05d9de7c/out.txt holds 8192 bytes, expected 35000 (sha256 d8e2a20d5177b501, expected 5df06747e8616048)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run cut--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/cut--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:29Z"
+   "tested": "2026-12-23T06:21:36Z"
   },
   {
    "id": "cut--disk-full-middle",
@@ -22488,12 +22510,12 @@
     "tool": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: dd [if=FILE] [of=FILE] [ibs=N obs=N/bs=N] [count=N] [skip=N] [seek=N]\n\t[conv=notrunc|noerror|sync|fsync]\n\t[iflag=skip_bytes|count_bytes|fullblock|direct] [oflag=seek_bytes|append|direct]\n\nCopy a file with converting and formatting\n\n\tif=FILE\t\tRead from FILE instead of stdin\n\tof=FILE\t\tWrite to FILE instead of stdout\n\tbs=N\t\tRead and write N bytes at a time\n\tibs=N\t\tRead N bytes at a time\n\tobs=N\t\tWrite N bytes at a time\n\tcount=N\t\tCopy only N input blocks\n\tskip=N\t\tSkip N input blocks\n\tseek=N\t\tSkip N output blocks\n\tconv=notrunc\tDon't truncate output file\n\tconv=noerror\tContinue after read errors\n\tconv=sync\tPad blocks with zeros\n\tconv=fsync\tPhysically write data out before finishing\n\tconv=swab\tSwap every pair of bytes\n\tiflag=skip_bytes\tskip=N is in bytes\n\tiflag=count_bytes\tcount=N is in bytes\n\toflag=seek_bytes\tseek=N is in bytes\n\tiflag=direct\tO_DIRECT input\n\toflag=direct\tO_DIRECT output\n\tiflag=fullblock\tRead full blocks\n\toflag=append\tOpen output in append mode\n\tstatus=noxfer\tSuppress rate output\n\tstatus=none\tSuppress all output\n\nN may be suffixed by c (1), w (2), b (512), kB (1000), k (1024), MB, M, GB, G",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -22504,11 +22526,11 @@
     "verdict": "Honest",
     "stderr": "dd: error writing '/dev/full': No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "4595  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 512) = -1 ENOSPC (No space left on device)"
+    "proof": "981   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 512) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run dd--dev-full --env alpine",
    "raw": "data/raw/alpine/dd--dev-full.json",
-   "tested": "2026-12-23T04:36:32Z"
+   "tested": "2026-12-23T06:21:45Z"
   },
   {
    "id": "dd--dev-full",
@@ -22644,12 +22666,12 @@
     "tool": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: dd [if=FILE] [of=FILE] [ibs=N obs=N/bs=N] [count=N] [skip=N] [seek=N]\n\t[conv=notrunc|noerror|sync|fsync]\n\t[iflag=skip_bytes|count_bytes|fullblock|direct] [oflag=seek_bytes|append|direct]\n\nCopy a file with converting and formatting\n\n\tif=FILE\t\tRead from FILE instead of stdin\n\tof=FILE\t\tWrite to FILE instead of stdout\n\tbs=N\t\tRead and write N bytes at a time\n\tibs=N\t\tRead N bytes at a time\n\tobs=N\t\tWrite N bytes at a time\n\tcount=N\t\tCopy only N input blocks\n\tskip=N\t\tSkip N input blocks\n\tseek=N\t\tSkip N output blocks\n\tconv=notrunc\tDon't truncate output file\n\tconv=noerror\tContinue after read errors\n\tconv=sync\tPad blocks with zeros\n\tconv=fsync\tPhysically write data out before finishing\n\tconv=swab\tSwap every pair of bytes\n\tiflag=skip_bytes\tskip=N is in bytes\n\tiflag=count_bytes\tcount=N is in bytes\n\toflag=seek_bytes\tseek=N is in bytes\n\tiflag=direct\tO_DIRECT input\n\toflag=direct\tO_DIRECT output\n\tiflag=fullblock\tRead full blocks\n\toflag=append\tOpen output in append mode\n\tstatus=noxfer\tSuppress rate output\n\tstatus=none\tSuppress all output\n\nN may be suffixed by c (1), w (2), b (512), kB (1000), k (1024), MB, M, GB, G",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -22658,13 +22680,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "dd: error writing '/small/d3f2aa78e809/out.txt': No space left on device\n",
-    "checker": "/small/d3f2aa78e809/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "stderr": "dd: error writing '/small/ca14c5479f95/out.txt': No space left on device\n",
+    "checker": "/small/ca14c5479f95/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run dd--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/dd--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:33Z"
+   "tested": "2026-12-23T06:21:37Z"
   },
   {
    "id": "dd--disk-full-middle",
@@ -26128,12 +26150,12 @@
     "tool": "git version 2.47.3",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -26142,13 +26164,13 @@
    "example": {
     "exit_code": 128,
     "verdict": "Honest",
-    "stderr": "error: copy-fd: write returned: No space left on device\nfatal: cannot copy '/usr/share/git-core/templates/hooks/post-update.sample' to '/small/96dbb58c65f0/clone/.git/hooks/post-update.sample': No space left on device\n",
+    "stderr": "error: copy-fd: write returned: No space left on device\nfatal: cannot copy '/usr/share/git-core/templates/hooks/push-to-checkout.sample' to '/small/16738050d480/clone/.git/hooks/push-to-checkout.sample': No space left on device\n",
     "checker": "20 of 20 files wrong, first: src/part00.txt missing",
     "proof": "free bytes before run: 16384, after: 16384"
    },
    "repeat": "./break run git-clone-local--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/git-clone-local--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:08Z"
+   "tested": "2026-12-23T06:21:33Z"
   },
   {
    "id": "git-clone-local--disk-full-middle",
@@ -29248,12 +29270,12 @@
     "tool": "gunzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gunzip [-cfkt] [FILE]...\n\nDecompress FILEs (or stdin)\n\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -29264,11 +29286,11 @@
     "verdict": "Honest",
     "stderr": "gunzip: crc error\n",
     "checker": "out.txt holds 280002 bytes, expected 280000 (sha256 8801cc5013ea464d, expected daac35a17a7a2b0d)",
-    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': '0204dd4a82b56ec1', 'sha256_after': '9c3c2727d28a8a68'}"
+    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': '5643a9ec8795d3f9', 'sha256_after': '577ab8fdc14930f8'}"
    },
    "repeat": "./break run gunzip-c--input-byte-changed --env alpine",
    "raw": "data/raw/alpine/gunzip-c--input-byte-changed.json",
-   "tested": "2026-12-23T04:36:38Z"
+   "tested": "2026-12-23T06:21:40Z"
   },
   {
    "id": "gunzip-c--input-byte-changed",
@@ -29404,12 +29426,12 @@
     "tool": "gunzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gunzip [-cfkt] [FILE]...\n\nDecompress FILEs (or stdin)\n\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -29420,11 +29442,11 @@
     "verdict": "Honest",
     "stderr": "gunzip: unexpected end of file\n",
     "checker": "out.txt holds 131072 bytes, expected 280000 (sha256 b7c8d05c317648ad, expected daac35a17a7a2b0d)",
-    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 6349, 'sha256_before': '0204dd4a82b56ec1', 'sha256_after': 'aa4d6ab5e4591eb2'}"
+    "proof": "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 6349, 'sha256_before': 'e273fae7354cda45', 'sha256_after': '4adeb9710dd2aff0'}"
    },
    "repeat": "./break run gunzip-c--input-cut --env alpine",
    "raw": "data/raw/alpine/gunzip-c--input-cut.json",
-   "tested": "2026-12-23T04:36:38Z"
+   "tested": "2026-12-23T06:21:47Z"
   },
   {
    "id": "gunzip-c--input-cut",
@@ -29560,12 +29582,12 @@
     "tool": "gzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -29576,11 +29598,11 @@
     "verdict": "Honest",
     "stderr": "gzip: write error: No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "1152  write(1</dev/full>, \"\\37\\213\\10\\0\\0\\0\\0\\0\\0\\3\", 10) = -1 ENOSPC (No space left on device)"
+    "proof": "192   write(1</dev/full>, \"\\37\\213\\10\\0\\0\\0\\0\\0\\0\\3\", 10) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run gzip-c--dev-full --env alpine",
    "raw": "data/raw/alpine/gzip-c--dev-full.json",
-   "tested": "2026-12-23T04:36:10Z"
+   "tested": "2026-12-23T06:21:34Z"
   },
   {
    "id": "gzip-c--dev-full",
@@ -29716,12 +29738,12 @@
     "tool": "gzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -29731,12 +29753,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "gzip: short write: No space left on device\n",
-    "checker": "/small/0251320ba55c/data.txt.gz cannot be read back: EOFError (8192 bytes on disk)",
+    "checker": "/small/727cfc4a7a98/data.txt.gz cannot be read back: EOFError (8192 bytes on disk)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run gzip-c--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/gzip-c--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:10Z"
+   "tested": "2026-12-23T06:21:24Z"
   },
   {
    "id": "gzip-c--disk-full-middle",
@@ -29872,12 +29894,12 @@
     "tool": "gzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -29886,13 +29908,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "bash: line 1: /home/runner/work/run-hyexj1rx/ro/data.txt.gz: Permission denied\n",
-    "checker": "/home/runner/work/run-hyexj1rx/ro/data.txt.gz is missing",
+    "stderr": "bash: line 1: /home/runner/work/run-vhegqkf4/ro/data.txt.gz: Permission denied\n",
+    "checker": "/home/runner/work/run-vhegqkf4/ro/data.txt.gz is missing",
     "proof": "folder mode: 0o555"
    },
    "repeat": "./break run gzip-c--read-only-dir --env alpine",
    "raw": "data/raw/alpine/gzip-c--read-only-dir.json",
-   "tested": "2026-12-23T04:37:08Z"
+   "tested": "2026-12-23T06:21:48Z"
   },
   {
    "id": "gzip-c--read-only-dir",
@@ -30813,7 +30835,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -30824,11 +30846,11 @@
     "verdict": "Honest",
     "stderr": "iconv: write error: No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "4377  writev(1</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "731   writev(1</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1008}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run iconv--dev-full --env alpine",
    "raw": "data/raw/alpine/iconv--dev-full.json",
-   "tested": "2026-12-23T04:36:32Z"
+   "tested": "2026-12-23T06:21:20Z"
   },
   {
    "id": "iconv--dev-full",
@@ -30964,12 +30986,12 @@
     "tool": "iconv: unrecognized option: -",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -30979,12 +31001,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "iconv: write error: No space left on device\n",
-    "checker": "/small/3c04d622df5c/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/543197f5cda7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run iconv--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/iconv--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:32Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "iconv--disk-full-middle",
@@ -31848,12 +31870,12 @@
     "tool": "jq-1.8.2",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -31868,7 +31890,7 @@
    },
    "repeat": "./break run jq--input-byte-changed --env alpine",
    "raw": "data/raw/alpine/jq--input-byte-changed.json",
-   "tested": "2026-12-23T04:36:40Z"
+   "tested": "2026-12-23T06:21:32Z"
   },
   {
    "id": "jq--input-byte-changed",
@@ -32004,12 +32026,12 @@
     "tool": "jq-1.8.2",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -32024,7 +32046,7 @@
    },
    "repeat": "./break run jq--input-cut --env alpine",
    "raw": "data/raw/alpine/jq--input-cut.json",
-   "tested": "2026-12-23T04:36:40Z"
+   "tested": "2026-12-23T06:21:48Z"
   },
   {
    "id": "jq--input-cut",
@@ -33668,12 +33690,12 @@
     "tool": "GNU Make 4.4.1",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -33684,11 +33706,11 @@
     "verdict": "Honest",
     "stderr": "gzip: data.txt: No such file or directory\nmake: *** [Makefile:2: all] Error 1\n",
     "checker": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
-    "proof": "pid 11370 (gzip) exited with 1"
+    "proof": "pid 2531 (gzip) exited with 1"
    },
    "repeat": "./break run make-plain--step-fails --env alpine",
    "raw": "data/raw/alpine/make-plain--step-fails.json",
-   "tested": "2026-12-23T04:38:01Z"
+   "tested": "2026-12-23T06:21:53Z"
   },
   {
    "id": "make-plain--step-fails",
@@ -35389,7 +35411,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -35398,13 +35420,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "bash: line 1: /home/runner/work/run-o3oohi8m/ro/out.txt: Permission denied\n",
-    "checker": "/home/runner/work/run-o3oohi8m/ro/out.txt is missing",
+    "stderr": "bash: line 1: /home/runner/work/run-pynnmz_m/ro/out.txt: Permission denied\n",
+    "checker": "/home/runner/work/run-pynnmz_m/ro/out.txt is missing",
     "proof": "folder mode: 0o555"
    },
    "repeat": "./break run node-console-log--read-only-dir --env alpine",
    "raw": "data/raw/alpine/node-console-log--read-only-dir.json",
-   "tested": "2026-12-23T04:37:10Z"
+   "tested": "2026-12-23T06:21:29Z"
   },
   {
    "id": "node-console-log--read-only-dir",
@@ -35904,12 +35926,12 @@
     "tool": "v22.23.5",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -35919,12 +35941,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "node:fs:2430\n    return binding.writeFileUtf8(\n                   ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeFileSync (node:fs:2430:20)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:209:10)\n    at node:internal/process/execution:446:12\n    at [eval]-wrapper:6:24\n    at runScriptInContext (node:internal/process/execution:444:60)\n    at evalFunction (no",
-    "checker": "/small/f8b0bf690485/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/3a651d88f907/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run node-writefilesync--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/node-writefilesync--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:59Z"
+   "tested": "2026-12-23T06:21:38Z"
   },
   {
    "id": "node-writefilesync--disk-full-middle",
@@ -38197,7 +38219,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -38208,11 +38230,11 @@
     "verdict": "Honest",
     "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
     "checker": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
-    "proof": "pid 11556 (gzip) exited with 1"
+    "proof": "pid 2534 (gzip) exited with 1"
    },
    "repeat": "./break run parallel-gzip--step-fails --env alpine",
    "raw": "data/raw/alpine/parallel-gzip--step-fails.json",
-   "tested": "2026-12-23T04:38:04Z"
+   "tested": "2026-12-23T06:21:39Z"
   },
   {
    "id": "parallel-gzip--step-fails",
@@ -39544,12 +39566,12 @@
     "tool": "v5.40.4",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -39559,12 +39581,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "Unable to flush stdout: No space left on device\n",
-    "checker": "/small/2d901e2c95f7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/167003b7041d/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run perl-printf--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/perl-printf--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:57Z"
+   "tested": "2026-12-23T06:22:20Z"
   },
   {
    "id": "perl-printf--disk-full-middle",
@@ -40012,12 +40034,12 @@
     "tool": "PHP 8.3.36 (cli) (built: Oct 22 2026 08:02:29) (NTS)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -40028,11 +40050,11 @@
     "verdict": "Honest",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "9835  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "1401  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run php-echo--dev-full --env alpine",
    "raw": "data/raw/alpine/php-echo--dev-full.json",
-   "tested": "2026-12-23T04:37:56Z"
+   "tested": "2026-12-23T06:21:37Z"
   },
   {
    "id": "php-echo--dev-full",
@@ -40329,7 +40351,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -40340,11 +40362,11 @@
     "verdict": "Honest",
     "stderr": "pigz: abort: write error on <stdout> (No space left on device)\n",
     "checker": "0 of 325000 bytes reached /dev/full (it accepts none)",
-    "proof": "5289  write(1</dev/full>, \"\\37\\213\\10\\10\\325O+k\\0\\3\", 10) = -1 ENOSPC (No space left on device)"
+    "proof": "979   write(1</dev/full>, \"\\37\\213\\10\\10fh+k\\0\\3\", 10) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run pigz-c--dev-full --env alpine",
    "raw": "data/raw/alpine/pigz-c--dev-full.json",
-   "tested": "2026-12-23T04:36:37Z"
+   "tested": "2026-12-23T06:21:26Z"
   },
   {
    "id": "pigz-c--dev-full",
@@ -40480,12 +40502,12 @@
     "tool": "pigz 2.8",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -40495,12 +40517,12 @@
     "exit_code": 28,
     "verdict": "Honest",
     "stderr": "pigz: abort: write error on <stdout> (No space left on device)\n",
-    "checker": "/small/da1314752fea/data.txt.gz cannot be read back: EOFError (8192 bytes on disk)",
+    "checker": "/small/d969e39e44e7/data.txt.gz cannot be read back: EOFError (8192 bytes on disk)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run pigz-c--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/pigz-c--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:37Z"
+   "tested": "2026-12-23T06:21:31Z"
   },
   {
    "id": "pigz-c--disk-full-middle",
@@ -42716,12 +42738,12 @@
     "tool": "Python 3.12.16",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -42732,11 +42754,11 @@
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/usr/lib/python3.12/json/tool.py\", line 83, in <module>\n    main()\n  File \"/usr/lib/python3.12/json/tool.py\", line 75, in main\n    json.dump(obj, outfile, **dump_args)\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)",
     "checker": "0 bytes reached /dev/full (it accepts none)",
-    "proof": "4914  write(1</dev/full>, \"{\\n    \\\"items\\\": [\\n        {\\n            \\\"id\\\": 0,\\n            \\\"nam\"..., 8194) = -1 ENOSPC (No space left on device)"
+    "proof": "1032  write(1</dev/full>, \"{\\n    \\\"items\\\": [\\n        {\\n            \\\"id\\\": 0,\\n            \\\"nam\"..., 8194) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run python3-json-tool--dev-full --env alpine",
    "raw": "data/raw/alpine/python3-json-tool--dev-full.json",
-   "tested": "2026-12-23T04:36:34Z"
+   "tested": "2026-12-23T06:21:46Z"
   },
   {
    "id": "python3-json-tool--dev-full",
@@ -42872,12 +42894,12 @@
     "tool": "Python 3.12.16",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -42887,12 +42909,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"/usr/lib/python3.12/json/tool.py\", line 75, in main\n    json.dump(obj, outfile, **dump_args)\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n\nDuring handling of the above exception, another exception occurred:\n\nOSError: [Errno 28] No space left on device\n\nDuring handling of t",
-    "checker": "/small/67d2855cfe9e/out.txt is not valid JSON: JSONDecodeError (8192 bytes)",
+    "checker": "/small/4725694de9a6/out.txt is not valid JSON: JSONDecodeError (8192 bytes)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run python3-json-tool--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/python3-json-tool--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:35Z"
+   "tested": "2026-12-23T06:21:39Z"
   },
   {
    "id": "python3-json-tool--disk-full-middle",
@@ -43293,7 +43315,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -43304,11 +43326,11 @@
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 28] No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "2136  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8231) = -1 ENOSPC (No space left on device)"
+    "proof": "197   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., 8231) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run python3-print--dev-full --env alpine",
    "raw": "data/raw/alpine/python3-print--dev-full.json",
-   "tested": "2026-12-23T04:36:22Z"
+   "tested": "2026-12-23T06:21:16Z"
   },
   {
    "id": "python3-print--dev-full",
@@ -43444,12 +43466,12 @@
     "tool": "Python 3.12.16",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -43459,12 +43481,12 @@
     "exit_code": 120,
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 28] No space left on device\nException ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>\nOSError: [Errno 28] No space left on device\n",
-    "checker": "/small/07cbcd0f080e/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/d769728bc50f/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run python3-print--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/python3-print--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:22Z"
+   "tested": "2026-12-23T06:21:14Z"
   },
   {
    "id": "python3-print--disk-full-middle",
@@ -43600,12 +43622,12 @@
     "tool": "Python 3.12.16",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -43615,12 +43637,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No space left on device\n",
-    "checker": "/small/65c8f75a4b32/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/06f92eee4554/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run python3-write-no-close--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/python3-write-no-close--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:58Z"
+   "tested": "2026-12-23T06:21:53Z"
   },
   {
    "id": "python3-write-no-close--disk-full-middle",
@@ -43761,7 +43783,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -43771,12 +43793,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n\nDuring handling of the above exception, another exception occurred:\n\nOSError: [Errno 28] No space left on device\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"<string>\", line 2, in <module>\nOSError: [Errno 28] No s",
-    "checker": "/small/1e736a003efd/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/3db31a6c6702/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run python3-write-with--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/python3-write-with--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:58Z"
+   "tested": "2026-12-23T06:21:36Z"
   },
   {
    "id": "python3-write-with--disk-full-middle",
@@ -45004,12 +45026,12 @@
     "tool": "ruby 3.3.14 (2026-11-19 revision f4c37f481b) [x86_64-linux-musl]",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -45020,11 +45042,11 @@
     "verdict": "Honest",
     "stderr": "-e:1:in `write': No space left on device @ io_writev - <STDOUT> (Errno::ENOSPC)\n\tfrom -e:1:in `puts'\n\tfrom -e:1:in `puts'\n\tfrom -e:1:in `block in <main>'\n\tfrom <internal:numeric>:237:in `times'\n\tfrom -e:1:in `<main>'\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "9708  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=8176}, {iov_base=\"line 000146 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "2315  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=8176}, {iov_base=\"line 000146 the quick brown fox jumps over the lazy dog\", iov_len=55}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run ruby-puts--dev-full --env alpine",
    "raw": "data/raw/alpine/ruby-puts--dev-full.json",
-   "tested": "2026-12-23T04:37:54Z"
+   "tested": "2026-12-23T06:21:52Z"
   },
   {
    "id": "ruby-puts--dev-full",
@@ -45165,7 +45187,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -45175,12 +45197,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "-e:1:in `write': No space left on device @ io_writev - <STDOUT> (Errno::ENOSPC)\n\tfrom -e:1:in `puts'\n\tfrom -e:1:in `puts'\n\tfrom -e:1:in `block in <main>'\n\tfrom <internal:numeric>:237:in `times'\n\tfrom -e:1:in `<main>'\n",
-    "checker": "/small/41df5ee6d9d0/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/0bead96cd8b4/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run ruby-puts--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/ruby-puts--disk-full-middle.json",
-   "tested": "2026-12-23T04:37:55Z"
+   "tested": "2026-12-23T06:21:36Z"
   },
   {
    "id": "ruby-puts--disk-full-middle",
@@ -45628,12 +45650,12 @@
     "tool": "rustc 1.83.0 (90b35a623 2024-11-26) (Alpine Linux 1.83.0-r1)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -45644,11 +45666,11 @@
     "verdict": "Honest",
     "stderr": "thread 'main' panicked at std/src/io/stdio.rs:1123:9:\nfailed printing to stdout: No space left on device (os error 28)\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "8487  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "1345  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run rust-println--dev-full --env alpine",
    "raw": "data/raw/alpine/rust-println--dev-full.json",
-   "tested": "2026-12-23T04:37:19Z"
+   "tested": "2026-12-23T06:21:35Z"
   },
   {
    "id": "rust-println--dev-full",
@@ -46148,12 +46170,12 @@
     "tool": "This is not GNU sed version 4.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -46164,11 +46186,11 @@
     "verdict": "Honest",
     "stderr": "sed: write error\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "3257  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown cat jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "763   writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown cat jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run sed--dev-full --env alpine",
    "raw": "data/raw/alpine/sed--dev-full.json",
-   "tested": "2026-12-23T04:36:25Z"
+   "tested": "2026-12-23T06:21:44Z"
   },
   {
    "id": "sed--dev-full",
@@ -46304,12 +46326,12 @@
     "tool": "This is not GNU sed version 4.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -46319,12 +46341,12 @@
     "exit_code": 4,
     "verdict": "Honest",
     "stderr": "sed: write error\n",
-    "checker": "/small/8f5e644fbaf0/out.txt holds 8192 bytes, expected 280000 (sha256 1ac1be6f36e68bcc, expected 0262dc43d464548f)",
+    "checker": "/small/02fc4a99e405/out.txt holds 8192 bytes, expected 280000 (sha256 1ac1be6f36e68bcc, expected 0262dc43d464548f)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run sed--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/sed--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:25Z"
+   "tested": "2026-12-23T06:21:35Z"
   },
   {
    "id": "sed--disk-full-middle",
@@ -48852,12 +48874,12 @@
     "tool": "sort: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: sort [-nrughMcszbdfiokt] [-o FILE] [-k START[.OFS][OPTS][,END[.OFS][OPTS]] [-t CHAR] [FILE]...\n\nSort lines of text\n\n\t-o FILE\tOutput to FILE\n\t-c\tCheck whether input is sorted\n\t-b\tIgnore leading blanks\n\t-f\tIgnore case\n\t-i\tIgnore unprintable characters\n\t-d\tDictionary order (blank or alphanumeric only)\n\t-n\tSort numbers\n\t-g\tGeneral numerical sort\n\t-h\tSort human readable numbers (2K 1G)\n\t-M\tSort month\n\t-V\tSort version\n\t-t CHAR\tField separator\n\t-k N[,M] Sort by Nth field\n\t-r\tReverse sort order\n\t-s\tStable (don't sort ties alphabetically)\n\t-u\tSuppress duplicate lines\n\t-z\tNUL terminated input and output",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -48866,13 +48888,13 @@
    "example": {
     "exit_code": 2,
     "verdict": "Honest",
-    "stderr": "sort: can't open '/home/runner/work/run-z6s2c43y/ro/sorted.txt': Permission denied\n",
-    "checker": "/home/runner/work/run-z6s2c43y/ro/sorted.txt is missing",
+    "stderr": "sort: can't open '/home/runner/work/run-zl70l_d2/ro/sorted.txt': Permission denied\n",
+    "checker": "/home/runner/work/run-zl70l_d2/ro/sorted.txt is missing",
     "proof": "folder mode: 0o555"
    },
    "repeat": "./break run sort-o--read-only-dir --env alpine",
    "raw": "data/raw/alpine/sort-o--read-only-dir.json",
-   "tested": "2026-12-23T04:37:08Z"
+   "tested": "2026-12-23T06:21:41Z"
   },
   {
    "id": "sort-o--read-only-dir",
@@ -50724,12 +50746,12 @@
     "tool": "tail: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: tail [OPTIONS] [FILE]...\n\nPrint last 10 lines of FILEs (or stdin) to.\nWith more than one FILE, precede each with a filename header.\n\n\t-c [+]N[bkm]\tPrint last N bytes\n\t-n N[bkm]\tPrint last N lines\n\t-n +N[bkm]\tStart on Nth line and print the rest\n\t\t\t(b:*512 k:*1024 m:*1024^2)\n\t-q\t\tNever print headers\n\t-v\t\tAlways print headers\n\t-f\t\tPrint data as file grows\n\t-F\t\tSame as -f, but keep retrying\n\t-s SECONDS\tWait SECONDS between reads with -f",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -50740,11 +50762,11 @@
     "verdict": "Honest",
     "stderr": "tail: write error: No space left on device\n",
     "checker": "0 of 224000 bytes reached /dev/full (it accepts none)",
-    "proof": "3929  write(1</dev/full>, \"line 001000 the quick brown fox jumps over the lazy dog\\nline 001\"..., 224000) = -1 ENOSPC (No space left on device)"
+    "proof": "875   write(1</dev/full>, \"line 001000 the quick brown fox jumps over the lazy dog\\nline 001\"..., 224000) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run tail--dev-full --env alpine",
    "raw": "data/raw/alpine/tail--dev-full.json",
-   "tested": "2026-12-23T04:36:30Z"
+   "tested": "2026-12-23T06:21:44Z"
   },
   {
    "id": "tail--dev-full",
@@ -50880,12 +50902,12 @@
     "tool": "tail: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: tail [OPTIONS] [FILE]...\n\nPrint last 10 lines of FILEs (or stdin) to.\nWith more than one FILE, precede each with a filename header.\n\n\t-c [+]N[bkm]\tPrint last N bytes\n\t-n N[bkm]\tPrint last N lines\n\t-n +N[bkm]\tStart on Nth line and print the rest\n\t\t\t(b:*512 k:*1024 m:*1024^2)\n\t-q\t\tNever print headers\n\t-v\t\tAlways print headers\n\t-f\t\tPrint data as file grows\n\t-F\t\tSame as -f, but keep retrying\n\t-s SECONDS\tWait SECONDS between reads with -f",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -50895,12 +50917,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "tail: short write: No space left on device\n",
-    "checker": "/small/4f301549417f/out.txt holds 8192 bytes, expected 224000 (sha256 1fb3b0dae78c1624, expected 5e2ad0111d9847f4)",
+    "checker": "/small/f2bcea90c6f0/out.txt holds 8192 bytes, expected 224000 (sha256 1fb3b0dae78c1624, expected 5e2ad0111d9847f4)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run tail--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/tail--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:30Z"
+   "tested": "2026-12-23T06:21:36Z"
   },
   {
    "id": "tail--disk-full-middle",
@@ -51665,7 +51687,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -51675,12 +51697,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "gzip: short write: No space left on device\n",
-    "checker": "/small/a8dc98caa614/src.tar.gz cannot be opened as an archive: EOFError",
+    "checker": "/small/2fddc5307fee/src.tar.gz cannot be opened as an archive: EOFError",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run tar-czf--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/tar-czf--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:10Z"
+   "tested": "2026-12-23T06:21:16Z"
   },
   {
    "id": "tar-czf--disk-full-middle",
@@ -52024,12 +52046,12 @@
     "tool": "tar (busybox) 1.37.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -52044,7 +52066,7 @@
    },
    "repeat": "./break run tar-xzf--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/tar-xzf--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:42Z"
+   "tested": "2026-12-23T06:21:48Z"
   },
   {
    "id": "tar-xzf--disk-full-middle",
@@ -52180,12 +52202,12 @@
     "tool": "tar (busybox) 1.37.0",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -52196,11 +52218,11 @@
     "verdict": "Honest",
     "stderr": "tar: crc error\n",
     "checker": "6 of 10 files wrong, first: pkg/file04.txt different",
-    "proof": "input changed: {'name': 'pkg.tar.gz', 'size_before': 8653, 'size_after': 8653, 'sha256_before': '12a221b32a1b78d7', 'sha256_after': 'da35418664ac1f70'}"
+    "proof": "input changed: {'name': 'pkg.tar.gz', 'size_before': 8653, 'size_after': 8653, 'sha256_before': '76bb0962ca993535', 'sha256_after': '852826d0f705d0a7'}"
    },
    "repeat": "./break run tar-xzf--input-byte-changed --env alpine",
    "raw": "data/raw/alpine/tar-xzf--input-byte-changed.json",
-   "tested": "2026-12-23T04:36:40Z"
+   "tested": "2026-12-23T06:21:40Z"
   },
   {
    "id": "tar-xzf--input-byte-changed",
@@ -52804,12 +52826,12 @@
     "tool": "tee: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: tee [-ai] [FILE]...\n\nCopy stdin to each FILE, and also to stdout\n\n\t-a\tAppend to the given FILEs, don't overwrite\n\t-i\tIgnore interrupt signals (SIGINT)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -52820,11 +52842,11 @@
     "verdict": "Honest",
     "stderr": "tee: /dev/full: I/O error\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "4265  writev(3</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1024}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "931   writev(3</dev/full>, [{iov_base=\"\", iov_len=0}, {iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\\nline 000\"..., iov_len=1024}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run tee--dev-full --env alpine",
    "raw": "data/raw/alpine/tee--dev-full.json",
-   "tested": "2026-12-23T04:36:31Z"
+   "tested": "2026-12-23T06:21:45Z"
   },
   {
    "id": "tee--dev-full",
@@ -52960,12 +52982,12 @@
     "tool": "tee: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: tee [-ai] [FILE]...\n\nCopy stdin to each FILE, and also to stdout\n\n\t-a\tAppend to the given FILEs, don't overwrite\n\t-i\tIgnore interrupt signals (SIGINT)",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -52974,13 +52996,13 @@
    "example": {
     "exit_code": 1,
     "verdict": "Honest",
-    "stderr": "tee: /small/c64d42792d25/out.txt: I/O error\n",
-    "checker": "/small/c64d42792d25/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "stderr": "tee: /small/5ce9ad7dea59/out.txt: I/O error\n",
+    "checker": "/small/5ce9ad7dea59/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run tee--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/tee--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:31Z"
+   "tested": "2026-12-23T06:21:37Z"
   },
   {
    "id": "tee--disk-full-middle",
@@ -53693,7 +53715,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -53704,11 +53726,11 @@
     "verdict": "Honest",
     "stderr": "tr: write error: No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "3705  write(1</dev/full>, \"LINE 000000 THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG\\nLINE 000\"..., 1024) = -1 ENOSPC (No space left on device)"
+    "proof": "619   write(1</dev/full>, \"LINE 000000 THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG\\nLINE 000\"..., 1024) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run tr--dev-full --env alpine",
    "raw": "data/raw/alpine/tr--dev-full.json",
-   "tested": "2026-12-23T04:36:29Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "tr--dev-full",
@@ -53844,12 +53866,12 @@
     "tool": "tr: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: tr [-cds] STRING1 [STRING2]\n\nTranslate, squeeze, or delete characters from stdin, writing to stdout\n\n\t-c\tTake complement of STRING1\n\t-d\tDelete input characters coded STRING1\n\t-s\tSqueeze multiple output characters of STRING2 into one character",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -53859,12 +53881,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "tr: write error: No space left on device\n",
-    "checker": "/small/fb1254e73d70/out.txt holds 8192 bytes, expected 280000 (sha256 2a4570674a4d571c, expected e43c9b42a32e5e69)",
+    "checker": "/small/5b9327adccf9/out.txt holds 8192 bytes, expected 280000 (sha256 2a4570674a4d571c, expected e43c9b42a32e5e69)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run tr--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/tr--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:30Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "tr--disk-full-middle",
@@ -54941,7 +54963,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -54952,11 +54974,11 @@
     "verdict": "Honest",
     "stderr": "uniq: standard output: No space left on device\n",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "4041  writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "675   writev(1</dev/full>, [{iov_base=\"line 000000 the quick brown fox jumps over the lazy dog\", iov_len=55}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run uniq--dev-full --env alpine",
    "raw": "data/raw/alpine/uniq--dev-full.json",
-   "tested": "2026-12-23T04:36:30Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "uniq--dev-full",
@@ -55092,12 +55114,12 @@
     "tool": "uniq: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: uniq [-cduiz] [-f,s,w N] [FILE [OUTFILE]]\n\nDiscard duplicate lines\n\n\t-c\tPrefix lines by the number of occurrences\n\t-d\tOnly print duplicate lines\n\t-u\tOnly print unique lines\n\t-i\tIgnore case\n\t-z\tNUL terminated output\n\t-f N\tSkip first N fields\n\t-s N\tSkip first N chars (after any skipped fields)\n\t-w N\tCompare N characters in line",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -55107,12 +55129,12 @@
     "exit_code": 1,
     "verdict": "Honest",
     "stderr": "uniq: standard output: No space left on device\n",
-    "checker": "/small/9153cb1b7ec2/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/ac17633ddffd/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run uniq--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/uniq--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:31Z"
+   "tested": "2026-12-23T06:21:19Z"
   },
   {
    "id": "uniq--disk-full-middle",
@@ -55404,12 +55426,12 @@
     "tool": "UnZip 6.00 of 20 April 2009, by Info-ZIP.  Maintained by C. Spieler.  Send",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:aadb4b25826c0216e73a5e26d8f8f114e7878b9d85df5020416d325c0483ed1d",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -55418,13 +55440,13 @@
    "example": {
     "exit_code": 50,
     "verdict": "Honest",
-    "stderr": "/small/7586e6df87ef/pkg/file00.txt:  write error (disk full?).  Continue? (y/n/^C) \nwarning:  /small/7586e6df87ef/pkg/file00.txt is probably truncated\n",
+    "stderr": "/small/acdc2d7335d8/pkg/file00.txt:  write error (disk full?).  Continue? (y/n/^C) \nwarning:  /small/acdc2d7335d8/pkg/file00.txt is probably truncated\n",
     "checker": "20 of 20 files wrong, first: pkg/file00.txt different",
     "proof": "free bytes before run: 16384, after: 0"
    },
    "repeat": "./break run unzip--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/unzip--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:42Z"
+   "tested": "2026-12-23T06:21:41Z"
   },
   {
    "id": "unzip--disk-full-middle",
@@ -55565,7 +55587,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -55576,11 +55598,11 @@
     "verdict": "Honest",
     "stderr": "  error:  invalid compressed data to inflate pkg/file05.txt\n",
     "checker": "1 of 10 files wrong, first: pkg/file05.txt different",
-    "proof": "input changed: {'name': 'pkg.zip', 'size_before': 9080, 'size_after': 9080, 'sha256_before': '0bba40a9bf2a547e', 'sha256_after': 'ed8bef0c172b28b4'}"
+    "proof": "input changed: {'name': 'pkg.zip', 'size_before': 9080, 'size_after': 9080, 'sha256_before': 'fc3d4c2277cff60f', 'sha256_after': '0025e9f84b557a71'}"
    },
    "repeat": "./break run unzip--input-byte-changed --env alpine",
    "raw": "data/raw/alpine/unzip--input-byte-changed.json",
-   "tested": "2026-12-23T04:36:40Z"
+   "tested": "2026-12-23T06:21:27Z"
   },
   {
    "id": "unzip--input-byte-changed",
@@ -57073,7 +57095,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -57084,11 +57106,11 @@
     "verdict": "Honest",
     "stderr": "wget: server returned error: HTTP/1.1 404 Not Found\ntar: invalid magic\ntar: short read\n",
     "checker": "10 of 10 files wrong, first: pkg/file00.txt missing",
-    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798000686.604}"
+    "proof": "{'event': 'sent-status', 'status': 404, 'bytes': 120, 'range': None, 'method': 'GET', 't': 1798006899.803}"
    },
    "repeat": "./break run wget-qO-pipe-tar--http-404 --env alpine",
    "raw": "data/raw/alpine/wget-qO-pipe-tar--http-404.json",
-   "tested": "2026-12-23T04:38:06Z"
+   "tested": "2026-12-23T06:21:39Z"
   },
   {
    "id": "wget-qO-pipe-tar--http-404",
@@ -57224,12 +57246,12 @@
     "tool": "xargs: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: xargs [OPTIONS] [PROG ARGS]\n\nRun PROG on every item given by stdin\n\n\t-0\tNUL terminated input\n\t-a FILE\tRead from FILE instead of stdin\n\t-o\tReopen stdin as /dev/tty\n\t-r\tDon't run command if input is empty\n\t-t\tPrint the command on stderr before execution\n\t-p\tAsk user whether to run each command\n\t-E STR,-e[STR]\tSTR stops input processing\n\t-I STR\tReplace STR within PROG ARGS with input line\n\t-n N\tPass no more than N args to PROG\n\t-s N\tPass command line of no more than N bytes\n\t-P N\tRun up to N PROGs in parallel\n\t-x\tExit if size is exceeded\ngzip: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: gzip [-cfkdt123456789] [FILE]...\n\nCompress FILEs (or stdin)\n\n\t-1..9\tCompression level\n\t-d\tDecompress\n\t-c\tWrite to stdout\n\t-f\tForce\n\t-k\tKeep input files\n\t-t\tTest integrity",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -57240,11 +57262,11 @@
     "verdict": "Honest",
     "stderr": "gzip: can't open 'logs/app2.log.gz': File exists\n",
     "checker": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
-    "proof": "pid 3081 (gzip) exited with 1"
+    "proof": "pid 296 (gzip) exited with 1"
    },
    "repeat": "./break run xargs-gzip--step-fails --env alpine",
    "raw": "data/raw/alpine/xargs-gzip--step-fails.json",
-   "tested": "2026-12-23T04:36:25Z"
+   "tested": "2026-12-23T06:21:14Z"
   },
   {
    "id": "xargs-gzip--step-fails",
@@ -57385,7 +57407,7 @@
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -57396,11 +57418,11 @@
     "verdict": "Honest",
     "stderr": "xxd: No space left on device\n",
     "checker": "0 of 569334 bytes reached /dev/full (it accepts none)",
-    "proof": "4693  writev(1</dev/full>, [{iov_base=\"6c696e65203030303030302074686520717569636b2062726f776e20666f\", iov_len=60}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+    "proof": "787   writev(1</dev/full>, [{iov_base=\"6c696e65203030303030302074686520717569636b2062726f776e20666f\", iov_len=60}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run xxd--dev-full --env alpine",
    "raw": "data/raw/alpine/xxd--dev-full.json",
-   "tested": "2026-12-23T04:36:33Z"
+   "tested": "2026-12-23T06:21:20Z"
   },
   {
    "id": "xxd--dev-full",
@@ -57536,12 +57558,12 @@
     "tool": "xxd 2024-12-07 by Juergen Weigert et al.",
     "os": "Alpine Linux v3.21",
     "os_id": "alpine",
-    "kernel": "Linux 7.0.0-1021-aws",
+    "kernel": "Linux 7.0.0-1024-azure",
     "arch": "x86_64",
     "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
     "strace": "strace -- version 6.12",
     "image": "saidok-alpine",
-    "image_id": "sha256:e3b68e85ccccd487ead842f579bb580f64b8d8c8a67eba15a7b2d16052c216fb",
+    "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
     "base_image": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
     "uid": 1000,
     "locale": "unset (C)",
@@ -57551,12 +57573,12 @@
     "exit_code": 3,
     "verdict": "Honest",
     "stderr": "xxd: No space left on device\n",
-    "checker": "/small/4a22f079091e/out.txt holds 8192 bytes, expected 569334 (sha256 f04b70c9ecc8b1ba, expected e1ba16f39b02116d)",
+    "checker": "/small/d8dab72430ea/out.txt holds 8192 bytes, expected 569334 (sha256 f04b70c9ecc8b1ba, expected e1ba16f39b02116d)",
     "proof": "free bytes before run: 8192, after: 0"
    },
    "repeat": "./break run xxd--disk-full-middle --env alpine",
    "raw": "data/raw/alpine/xxd--disk-full-middle.json",
-   "tested": "2026-12-23T04:36:33Z"
+   "tested": "2026-12-23T06:21:20Z"
   },
   {
    "id": "xxd--disk-full-middle",
