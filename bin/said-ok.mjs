@@ -58,8 +58,14 @@ function bestCure(entries) {
 // The answer for one command line, as data.
 export function lookup(line) {
   const out = { command: line, known: [], unknown: [] };
+  const words = new Set(line.split(/\s+/));
   for (const f of findings(line)) {
-    const rs = results(f.cases);
+    let rs = results(f.cases);
+    if (f.rule === "tested") {
+      // "openssl dgst" and "openssl base64" are different commands: prefer cases with the same subcommand.
+      const same = rs.filter((e) => { const w = (e.command || "").split(/\s+/)[1]; return w && !w.startsWith("-") && !w.startsWith("{") && words.has(w); });
+      if (same.length) rs = same;
+    }
     if (!rs.length) continue;
     const lying = rs.filter((e) => LIES.has(e.result));
     if (f.lies && !lying.length) continue;            // a rule may only speak when the data shows a lie
@@ -67,8 +73,8 @@ export function lookup(line) {
     out.known.push({
       rule: f.rule, subject: f.subject, likely: !!f.likely, when_output: f.when_output || null,
       lies: lying.length > 0,
-      say: lying.length ? f.say : null,
-      check: lying.length ? f.check : null,
+      say: lying.length ? (f.say || lying[0].short || firstSentence(lying[0].what_happened || "")) : null,
+      check: lying.length ? (f.check || null) : null,
       cure: cure ? { label: cure.label, command: cure.command, caught: `${cure.caught} of ${cure.under_fault}`, false_alarms: `${cure.false_alarms} of ${cure.good_runs}`, case: cure.case } : null,
       evidence: (lying.length ? lying : rs).slice(0, 4).map((e) => ({
         case: e.id, system: ENV_NAMES[e.env] || e.env, command: e.shown, fault: e.fault_description,
@@ -95,6 +101,11 @@ function programsIn(line) {
   return names;
 }
 
+function firstSentence(t) {
+  const m = /^(.+?\.)(\s|$)/.exec(t);
+  return m ? m[1] : t;
+}
+
 export function render(ans) {
   const lines = [];
   for (const k of ans.known) {
@@ -103,7 +114,8 @@ export function render(ans) {
       const e = k.evidence[0];
       lines.push(`  tested: ${e.command}, ${lowerFirst(e.fault)} Said 0 in ${e.said_0} runs (${e.system}${e.documented === "documented" ? ", documented behaviour" : ""}).`);
       if (k.cure) lines.push(`  check: ${k.cure.label}. Caught ${k.cure.caught}, false alarms ${k.cure.false_alarms}.`);
-      else lines.push(`  check: ${k.check} (not tested as a cure yet)`);
+      else if (k.check) lines.push(`  check: ${k.check} (not tested as a cure yet)`);
+      else lines.push(`  check: no tested check yet; look at the result itself before trusting the 0.`);
     } else {
       lines.push(`${k.subject}: tested, ended with an error as it should under: ${k.honest_under.join("; ")}.`);
       if (k.say) lines.push(`  note: ${k.say}`);

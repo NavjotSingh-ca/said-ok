@@ -214,7 +214,7 @@ def shell_cases():
                     "The command's output and messages are appended to the log file.", BASH + "Redirections.html",
                     F.DiskFull(SMALL), C.OutputEquals(decode=C.gunzip), setup_gzip_text, "bash --version | head -1",
                     out="data.txt.gz", programs=["bash", "gzip"]))
-    out.append(Case("redirect-read-only-dir", "bash redirect", "shell", "gzip -c data.txt > {outdir}/data.txt.gz",
+    out.append(Case("redirect--read-only-dir", "bash redirect", "shell", "gzip -c data.txt > {outdir}/data.txt.gz",
                     "The redirect writes the output to the file.", BASH + "Redirections.html",
                     RoDest(), DestGz(), setup_gzip_dest, "bash --version | head -1", programs=["bash", "gzip"]))
     return out

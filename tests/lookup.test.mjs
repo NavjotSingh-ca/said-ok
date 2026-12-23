@@ -166,3 +166,15 @@ test("the hook reads the output for test runners and apt-get", () => {
   assert.ok(withOut("psql -f schema.sql", "", "psql:schema.sql:3: ERROR:  duplicate key\n"));
   assert.equal(withOut("psql -v ON_ERROR_STOP=1 -f schema.sql", "", "psql:schema.sql:3: ERROR:  duplicate key\n"), null);
 });
+
+test("no program has two case labels in the rules (the second would never run)", () => {
+  const src = readFileSync(join(ROOT, "bin", "rules.mjs"), "utf8");
+  const labels = [...src.matchAll(/^\s*case "([^"]+)":/gm)].map((m) => m[1]);
+  const twice = labels.filter((l, i) => labels.indexOf(l) !== i);
+  assert.deepEqual(twice, []);
+});
+
+test("go test with no test files is caught", () => {
+  const ans = lookup("go test ./...");
+  assert.ok(ans.known.some((k) => k.rule === "go-test" && k.lies));
+});

@@ -5,6 +5,7 @@
 // failing step in a pipe or loop). Only those make the Claude Code hook speak.
 
 import { parse, program, hasFlag, shellOptions, innerScript } from "./shell.mjs";
+import { PROGRAMS } from "./programs.generated.mjs";
 
 const FAIL_FLAGS = { short: ["f"], long: ["--fail", "--fail-with-body", "--fail-early"] };
 
@@ -204,16 +205,6 @@ function walk(line, add, depth) {
           });
         }
         break;
-      case "go":
-        if (a[0] === "run" && (redirectsToFile(c) || c.pipeSize > 1)) {
-          add({
-            rule: "go-print", subject: "go run", lies: true, likely: false,
-            say: "fmt.Println and fmt.Printf return write errors that programs usually ignore: if the disk fills up, output is lost and the program ends with 0.",
-            check: "check the error that fmt.Printf returns",
-            cases: ["go-printf--dev-full", "go-printf--disk-full-middle"],
-          });
-        }
-        break;
       case "psql": {
         const script = hasFlag(a, ["f"], ["--file"]) || c.redirects.some((r) => r.op === "<");
         const stops = a.some((x) => /ON_ERROR_STOP=(1|on|true)/i.test(x));
@@ -373,6 +364,11 @@ const SIMPLE = {
   aria2c: ["aria2c--http-404", "aria2c--http-cut"],
   git: ["git-clone-local--disk-full-middle"],
 };
+
+// Add every program the data has tested on its own (made from the data, see tools/build_lookup.py).
+for (const [name, ids] of Object.entries(PROGRAMS)) {
+  SIMPLE[name] = [...new Set([...(SIMPLE[name] || []), ...ids])];
+}
 
 export const ALL_CASE_IDS = () => {
   const ids = new Set(Object.values(SIMPLE).flat());

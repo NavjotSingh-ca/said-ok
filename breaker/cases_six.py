@@ -135,7 +135,7 @@ DATA = [
     ("xmllint-format", "xmllint", "xmllint --format data.xml > {out}", None,
      "xmllint --format writes the XML document, indented.", "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html", "xmllint --version 2>&1 | head -1", "out.xml", "dev middle"),
     ("xsltproc", "xsltproc", "xsltproc style.xsl data.xml > {out}", None,
-     "xsltproc writes the result of the stylesheet.", "http://xmlsoft.org/xslt/xsltproc.html", "xsltproc --version | head -1", "out.txt", "dev middle"),
+     "xsltproc writes the result of the stylesheet.", "https://gnome.pages.gitlab.gnome.org/libxslt/xsltproc.html", "xsltproc --version | head -1", "out.txt", "dev middle"),
     ("zstd-c", "zstd", "zstd -q -c data.txt > {out}", None,
      "zstd -c writes the compressed data to standard output.", "https://facebook.github.io/zstd/zstd_manual.html", "zstd --version", "data.txt.zst", "dev middle"),
     ("lz4-c", "lz4", "lz4 -q -c data.txt > {out}", None,

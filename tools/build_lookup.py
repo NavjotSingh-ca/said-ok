@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Write bin/programs.generated.mjs: for each program, the published cases where it is
+the command's first word. The lookup tool reports what the data says about them.
+
+    python3 tools/build_lookup.py
+"""
+import json
+import os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKIP = {"./app", "f()", "set", "trap", "ANIMAL=fox", "v/bin/python", "for", "while", "find", "cat", "seq", "yes"}
+ALIAS = {"lua5.4": ["lua"], "batcat": ["bat"], "fdfind": ["fd"], "convert": ["magick"], "python3": ["python"]}
+
+
+def main():
+    doc = json.load(open(os.path.join(ROOT, "data", "commands.json")))
+    m = {}
+    for e in doc["entries"]:
+        cmd = e["command"] or ""
+        words = cmd.split()
+        if not words or words[0] in SKIP or "|" in cmd or ";" in cmd or "&&" in cmd:
+            continue
+        name = os.path.basename(words[0])
+        for n in [name] + ALIAS.get(name, []):
+            ids = m.setdefault(n, [])
+            if e["id"] not in ids:
+                ids.append(e["id"])
+    out = ["// Made by tools/build_lookup.py from data/commands.json. Do not edit by hand.",
+           "export const PROGRAMS = " + json.dumps({k: sorted(v) for k, v in sorted(m.items())}, indent=1) + ";", ""]
+    open(os.path.join(ROOT, "bin", "programs.generated.mjs"), "w").write("\n".join(out))
+    print("%d programs" % len(m))
+
+
+if __name__ == "__main__":
+    main()
