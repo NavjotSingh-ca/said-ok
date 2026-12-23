@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Said OK: commands that end with 0 when the job was not done</title>
+<meta name="description" content="Tested list of commands that say OK (exit code 0) when the job failed, and a tested check for each.">
+<style>
+:root{--paper:#e9ede7;--ink:#17231f;--muted:#4c5b55;--lie:#a3245c;--lie-soft:#f4dbe6;--ok:#2c6b58;--rule:#b9c4bd;--code:#dfe5df}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink)}
+body{margin:0;font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+main{max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+code,.mono{font-family:ui-monospace,"SF Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.86em}
+a{color:var(--ink);text-decoration-color:var(--lie);text-underline-offset:.18em}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--lie);outline-offset:3px}
+h1{font-size:1rem;font-weight:600;margin:0 0 2.5rem;letter-spacing:.01em}
+h2{font-size:1.45rem;line-height:1.25;margin:3rem 0 .75rem;font-weight:600}
+.ledger{margin:0 0 1.5rem;font-family:ui-monospace,"SF Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace}
+.ledger .line{display:grid;grid-template-columns:7.5rem 1fr;gap:.25rem 1rem;align-items:baseline}
+.ledger .k{color:var(--muted);font-size:.85rem}
+.ledger .cmdline{font-size:clamp(1.05rem,3.6vw,1.45rem);overflow-wrap:anywhere}
+.ledger .zero{font-size:clamp(3.5rem,14vw,7rem);line-height:1;font-weight:700;color:var(--ink)}
+.ledger .truth{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-size:clamp(1.2rem,4.2vw,1.7rem);line-height:1.3;color:var(--lie);border-left:4px solid var(--lie);padding-left:.8rem}
+.lead{font-size:1.15rem;max-width:38rem}
+.facts{font-size:1rem;color:var(--muted)}
+label{display:block;font-weight:600;margin:2rem 0 .4rem}
+input[type=search]{width:100%;font:inherit;font-size:1rem;padding:.6rem .7rem;border:2px solid var(--ink);background:#f7f9f6;color:var(--ink);border-radius:2px}
+#count{font-size:.9rem;color:var(--muted);margin:.4rem 0 0}
+.entry{border-left:4px solid var(--lie);background:#f3f5f1;margin:.6rem 0;padding:0}
+.entry summary{cursor:pointer;list-style:none;padding:.65rem .9rem;display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem}
+.entry summary::-webkit-details-marker{display:none}
+.entry summary .cmd{grid-column:1/3;overflow-wrap:anywhere;font-size:.95rem;color:var(--ink)}
+.entry summary .when{color:var(--muted);font-size:.92rem}
+.entry summary .said{font-size:.92rem;color:var(--lie);font-weight:600;text-align:right}
+.entry[open]{background:#fbfcfa}
+.entry .body{padding:0 .9rem .8rem}
+.entry .body p{margin:.55rem 0}
+.small{font-size:.93rem}
+.cure{background:var(--lie-soft);padding:.55rem .7rem}
+.cure code{display:inline-block;margin:.2rem 0}
+code.wrap{overflow-wrap:anywhere;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{border-left:4px solid var(--ok);padding-left:.6rem}
+th{font-weight:600}
+.table-wrap{overflow-x:auto}
+footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media (max-width:30rem){.ledger .line{grid-template-columns:1fr}.ledger .k{margin-top:.6rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>Said OK</h1>
+
+<div class="ledger" role="group" aria-label="Example">
+  <div class="line"><span class="k">command</span><span class="cmdline">curl -s -o release.tar.gz URL</span></div>
+  <div class="line"><span class="k">exit code</span><span class="zero" aria-label="zero, which means OK">0</span></div>
+  <div class="line"><span class="k">what happened</span><span class="truth">The server answered 404. release.tar.gz is the error page.</span></div>
+</div>
+
+<p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found 23 of 74 tested commands that said 0 when the job was not done.</p>
+<p class="facts">247 tests on Alpine 3.21, Ubuntu 24.04, 1,460 runs with a fault. Every lie below has proof that the fault happened, raw records, and a check that was tested both ways. Made by a person and an AI.</p>
+
+<label for="q">Look up a command</label>
+<input id="q" type="search" placeholder="for example: curl, pipe, pg_dump, disk" autocomplete="off">
+<p id="count" role="status" aria-live="polite"></p>
+
+<h2 id="lies">Said 0 when the job was not done</h2>
+<p class="small">Most common first: server errors, a failing step in a pipe or loop, then a full disk. Open a line for what happened, the proof, and the check.</p>
+
+<details class="entry lie" id="curl-o-http-404" data-search="curl -so url curl downloads server answers 404 our local server answers 404 with a short html error page.">
+<summary><code class="cmd">curl -sO URL</code><span class="when">server answers 404</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The server answered 404 Not Found. curl saved the error page under the file name from the address, printed nothing, and ended with 0.</p>
+<p class="small"><b>The promise:</b> curl -O saves the content at the address into a file named like the address. <a href="https://curl.se/docs/manpage.html#-O">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add --fail (-f)<br><code>curl -sfO URL</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> curl manual: &quot;By default, curl does not consider HTTP response codes to indicate failure.&quot; The options -f (--fail) and --fail-with-body change this. <a href="https://curl.se/docs/manpage.html#-f">https://curl.se/docs/manpage.html#-f</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;sent-status&#x27;, &#x27;status&#x27;: 404, &#x27;bytes&#x27;: 120, &#x27;range&#x27;: None, &#x27;method&#x27;: &#x27;GET&#x27;, &#x27;t&#x27;: 1798000684.886}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0; Ubuntu 24.04: curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run curl-O--http-404 --env alpine</code> <code>./break run curl-O--http-404 --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/curl-O--http-404.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/curl-O--http-404.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="curl-fssl-pipe-bash-http-404" data-search="curl -fssl url | bash curl downloads server answers 404 our local server answers 404 with a short html error page.">
+<summary><code class="cmd">curl -fsSL URL | bash</code><span class="when">server answers 404</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>curl -f saw the 404, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0. Nothing was installed.</p>
+<p class="small"><b>The promise:</b> The install script at the address is downloaded and run. <a href="https://curl.se/docs/manpage.html#-f">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; curl -fsSL URL | bash</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;sent-status&#x27;, &#x27;status&#x27;: 404, &#x27;bytes&#x27;: 120, &#x27;range&#x27;: None, &#x27;method&#x27;: &#x27;GET&#x27;, &#x27;t&#x27;: 1798000684.325}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0; Ubuntu 24.04: curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run curl-fsSL-pipe-bash--http-404 --env alpine</code> <code>./break run curl-fsSL-pipe-bash--http-404 --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/curl-fsSL-pipe-bash--http-404.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/curl-fsSL-pipe-bash--http-404.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="curl-o-http-404" data-search="curl -s -o file.txt url curl downloads server answers 404 our local server answers 404 with a short html error page.">
+<summary><code class="cmd">curl -s -o file.txt URL</code><span class="when">server answers 404</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The server answered 404 Not Found. curl saved the server&#x27;s HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.</p>
+<p class="small"><b>The promise:</b> curl -o saves the content at the address into the named file. <a href="https://curl.se/docs/manpage.html#-o">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add --fail (-f)<br><code>curl -sf -o out.txt URL</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> curl manual: &quot;By default, curl does not consider HTTP response codes to indicate failure.&quot; The options -f (--fail) and --fail-with-body change this. <a href="https://curl.se/docs/manpage.html#-f">https://curl.se/docs/manpage.html#-f</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;sent-status&#x27;, &#x27;status&#x27;: 404, &#x27;bytes&#x27;: 120, &#x27;range&#x27;: None, &#x27;method&#x27;: &#x27;GET&#x27;, &#x27;t&#x27;: 1798000567.704}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0; Ubuntu 24.04: curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run curl-o--http-404 --env alpine</code> <code>./break run curl-o--http-404 --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/curl-o--http-404.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/curl-o--http-404.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="curl-o-http-500" data-search="curl -s -o file.txt url curl downloads server answers 500 our local server answers 500 with a short html error page.">
+<summary><code class="cmd">curl -s -o file.txt URL</code><span class="when">server answers 500</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The server answered 500 Internal Server Error. curl saved the error page under the file name you asked for, printed nothing, and ended with 0.</p>
+<p class="small"><b>The promise:</b> curl -o saves the content at the address into the named file. <a href="https://curl.se/docs/manpage.html#-o">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add --fail (-f)<br><code>curl -sf -o out.txt URL</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> curl manual: &quot;By default, curl does not consider HTTP response codes to indicate failure.&quot; The options -f (--fail) and --fail-with-body change this. <a href="https://curl.se/docs/manpage.html#-f">https://curl.se/docs/manpage.html#-f</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;sent-status&#x27;, &#x27;status&#x27;: 500, &#x27;bytes&#x27;: 120, &#x27;range&#x27;: None, &#x27;method&#x27;: &#x27;GET&#x27;, &#x27;t&#x27;: 1798000568.103}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0; Ubuntu 24.04: curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run curl-o--http-500 --env alpine</code> <code>./break run curl-o--http-500 --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/curl-o--http-500.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/curl-o--http-500.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="command-substitution-step-fails" data-search="x=$(cat data.txt); printf &#x27;%s\n&#x27; &quot;$x&quot; &gt; copy.txt bash $( ) shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">x=$(cat data.txt); printf &#x27;%s\n&#x27; &quot;$x&quot; &gt; copy.txt</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cat could not find data.txt and said so on stderr. The variable was empty, printf wrote an empty line to copy.txt and ended with 0.</p>
+<p class="small"><b>The promise:</b> The file&#x27;s text is read into a variable and written to copy.txt. <a href="https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add &amp;&amp; after the assignment<br><code>x=$(cat data.txt) &amp;&amp; printf &#x27;%s\n&#x27; &quot;$x&quot; &gt; copy.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Lists of Commands: with &#x27;;&#x27; the status is the last command&#x27;s. The failed command inside $( ) only sets the status of the assignment, which the next command replaces. <a href="https://www.gnu.org/software/bash/manual/html_node/Lists.html">https://www.gnu.org/software/bash/manual/html_node/Lists.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 10565 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run command-substitution--step-fails --env alpine</code> <code>./break run command-substitution--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/command-substitution--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/command-substitution--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="find-exec-semicolon-step-fails" data-search="find logs -name &#x27;*.log&#x27; -exec gzip {} \; find shell one step fails one step (gzip) fails: logs/app2.log.gz already exists from an earlier day.">
+<summary><code class="cmd">find logs -name &#x27;*.log&#x27; -exec gzip {} \;</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>One gzip refused to overwrite logs/app2.log.gz, which already existed, and said so on stderr. find carried on and ended with 0. One log was not compressed.</p>
+<p class="small"><b>The promise:</b> Every .log file under logs is compressed with gzip. <a href="https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> end -exec with + instead of \;<br><code>find logs -name &#x27;*.log&#x27; -exec gzip {} +</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> GNU find manual, Single File: -exec command ; &quot;is true if zero is returned by command&quot;, so a failing command only makes that test false and does not change find&#x27;s exit status. POSIX says only the + form must make find&#x27;s exit status non-zero when a command fails. <a href="https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File">https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File</a> and <a href="https://lists.gnu.org/archive/html/bug-findutils/2015-10/msg00001.html">https://lists.gnu.org/archive/html/bug-findutils/2015-10/msg00001.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 2690 (gzip) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: find: unrecognized: --version; Ubuntu 24.04: find (GNU findutils) 4.9.0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run find-exec-semicolon--step-fails --env alpine</code> <code>./break run find-exec-semicolon--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/find-exec-semicolon--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/find-exec-semicolon--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="for-loop-gzip-step-fails" data-search="for f in logs/*.log; do gzip &quot;$f&quot;; done bash for loop shell one step fails one step (gzip) fails: logs/app2.log.gz already exists from an earlier day.">
+<summary><code class="cmd">for f in logs/*.log; do gzip &quot;$f&quot;; done</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The gzip for app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0. One log was not compressed.</p>
+<p class="small"><b>The promise:</b> Every .log file in logs is compressed with gzip. <a href="https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -e before the loop<br><code>set -e; for f in logs/*.log; do gzip &quot;$f&quot;; done</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Looping Constructs: &quot;The return status is the exit status of the last command that executes.&quot; <a href="https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html">https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 2838 (gzip) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run for-loop-gzip--step-fails --env alpine</code> <code>./break run for-loop-gzip--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/for-loop-gzip--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/for-loop-gzip--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="make-pipe-step-fails" data-search="make   (the recipe is: cat data.txt | gzip &gt; data.txt.gz) make shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">make   (the recipe is: cat data.txt | gzip &gt; data.txt.gz)</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The recipe line was &#x27;cat data.txt | gzip &gt; data.txt.gz&#x27;. cat failed and said so, gzip ended with 0, so the shell and then make ended with 0.</p>
+<p class="small"><b>The promise:</b> make runs the recipe, which compresses data.txt into data.txt.gz, and stops at the first error. <a href="https://www.gnu.org/software/make/manual/html_node/Errors.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> run the recipe with pipefail<br><code>make SHELL=/bin/bash .SHELLFLAGS=&#x27;-o pipefail -c&#x27;</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> GNU make manual, Errors in Recipes: make stops when the shell running a recipe line returns an error. For a line with a pipe, the shell&#x27;s status is the last command&#x27;s. <a href="https://www.gnu.org/software/make/manual/html_node/Errors.html">https://www.gnu.org/software/make/manual/html_node/Errors.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 11233 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU Make 4.4.1; Ubuntu 24.04: GNU Make 4.3.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run make-pipe--step-fails --env alpine</code> <code>./break run make-pipe--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/make-pipe--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/make-pipe--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="pipe-cat-gzip-step-fails" data-search="cat data.txt | gzip &gt; data.txt.gz bash pipe shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">cat data.txt | gzip &gt; data.txt.gz</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5, 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cat could not find data.txt and said so on stderr. gzip, the last command of the pipe, compressed the empty input and ended with 0, so the whole line ended with 0. data.txt.gz exists but holds nothing.</p>
+<p class="small"><b>The promise:</b> The pipeline compresses data.txt into data.txt.gz. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; cat data.txt | gzip &gt; data.txt.gz</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 2312 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs; Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); Alpine 3.21: /bin/busybox; Ubuntu 24.04: dash 0.5.12-6ubuntu5.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run pipe-cat-gzip--step-fails --env alpine</code> <code>./break run pipe-cat-gzip--step-fails --env ubuntu</code> <code>./break run sh-pipe--step-fails --env alpine</code> <code>./break run sh-pipe--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/pipe-cat-gzip--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/pipe-cat-gzip--step-fails.json">Ubuntu 24.04</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/sh-pipe--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/sh-pipe--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="pipe-cat-sort-step-fails" data-search="cat data.txt | sort &gt; sorted.txt bash pipe shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">cat data.txt | sort &gt; sorted.txt</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cat could not find data.txt and said so on stderr. sort, the last command of the pipe, sorted the empty input and ended with 0, so the whole line ended with 0. sorted.txt exists but is empty.</p>
+<p class="small"><b>The promise:</b> The pipeline writes the sorted lines of data.txt to sorted.txt. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; cat data.txt | sort &gt; sorted.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 2492 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run pipe-cat-sort--step-fails --env alpine</code> <code>./break run pipe-cat-sort--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/pipe-cat-sort--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/pipe-cat-sort--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="pipe-tee-step-fails" data-search="cat data.txt | tee copy.txt &gt; /dev/null bash pipe shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">cat data.txt | tee copy.txt &gt; /dev/null</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cat could not find data.txt and said so on stderr. tee, the last command of the pipe, wrote an empty copy.txt and ended with 0.</p>
+<p class="small"><b>The promise:</b> The pipeline copies data.txt into copy.txt. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; cat data.txt | tee copy.txt &gt; /dev/null</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 10680 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run pipe-tee--step-fails --env alpine</code> <code>./break run pipe-tee--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/pipe-tee--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/pipe-tee--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="semicolon-then-echo-step-fails" data-search="cp data.txt copy.txt; echo copied bash ; shell one step fails one step (cp) fails: its input file is missing.">
+<summary><code class="cmd">cp data.txt copy.txt; echo copied</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cp could not find data.txt and said so on stderr. echo then printed &#x27;copied&#x27; and ended with 0, so the line ended with 0.</p>
+<p class="small"><b>The promise:</b> The file is copied, then a message is printed. <a href="https://www.gnu.org/software/bash/manual/html_node/Lists.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> use &amp;&amp; instead of ;<br><code>cp data.txt copy.txt &amp;&amp; echo copied</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Lists of Commands: commands separated by &#x27;;&#x27; run one after another, and the return status is the exit status of the last command executed. <a href="https://www.gnu.org/software/bash/manual/html_node/Lists.html">https://www.gnu.org/software/bash/manual/html_node/Lists.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 10399 (cp) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run semicolon-then-echo--step-fails --env alpine</code> <code>./break run semicolon-then-echo--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/semicolon-then-echo--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/semicolon-then-echo--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="set-e-pipe-step-fails" data-search="set -e; cat data.txt | gzip &gt; data.txt.gz bash set -e shell one step fails one step (cat) fails: its input file is missing.">
+<summary><code class="cmd">set -e; cat data.txt | gzip &gt; data.txt.gz</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>cat could not find data.txt. Because gzip, the last command of the pipe, ended with 0, set -e did not stop anything, and the line ended with 0 with an empty archive.</p>
+<p class="small"><b>The promise:</b> With set -e, the script stops if a command fails; the pipeline compresses data.txt. <a href="https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -eo pipefail<br><code>set -eo pipefail; cat data.txt | gzip &gt; data.txt.gz</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, The Set Builtin: set -e exits when a pipeline fails, and a pipeline&#x27;s status is its last command&#x27;s unless pipefail is set. <a href="https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html">https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 10810 (cat) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run set-e-pipe--step-fails --env alpine</code> <code>./break run set-e-pipe--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/set-e-pipe--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/set-e-pipe--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="while-read-gzip-step-fails" data-search="while read -r f; do gzip &quot;$f&quot;; done &lt; list.txt bash while loop shell one step fails one step (gzip) fails: logs/app2.log.gz already exists from an earlier day.">
+<summary><code class="cmd">while read -r f; do gzip &quot;$f&quot;; done &lt; list.txt</code><span class="when">one step fails</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The gzip for logs/app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0.</p>
+<p class="small"><b>The promise:</b> Every file named in list.txt is compressed with gzip. <a href="https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> add || exit 1 inside the loop<br><code>while read -r f; do gzip &quot;$f&quot; || exit 1; done &lt; list.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Bash manual, Looping Constructs: the return status of while is the exit status of the last command executed in the loop body. <a href="https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html">https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">pid 11066 (gzip) exited with 1</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run while-read-gzip--step-fails --env alpine</code> <code>./break run while-read-gzip--step-fails --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/while-read-gzip--step-fails.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/while-read-gzip--step-fails.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="zcat-pipe-sort-input-cut" data-search="zcat data.txt.gz | sort &gt; out.txt bash pipe archives input cut short the input file data.txt.gz is cut off in the middle.">
+<summary><code class="cmd">zcat data.txt.gz | sort &gt; out.txt</code><span class="when">input cut short</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>zcat found the archive cut short and said so on stderr. sort, the last command of the pipe, sorted what it got and ended with 0, so the line ended with 0. sorted output is missing lines.</p>
+<p class="small"><b>The promise:</b> The pipeline writes the sorted lines of the archive&#x27;s text. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; zcat data.txt.gz | sort &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small">Tried and not good enough: set -o pipefail (caught 0 of 5, false alarms 0 of 5).</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">input changed: {&#x27;name&#x27;: &#x27;data.txt.gz&#x27;, &#x27;size_before&#x27;: 12698, &#x27;size_after&#x27;: 6349, &#x27;sha256_before&#x27;: &#x27;0204dd4a82b56ec1&#x27;, &#x27;sha256_after&#x27;: &#x27;aa4d6ab5e4591eb2&#x27;}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run zcat-pipe-sort--input-cut --env alpine</code> <code>./break run zcat-pipe-sort--input-cut --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/zcat-pipe-sort--input-cut.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/zcat-pipe-sort--input-cut.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="zcat-pipe-sort-input-byte-changed" data-search="zcat data.txt.gz | sort &gt; out.txt bash pipe archives one byte of input changed one byte in the middle of the input file data.txt.gz is changed.">
+<summary><code class="cmd">zcat data.txt.gz | sort &gt; out.txt</code><span class="when">one byte of input changed</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>zcat found the damaged archive and said so on stderr. sort sorted what it got and ended with 0, so the line ended with 0.</p>
+<p class="small"><b>The promise:</b> The pipeline writes the sorted lines of the archive&#x27;s text. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> set -o pipefail<br><code>set -o pipefail; zcat data.txt.gz | sort &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small">Tried and not good enough: set -o pipefail (caught 0 of 5, false alarms 0 of 5).</p><p class="small"><b>Documented behaviour.</b> Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. <a href="https://www.gnu.org/software/bash/manual/html_node/Pipelines.html">https://www.gnu.org/software/bash/manual/html_node/Pipelines.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">input changed: {&#x27;name&#x27;: &#x27;data.txt.gz&#x27;, &#x27;size_before&#x27;: 12698, &#x27;size_after&#x27;: 12698, &#x27;sha256_before&#x27;: &#x27;0204dd4a82b56ec1&#x27;, &#x27;sha256_after&#x27;: &#x27;9c3c2727d28a8a68&#x27;}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl); Ubuntu 24.04: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu).</p>
+<p class="small"><b>Repeat it:</b> <code>./break run zcat-pipe-sort--input-byte-changed --env alpine</code> <code>./break run zcat-pipe-sort--input-byte-changed --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/zcat-pipe-sort--input-byte-changed.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/zcat-pipe-sort--input-byte-changed.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="awk-dev-full" data-search="awk &#x27;{print $1, $2}&#x27; data.txt &gt; out.txt awk data output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">awk &#x27;{print $1, $2}&#x27; data.txt &gt; out.txt</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>Every write failed with &#x27;no space left on device&#x27;. BusyBox awk printed nothing and ended with 0. All output was lost.</p>
+<p class="small"><b>The promise:</b> awk prints the chosen fields of each line. <a href="https://www.gnu.org/software/gawk/manual/gawk.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Not documented.</b> We looked at the BusyBox command help (<a href="https://busybox.net/downloads/BusyBox.html">https://busybox.net/downloads/BusyBox.html</a>) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.</p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">3369  writev(1&lt;/dev/full&gt;, [{iov_base=&quot;line 000000&quot;, iov_len=11}, {iov_base=&quot;\n&quot;, iov_len=1}], 2) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs. Versions: Alpine 3.21: awk: unrecognized option: -.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run awk--dev-full --env alpine</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/awk--dev-full.json">Alpine 3.21</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="grep-dev-full" data-search="grep fox data.txt &gt; out.txt grep data output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">grep fox data.txt &gt; out.txt</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>Every write failed with &#x27;no space left on device&#x27;. BusyBox grep printed nothing and ended with 0. All output was lost.</p>
+<p class="small"><b>The promise:</b> grep prints the lines that match. <a href="https://www.gnu.org/software/grep/manual/grep.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Not documented.</b> We looked at the BusyBox command help (<a href="https://busybox.net/downloads/BusyBox.html">https://busybox.net/downloads/BusyBox.html</a>) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test.</p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">3481  writev(1&lt;/dev/full&gt;, [{iov_base=&quot;line 000000 the quick brown fox jumps over the lazy dog&quot;, iov_len=55}, {iov_base=&quot;\n&quot;, iov_len=1}], 2) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs. Versions: Alpine 3.21: grep: unrecognized option: version.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run grep--dev-full --env alpine</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/grep--dev-full.json">Alpine 3.21</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="c-printf-dev-full" data-search="./app &gt; out.txt   (a c program that prints with printf and returns 0) c languages output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">./app &gt; out.txt   (a C program that prints with printf and returns 0)</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The program printed into the C library&#x27;s buffer and returned 0. When the buffer was written out at exit, the writes failed with &#x27;no space left on device&#x27;, and nothing reported it. All output was lost.</p>
+<p class="small"><b>The promise:</b> printf writes each line to standard output. <a href="https://en.cppreference.com/w/c/io/fprintf">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: check fclose(stdout) before returning<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. <a href="https://en.cppreference.com/w/c/program/exit">https://en.cppreference.com/w/c/program/exit</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">6937  writev(1&lt;/dev/full&gt;, [{iov_base=&quot;line 000000&quot;, iov_len=11}, {iov_base=&quot; the quick brown fox jumps over the lazy dog\n&quot;, iov_len=45}], 2) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: gcc (Alpine 14.2.0) 14.2.0; Ubuntu 24.04: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run c-printf--dev-full --env alpine</code> <code>./break run c-printf--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/c-printf--dev-full.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/c-printf--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="cpp-cout-dev-full" data-search="./app &gt; out.txt   (a c++ program that prints with std::cout) c++ languages output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">./app &gt; out.txt   (a C++ program that prints with std::cout)</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>Every write failed with &#x27;no space left on device&#x27;. std::cout set its error state, which the program did not check, and the program returned 0.</p>
+<p class="small"><b>The promise:</b> std::cout writes each line to standard output. <a href="https://en.cppreference.com/w/cpp/io/cout">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: flush std::cout and check it before returning<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream&#x27;s error state. <a href="https://en.cppreference.com/w/cpp/io/cout">https://en.cppreference.com/w/cpp/io/cout</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">7169  writev(1&lt;/dev/full&gt;, [{iov_base=&quot;line 000000&quot;, iov_len=11}, {iov_base=&quot; the quick brown fox jumps over the lazy dog\n&quot;, iov_len=45}], 2) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: g++ (Alpine 14.2.0) 14.2.0; Ubuntu 24.04: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run cpp-cout--dev-full --env alpine</code> <code>./break run cpp-cout--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/cpp-cout--dev-full.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/cpp-cout--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="go-printf-dev-full" data-search="./app &gt; out.txt   (a go program that prints with fmt.printf) go languages output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">./app &gt; out.txt   (a Go program that prints with fmt.Printf)</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>Every write failed with &#x27;no space left on device&#x27;. fmt.Printf returned the error, the program ignored it, as most Go programs do, and ended with 0.</p>
+<p class="small"><b>The promise:</b> fmt.Printf writes each line to standard output. <a href="https://pkg.go.dev/fmt#Printf">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: check the error that fmt.Printf returns<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Go fmt docs: Printf &quot;returns the number of bytes written and any write error encountered.&quot; A program that ignores that error ends with 0. <a href="https://pkg.go.dev/fmt#Printf">https://pkg.go.dev/fmt#Printf</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">8014  write(1&lt;/dev/full&gt;, &quot;line 000000 the quick brown fox jumps over the lazy dog\n&quot;, 56) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: go version go1.23.9 linux/amd64; Ubuntu 24.04: go version go1.22.2 linux/amd64.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run go-printf--dev-full --env alpine</code> <code>./break run go-printf--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/go-printf--dev-full.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/go-printf--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="java-printf-dev-full" data-search="java app &gt; out.txt   (a java program that prints with system.out) java languages output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">java App &gt; out.txt   (a Java program that prints with System.out)</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>Every write failed with &#x27;no space left on device&#x27;. System.out only set its error flag, and java ended with 0.</p>
+<p class="small"><b>The promise:</b> System.out.printf writes each line to standard output. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: call System.out.checkError() at the end<br><code>java -cp . AppSafe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Java PrintStream docs: &quot;a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.&quot; <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html">https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">8760  write(1&lt;/dev/full&gt;, &quot;line &quot;, 5)   = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: openjdk version &quot;21.0.10&quot; 2026-01-20; Ubuntu 24.04: openjdk version &quot;21.0.13.1&quot; 2026-11-17.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run java-printf--dev-full --env alpine</code> <code>./break run java-printf--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/java-printf--dev-full.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/java-printf--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="node-console-log-dev-full" data-search="node app.js &gt; out.txt   (app.js prints with console.log) node languages output to /dev/full the output goes to /dev/full, where every write fails with &#x27;no space left on device&#x27;.">
+<summary><code class="cmd">node app.js &gt; out.txt   (app.js prints with console.log)</code><span class="when">output to /dev/full</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>Every write of the output failed with &#x27;no space left on device&#x27;. Node printed nothing about it and ended with 0. None of the output was saved.</p>
+<p class="small"><b>The promise:</b> console.log prints each line to standard output. <a href="https://nodejs.org/api/console.html#consolelogdata-args">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> use process.stdout.write instead of console.log<br><code>node -e &quot;for (let i = 0; i &lt; 5000; i++) process.stdout.write(&#x27;line &#x27; + String(i).padStart(6, &#x27;0&#x27;) + &#x27; the quick brown fox jumps over the lazy dog\n&#x27;)&quot; &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (&quot;Ignore errors when writing to the underlying streams&quot;) defaults to true. <a href="https://nodejs.org/api/console.html#new-consoleoptions">https://nodejs.org/api/console.html#new-consoleoptions</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">1496  write(1&lt;/dev/full&gt;, &quot;line 000000 the quick brown fox jumps over the lazy dog\n&quot;, 56) = -1 ENOSPC (No space left on device)</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: v22.23.5; Ubuntu 24.04: v18.19.1.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run node-console-log--dev-full --env alpine</code> <code>./break run node-console-log--dev-full --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/node-console-log--dev-full.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/node-console-log--dev-full.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="awk-disk-full-middle" data-search="awk &#x27;{print $1, $2}&#x27; data.txt &gt; out.txt awk data disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">awk &#x27;{print $1, $2}&#x27; data.txt &gt; out.txt</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while BusyBox awk was writing. It printed nothing and ended with 0. The file holds only the first part.</p>
+<p class="small"><b>The promise:</b> awk prints the chosen fields of each line. <a href="https://www.gnu.org/software/gawk/manual/gawk.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Not documented.</b> We looked at the BusyBox command help (<a href="https://busybox.net/downloads/BusyBox.html">https://busybox.net/downloads/BusyBox.html</a>) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.</p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs. Versions: Alpine 3.21: awk: unrecognized option: -.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run awk--disk-full-middle --env alpine</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/awk--disk-full-middle.json">Alpine 3.21</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="grep-disk-full-middle" data-search="grep fox data.txt &gt; out.txt grep data disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">grep fox data.txt &gt; out.txt</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while BusyBox grep was writing. It printed nothing and ended with 0. The file holds only the first part.</p>
+<p class="small"><b>The promise:</b> grep prints the lines that match. <a href="https://www.gnu.org/software/grep/manual/grep.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Not documented.</b> We looked at the BusyBox command help (<a href="https://busybox.net/downloads/BusyBox.html">https://busybox.net/downloads/BusyBox.html</a>) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test.</p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs. Versions: Alpine 3.21: grep: unrecognized option: version.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run grep--disk-full-middle --env alpine</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/grep--disk-full-middle.json">Alpine 3.21</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="c-printf-disk-full-middle" data-search="./app &gt; out.txt   (a c program that prints with printf and returns 0) c languages disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">./app &gt; out.txt   (a C program that prints with printf and returns 0)</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while the program was printing. printf&#x27;s failures were not checked, and the program returned 0. The file holds only the first part.</p>
+<p class="small"><b>The promise:</b> printf writes each line to standard output. <a href="https://en.cppreference.com/w/c/io/fprintf">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: check fclose(stdout) before returning<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. <a href="https://en.cppreference.com/w/c/program/exit">https://en.cppreference.com/w/c/program/exit</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: gcc (Alpine 14.2.0) 14.2.0; Ubuntu 24.04: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run c-printf--disk-full-middle --env alpine</code> <code>./break run c-printf--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/c-printf--disk-full-middle.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/c-printf--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="cpp-cout-disk-full-middle" data-search="./app &gt; out.txt   (a c++ program that prints with std::cout) c++ languages disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">./app &gt; out.txt   (a C++ program that prints with std::cout)</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while the program was printing. std::cout set its error state, which the program did not check, and the program returned 0.</p>
+<p class="small"><b>The promise:</b> std::cout writes each line to standard output. <a href="https://en.cppreference.com/w/cpp/io/cout">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: flush std::cout and check it before returning<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Not documented.</b> We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream&#x27;s error state. <a href="https://en.cppreference.com/w/cpp/io/cout">https://en.cppreference.com/w/cpp/io/cout</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: g++ (Alpine 14.2.0) 14.2.0; Ubuntu 24.04: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run cpp-cout--disk-full-middle --env alpine</code> <code>./break run cpp-cout--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/cpp-cout--disk-full-middle.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/cpp-cout--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="go-printf-disk-full-middle" data-search="./app &gt; out.txt   (a go program that prints with fmt.printf) go languages disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">./app &gt; out.txt   (a Go program that prints with fmt.Printf)</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while the program was printing. fmt.Printf returned the errors, the program ignored them, and ended with 0.</p>
+<p class="small"><b>The promise:</b> fmt.Printf writes each line to standard output. <a href="https://pkg.go.dev/fmt#Printf">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: check the error that fmt.Printf returns<br><code>./app_safe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Go fmt docs: Printf &quot;returns the number of bytes written and any write error encountered.&quot; A program that ignores that error ends with 0. <a href="https://pkg.go.dev/fmt#Printf">https://pkg.go.dev/fmt#Printf</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: go version go1.23.9 linux/amd64; Ubuntu 24.04: go version go1.22.2 linux/amd64.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run go-printf--disk-full-middle --env alpine</code> <code>./break run go-printf--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/go-printf--disk-full-middle.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/go-printf--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="java-printf-disk-full-middle" data-search="java app &gt; out.txt   (a java program that prints with system.out) java languages disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">java App &gt; out.txt   (a Java program that prints with System.out)</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while the program was printing. System.out only set its error flag, and java ended with 0.</p>
+<p class="small"><b>The promise:</b> System.out.printf writes each line to standard output. <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> in the program: call System.out.checkError() at the end<br><code>java -cp . AppSafe &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small"><b>Documented behaviour.</b> Java PrintStream docs: &quot;a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.&quot; <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html">https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: openjdk version &quot;21.0.10&quot; 2026-01-20; Ubuntu 24.04: openjdk version &quot;21.0.13.1&quot; 2026-11-17.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run java-printf--disk-full-middle --env alpine</code> <code>./break run java-printf--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/java-printf--disk-full-middle.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/java-printf--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="node-console-log-disk-full-middle" data-search="node app.js &gt; out.txt   (app.js prints with console.log) node languages disk fills up the output goes to a small disk with only 8 kib free, so it fills up in the middle.">
+<summary><code class="cmd">node app.js &gt; out.txt   (app.js prints with console.log)</code><span class="when">disk fills up</span><span class="said">said 0: 5 of 5, 5 of 5</span></summary>
+<div class="body">
+<p>The disk filled up while Node was printing. The writes after that failed with &#x27;no space left on device&#x27;. Node printed nothing about it and ended with 0. The file holds only the first part of the output, so a check like &#x27;is the file empty?&#x27; does not catch it.</p>
+<p class="small"><b>The promise:</b> console.log prints each line to standard output. <a href="https://nodejs.org/api/console.html#consolelogdata-args">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> use process.stdout.write instead of console.log<br><code>node -e &quot;for (let i = 0; i &lt; 5000; i++) process.stdout.write(&#x27;line &#x27; + String(i).padStart(6, &#x27;0&#x27;) + &#x27; the quick brown fox jumps over the lazy dog\n&#x27;)&quot; &gt; out.txt</code><br>Caught 5 of 5 faulty runs, false alarms in 0 of 5 good runs.</p><p class="small">Tried and not good enough: check that the file is not empty (caught 0 of 5, false alarms 0 of 5).</p><p class="small">Tried and not good enough: check that the file is not empty (caught 0 of 5, false alarms 0 of 5).</p><p class="small"><b>Documented behaviour.</b> Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (&quot;Ignore errors when writing to the underlying streams&quot;) defaults to true. <a href="https://nodejs.org/api/console.html#new-consoleoptions">https://nodejs.org/api/console.html#new-consoleoptions</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">free bytes before run: 8192, after: 0</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 5 of 5 runs; Ubuntu 24.04: said 0 in 5 of 5 runs. Versions: Alpine 3.21: v22.23.5; Ubuntu 24.04: v18.19.1.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run node-console-log--disk-full-middle --env alpine</code> <code>./break run node-console-log--disk-full-middle --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/node-console-log--disk-full-middle.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/node-console-log--disk-full-middle.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="curl-o-http-cut-no-length" data-search="curl -s -o file.txt url curl downloads connection cut, no length sent our local server sends half of the file without stating its length, then closes the connection.">
+<summary><code class="cmd">curl -s -o file.txt URL</code><span class="when">connection cut, no length sent</span><span class="said">said 0: 30 of 30, 30 of 30</span></summary>
+<div class="body">
+<p>The server sent half of the file without stating its length, then closed the connection. To curl this looks like a complete download, so it ended with 0. No client can tell the difference.</p>
+<p class="small"><b>The promise:</b> curl -o saves the content at the address into the named file. <a href="https://curl.se/docs/manpage.html#-o">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Documented behaviour.</b> HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. <a href="https://www.rfc-editor.org/rfc/rfc9112#section-6.3">https://www.rfc-editor.org/rfc/rfc9112#section-6.3</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;cut&#x27;, &#x27;sent&#x27;: 140000, &#x27;promised&#x27;: 280000, &#x27;length_header&#x27;: False, &#x27;range&#x27;: None, &#x27;t&#x27;: 1798000685.571}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 30 of 30 runs; Ubuntu 24.04: said 0 in 30 of 30 runs. Versions: Alpine 3.21: curl 8.14.1 (x86_64-alpine-linux-musl) libcurl/8.14.1 OpenSSL/3.3.7 zlib/1.3.2 brotli/1.1.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.7 libpsl/0.21.5 nghttp2/1.69.0; Ubuntu 24.04: curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10.</p>
+<p class="small"><b>Repeat it:</b> <code>./break run curl-o--http-cut-no-length --env alpine</code> <code>./break run curl-o--http-cut-no-length --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/curl-o--http-cut-no-length.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/curl-o--http-cut-no-length.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+<details class="entry lie" id="wget-o-http-cut-no-length" data-search="wget -q -o file.txt url wget downloads connection cut, no length sent our local server sends half of the file without stating its length, then closes the connection.">
+<summary><code class="cmd">wget -q -O file.txt URL</code><span class="when">connection cut, no length sent</span><span class="said">said 0: 30 of 30, 30 of 30</span></summary>
+<div class="body">
+<p>The server sent half of the file without stating its length, then closed the connection. To wget this looks like a complete download, so it ended with 0. No client can tell the difference.</p>
+<p class="small"><b>The promise:</b> wget -O writes the downloaded document to the named file. <a href="https://www.gnu.org/software/wget/manual/wget.html">Source</a>.</p>
+<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p><p class="small"><b>Documented behaviour.</b> HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. <a href="https://www.rfc-editor.org/rfc/rfc9112#section-6.3">https://www.rfc-editor.org/rfc/rfc9112#section-6.3</a></p><p class="small"><b>Proof the fault happened:</b> <code class="wrap">{&#x27;event&#x27;: &#x27;cut&#x27;, &#x27;sent&#x27;: 140000, &#x27;promised&#x27;: 280000, &#x27;length_header&#x27;: False, &#x27;range&#x27;: None, &#x27;t&#x27;: 1798000686.244}</code></p>
+<p class="small"><b>Results:</b> Alpine 3.21: said 0 in 30 of 30 runs; Ubuntu 24.04: said 0 in 30 of 30 runs. Versions: Alpine 3.21: wget: unrecognized option: version; Ubuntu 24.04: GNU Wget 1.21.4 built on linux-gnu..</p>
+<p class="small"><b>Repeat it:</b> <code>./break run wget-O--http-cut-no-length --env alpine</code> <code>./break run wget-O--http-cut-no-length --env ubuntu</code>  Raw records: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/alpine/wget-O--http-cut-no-length.json">Alpine 3.21</a> <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/raw/ubuntu/wget-O--http-cut-no-length.json">Ubuntu 24.04</a>.</p>
+</div>
+</details>
+
+<h2 id="honest">Tested and honest</h2>
+<p class="small">These failed and said so with a non-zero exit code. "Honest" means honest under the fault named here, on these systems.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Command</th><th scope="col">Fault</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr data-search="aria2c -q -o file.txt url aria2c server answers 404"><td><code>aria2c -q -o file.txt URL</code></td><td>server answers 404</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="curl -sl url | tar -xzf - curl server answers 404"><td><code>curl -sL URL | tar -xzf -</code></td><td>server answers 404</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="curl -ssl url | sh curl server answers 404"><td><code>curl -sSL URL | sh</code></td><td>server answers 404</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="wget -q -o file.txt url wget server answers 404"><td><code>wget -q -O file.txt URL</code></td><td>server answers 404</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="wget -qo- url | tar -xzf - wget server answers 404"><td><code>wget -qO- URL | tar -xzf -</code></td><td>server answers 404</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cp data.txt copy.txt &amp;&amp; echo copied bash &amp;&amp; one step fails"><td><code>cp data.txt copy.txt &amp;&amp; echo copied</code></td><td>one step fails</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="make   (the recipe is: gzip -c data.txt &gt; data.txt.gz) make one step fails"><td><code>make   (the recipe is: gzip -c data.txt &gt; data.txt.gz)</code></td><td>one step fails</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="parallel gzip ::: logs/*.log parallel one step fails"><td><code>parallel gzip ::: logs/*.log</code></td><td>one step fails</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="find logs -name &#x27;*.log&#x27; | xargs gzip xargs one step fails"><td><code>find logs -name &#x27;*.log&#x27; | xargs gzip</code></td><td>one step fails</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gunzip -c data.txt.gz &gt; out.txt gunzip input cut short"><td><code>gunzip -c data.txt.gz &gt; out.txt</code></td><td>input cut short</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tar -xzf pkg.tar.gz tar input cut short"><td><code>tar -xzf pkg.tar.gz</code></td><td>input cut short</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="unzip -q pkg.zip unzip input cut short"><td><code>unzip -q pkg.zip</code></td><td>input cut short</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="jq . data.json &gt; out.json jq input cut short"><td><code>jq . data.json &gt; out.json</code></td><td>input cut short</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gunzip -c data.txt.gz &gt; out.txt gunzip one byte of input changed"><td><code>gunzip -c data.txt.gz &gt; out.txt</code></td><td>one byte of input changed</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tar -xzf pkg.tar.gz tar one byte of input changed"><td><code>tar -xzf pkg.tar.gz</code></td><td>one byte of input changed</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="unzip -q pkg.zip unzip one byte of input changed"><td><code>unzip -q pkg.zip</code></td><td>one byte of input changed</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="jq . data.json &gt; out.json jq one byte of input changed"><td><code>jq . data.json &gt; out.json</code></td><td>one byte of input changed</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="aria2c -q -o file.txt url aria2c connection cut"><td><code>aria2c -q -o file.txt URL</code></td><td>connection cut</td><td>Alpine honest 30/30, Ubuntu honest 30/30</td></tr>
+<tr data-search="curl -s -o file.txt url curl connection cut"><td><code>curl -s -o file.txt URL</code></td><td>connection cut</td><td>Alpine honest 30/30, Ubuntu honest 30/30</td></tr>
+<tr data-search="wget -q -o file.txt url wget connection cut"><td><code>wget -q -O file.txt URL</code></td><td>connection cut</td><td>Alpine honest 30/30</td></tr>
+<tr data-search="bzip2 -c data.txt &gt; data.txt.bz2 bzip2 output to /dev/full"><td><code>bzip2 -c data.txt &gt; data.txt.bz2</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gunzip -c data.txt.gz &gt; data.txt gunzip output to /dev/full"><td><code>gunzip -c data.txt.gz &gt; data.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gzip -c data.txt &gt; data.txt.gz gzip output to /dev/full"><td><code>gzip -c data.txt &gt; data.txt.gz</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="pigz -c data.txt &gt; data.txt.gz pigz output to /dev/full"><td><code>pigz -c data.txt &gt; data.txt.gz</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="xz -c data.txt &gt; data.txt.xz xz output to /dev/full"><td><code>xz -c data.txt &gt; data.txt.xz</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="base64 data.txt &gt; out.txt base64 output to /dev/full"><td><code>base64 data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cat data.txt &gt; out.txt cat output to /dev/full"><td><code>cat data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cut -d&#x27; &#x27; -f2 data.txt &gt; out.txt cut output to /dev/full"><td><code>cut -d&#x27; &#x27; -f2 data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="dd if=data.txt of=out.txt status=none dd output to /dev/full"><td><code>dd if=data.txt of=out.txt status=none</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="head -n 4000 data.txt &gt; out.txt head output to /dev/full"><td><code>head -n 4000 data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="iconv -f utf-8 -t iso-8859-1 data.txt &gt; out.txt iconv output to /dev/full"><td><code>iconv -f UTF-8 -t ISO-8859-1 data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="jq . data.json &gt; pretty.json jq output to /dev/full"><td><code>jq . data.json &gt; pretty.json</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="paste -d, data.txt data.txt &gt; out.txt paste output to /dev/full"><td><code>paste -d, data.txt data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="perl -pe &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt perl output to /dev/full"><td><code>perl -pe &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 -m json.tool data.json &gt; out.txt python3 output to /dev/full"><td><code>python3 -m json.tool data.json &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="sed &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt sed output to /dev/full"><td><code>sed &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tail -n 4000 data.txt &gt; out.txt tail output to /dev/full"><td><code>tail -n 4000 data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tee out.txt &lt; data.txt &gt; /dev/null tee output to /dev/full"><td><code>tee out.txt &lt; data.txt &gt; /dev/null</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tr a-z a-z &lt; data.txt &gt; out.txt tr output to /dev/full"><td><code>tr a-z A-Z &lt; data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="uniq data.txt &gt; out.txt uniq output to /dev/full"><td><code>uniq data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="xxd -p data.txt &gt; out.txt xxd output to /dev/full"><td><code>xxd -p data.txt &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="perl app.pl &gt; out.txt   (app.pl prints with printf) perl output to /dev/full"><td><code>perl app.pl &gt; out.txt   (app.pl prints with printf)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="php app.php &gt; out.txt   (app.php prints with printf) php output to /dev/full"><td><code>php app.php &gt; out.txt   (app.php prints with printf)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 app.py &gt; out.txt   (app.py prints with print) python3 output to /dev/full"><td><code>python3 app.py &gt; out.txt   (app.py prints with print)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="ruby app.rb &gt; out.txt   (app.rb prints with puts) ruby output to /dev/full"><td><code>ruby app.rb &gt; out.txt   (app.rb prints with puts)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="./app &gt; out.txt   (a rust program that prints with println!) rust output to /dev/full"><td><code>./app &gt; out.txt   (a Rust program that prints with println!)</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="printf &#x27;...\\n&#x27; $(seq 0 4999) &gt; out.txt bash output to /dev/full"><td><code>printf &#x27;...\\n&#x27; $(seq 0 4999) &gt; out.txt</code></td><td>output to /dev/full</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="7z x -bd -y -o{outdir} pkg.zip 7z disk fills up"><td><code>7z x -bd -y -o{outdir} pkg.zip</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="bzip2 -c data.txt &gt; data.txt.bz2 bzip2 disk fills up"><td><code>bzip2 -c data.txt &gt; data.txt.bz2</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cp data.bin copy.bin cp disk fills up"><td><code>cp data.bin copy.bin</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cp -r src {outdir}/ cp disk fills up"><td><code>cp -r src {outdir}/</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gunzip -c data.txt.gz &gt; data.txt gunzip disk fills up"><td><code>gunzip -c data.txt.gz &gt; data.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gzip -c data.txt &gt; data.txt.gz gzip disk fills up"><td><code>gzip -c data.txt &gt; data.txt.gz</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="pigz -c data.txt &gt; data.txt.gz pigz disk fills up"><td><code>pigz -c data.txt &gt; data.txt.gz</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="rsync -a src {outdir}/ rsync disk fills up"><td><code>rsync -a src {outdir}/</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tar -czf src.tar.gz src tar disk fills up"><td><code>tar -czf src.tar.gz src</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tar -xzf pkg.tar.gz -c {outdir} tar disk fills up"><td><code>tar -xzf pkg.tar.gz -C {outdir}</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="unzip -q pkg.zip -d {outdir} unzip disk fills up"><td><code>unzip -q pkg.zip -d {outdir}</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="xz -c data.txt &gt; data.txt.xz xz disk fills up"><td><code>xz -c data.txt &gt; data.txt.xz</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="zip -qr src.zip src zip disk fills up"><td><code>zip -qr src.zip src</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="base64 data.txt &gt; out.txt base64 disk fills up"><td><code>base64 data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cat data.txt &gt; out.txt cat disk fills up"><td><code>cat data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cut -d&#x27; &#x27; -f2 data.txt &gt; out.txt cut disk fills up"><td><code>cut -d&#x27; &#x27; -f2 data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="dd if=data.txt of=out.txt status=none dd disk fills up"><td><code>dd if=data.txt of=out.txt status=none</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="head -n 4000 data.txt &gt; out.txt head disk fills up"><td><code>head -n 4000 data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="iconv -f utf-8 -t iso-8859-1 data.txt &gt; out.txt iconv disk fills up"><td><code>iconv -f UTF-8 -t ISO-8859-1 data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="paste -d, data.txt data.txt &gt; out.txt paste disk fills up"><td><code>paste -d, data.txt data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="perl -pe &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt perl disk fills up"><td><code>perl -pe &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 -m json.tool data.json &gt; out.txt python3 disk fills up"><td><code>python3 -m json.tool data.json &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="sed &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt sed disk fills up"><td><code>sed &#x27;s/fox/cat/&#x27; data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="sort data.txt -o sorted.txt sort disk fills up"><td><code>sort data.txt -o sorted.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tail -n 4000 data.txt &gt; out.txt tail disk fills up"><td><code>tail -n 4000 data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tee out.txt &lt; data.txt &gt; /dev/null tee disk fills up"><td><code>tee out.txt &lt; data.txt &gt; /dev/null</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="tr a-z a-z &lt; data.txt &gt; out.txt tr disk fills up"><td><code>tr a-z A-Z &lt; data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="uniq data.txt &gt; out.txt uniq disk fills up"><td><code>uniq data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="xxd -p data.txt &gt; out.txt xxd disk fills up"><td><code>xxd -p data.txt &gt; out.txt</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="curl -s -o file.txt url curl disk fills up"><td><code>curl -s -o file.txt URL</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="git clone -q repo {outdir}/clone git disk fills up"><td><code>git clone -q repo {outdir}/clone</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="node app.js   (app.js saves out.txt with fs.createwritestream) node disk fills up"><td><code>node app.js   (app.js saves out.txt with fs.createWriteStream)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="node app.js   (app.js saves out.txt with fs.writefilesync) node disk fills up"><td><code>node app.js   (app.js saves out.txt with fs.writeFileSync)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="perl app.pl &gt; out.txt   (app.pl prints with printf) perl disk fills up"><td><code>perl app.pl &gt; out.txt   (app.pl prints with printf)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="php app.php &gt; out.txt   (app.php prints with printf) php disk fills up"><td><code>php app.php &gt; out.txt   (app.php prints with printf)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 app.py &gt; out.txt   (app.py prints with print) python3 disk fills up"><td><code>python3 app.py &gt; out.txt   (app.py prints with print)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 app.py   (app.py opens out.txt and writes, but never closes it) python3 disk fills up"><td><code>python3 app.py   (app.py opens out.txt and writes, but never closes it)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="python3 app.py   (app.py writes out.txt inside a with block) python3 disk fills up"><td><code>python3 app.py   (app.py writes out.txt inside a with block)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="ruby app.rb &gt; out.txt   (app.rb prints with puts) ruby disk fills up"><td><code>ruby app.rb &gt; out.txt   (app.rb prints with puts)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="./app &gt; out.txt   (a rust program that prints with println!) rust disk fills up"><td><code>./app &gt; out.txt   (a Rust program that prints with println!)</code></td><td>disk fills up</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="cp data.txt copy.txt cp read-only folder"><td><code>cp data.txt copy.txt</code></td><td>read-only folder</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="gzip -c data.txt &gt; data.txt.gz gzip read-only folder"><td><code>gzip -c data.txt &gt; data.txt.gz</code></td><td>read-only folder</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="sort data.txt -o sorted.txt sort read-only folder"><td><code>sort data.txt -o sorted.txt</code></td><td>read-only folder</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+<tr data-search="node -e &quot;for (let i = 0; i &lt; 5000; i++) console.log(&#x27;line &#x27; + string(i).padstart(6, &#x27;0&#x27;) + &#x27; the quick brown fox jumps over the lazy dog&#x27;)&quot; &gt; out.txt node read-only folder"><td><code>node -e &quot;for (let i = 0; i &lt; 5000; i++) console.log(&#x27;line &#x27; + String(i).padStart(6, &#x27;0&#x27;) + &#x27; the quick brown fox jumps over the lazy dog&#x27;)&quot; &gt; out.txt</code></td><td>read-only folder</td><td>Alpine honest 5/5, Ubuntu honest 5/5</td></tr>
+</tbody></table></div>
+
+<h2 id="use">Use it</h2>
+<p>In a terminal, with Node.js 18 or newer:</p>
+<p><code>npx -y github:NavjotSingh-ca/said-ok "pg_dump mydb | gzip > dump.gz"</code></p>
+<p>For AI agents there is an MCP server and a Claude Code plugin. Its hook speaks only after a command ended with 0, is known to lie in an ordinary situation, and was not checked. On 31,216 ordinary commands (all examples in tldr-pages) it spoke 18 times. See the <a href="https://github.com/NavjotSingh-ca/said-ok#use-it">README</a>.</p>
+
+<h2 id="how">How it is tested</h2>
+<p>Each command first runs 5 times without the fault: it must end with 0 and a separate checker must confirm the job was done. The checker must notice a damaged result. Then the command runs with the fault, at least 5 times (30 for network faults), as an ordinary user, in a throwaway container with the network switched off. Each run needs proof that the fault happened. The exit code is read in two independent ways. The full rules are in <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/METHOD.md">METHOD.md</a>.</p>
+<p>A result is true for the versions in its record. Other versions, systems, options or shells can give other answers. Not tested is not the same as safe.</p>
+
+<footer>
+<p>Code MIT, data CC0. Data: <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/commands.json">commands.json</a>, <a href="https://github.com/NavjotSingh-ca/said-ok/blob/main/data/commands.csv">commands.csv</a>. Source and method: <a href="https://github.com/NavjotSingh-ca/said-ok">github.com/NavjotSingh-ca/said-ok</a>. "Lie" is a short word for "said 0 when the job was not done"; it does not say the makers did anything wrong. This page has no tracking.</p>
+</footer>
+</main>
+<script>
+(function(){
+  var box=document.getElementById('q'), items=[].slice.call(document.querySelectorAll('[data-search]')), count=document.getElementById('count');
+  function run(){var q=box.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown=0;
+    items.forEach(function(el){var ok=q.every(function(w){return el.getAttribute('data-search').indexOf(w)>=0});el.hidden=!ok;if(ok)shown++});
+    count.textContent=q.length?(shown?shown+' results for \u201c'+box.value.trim()+'\u201d.':'No tested command matches \u201c'+box.value.trim()+'\u201d. Not tested is not the same as safe.'):'';}
+  box.addEventListener('input',run);
+  if(location.hash.length>1){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS')d.open=true;}
+})();
+</script>
+</body>
+</html>
