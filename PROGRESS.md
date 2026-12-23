@@ -20,19 +20,21 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Now
 
-- Full re-run of the Ubuntu cases on the final image (264 cases that ran on earlier images), so all Ubuntu results come from one image.
-- On GitHub: Debian and Alpine runs of the 31 newest command forms and the new checks for BusyBox lies; the macOS run; the slowest shard (0) of the full Debian and Alpine repeat.
+- On GitHub: the slowest shard (0) of the full Debian and Alpine repeat; it holds the pnpm cases.
+- macOS: the first run tested server errors, cut downloads and failing steps. Its full-disk cases broke because the small disk was not empty before each case; a fix is written and not pushed yet, so the macOS runs wait.
 - Waiting for the owner: GitHub Pages must be switched on (Settings, Pages, Deploy from a branch, main, /docs). Tools here cannot change repository settings.
 
 ## Next
 
-- Bring in the remaining GitHub results and add notes for any new system-specific lies.
-- Read the macOS results and say plainly what was and was not tested there.
+- Bring in the last GitHub results and add notes for any new system-specific lies.
+- pnpm on a cut download is not tested on Ubuntu: each of its 30 runs hangs about 5 minutes, so the run was stopped after 2 hours. pnpm on a 404 and on a 500 hangs too (recorded as "Hung").
 - Final pass: every .md file true, every number from the data; then stop at the release (release/RELEASE.md).
 
 ## Done in stage 9 so far
 
 - Clean install of the npm package in a fresh Node 18 container: found and fixed a bug (run through npm's link, as npx runs it, the tool printed nothing). The check workflow now does this clean install on every push.
+- Every Ubuntu result run again on one final image (2790df82); no verdict changed.
+- Three case ids renamed that differed only by capital letters (they clash on macOS and Windows file systems); a test now prevents it.
 - 31 more everyday command forms, which takes the total past 300 (strings and GNU parallel are new lies; a pipe to cat catches both).
 - 20 lies picked at random and repeated from zero on GitHub: 20 of 20 still lie (data/from-zero).
 - The site looked at in a real browser on GitHub (site-check workflow): no sideways scroll, search works, no outside requests, no axe-core WCAG A/AA problems.
