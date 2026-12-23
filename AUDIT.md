@@ -63,7 +63,7 @@ The plan says: if a security tool says "verified" when it was not, do not publis
 
 ## 11. Lies with no tested check
 
-Not every lie has a check that we tested. The data says "no tested check yet" for these, and the lookup tool says the same. Some have none because the command itself cannot know: when a server closes the connection early and never said how long the file was (`http-cut-no-length`), curl and wget have nothing to compare against; only a checksum from the publisher would catch it. Others (tsc on a full disk, awk printing to a file, R's `cat(file=)`) need a change to the program, not to the command line, and we did not write one.
+Not every lie has a check that we tested. The data says "no tested check yet" for these, and the lookup tool says the same. Some have none because the command itself cannot know: when a server closes the connection early and never said how long the file was (`http-cut-no-length`), curl and wget have nothing to compare against; only a checksum from the publisher would catch it. The same holds when a server sends a sign-in page with "200 OK" in place of the file (`http-login-page`): every downloader we tried saved the page and ended with 0, and none can know better. Others (tsc on a full disk, awk printing to a file, R's `cat(file=)`) need a change to the program, not to the command line, and we did not write one.
 
 ## 12. The site
 
