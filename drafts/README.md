@@ -15,5 +15,6 @@ Before any of these is sent, the result should be checked again on the newest re
 - [GNU Binutils (strings)](binutils-strings-write-error-exit-0.md)
 - [GNU parallel](gnu-parallel-write-error-exit-0.md)
 - [BusyBox](busybox-write-error-exit-0.md)
+- [Redis (redis-cli -e)](redis-cli-e-stdin.md)
 
 Not drafted: ffmpeg 5.1 on Debian ends with 0 after a write error, but ffmpeg 6.1 on Ubuntu and Alpine ends with an error, so it looks fixed already. macOS's tar ends with 0 on an empty pipe; an empty archive may be accepted on purpose, so we would ask before calling it a bug.

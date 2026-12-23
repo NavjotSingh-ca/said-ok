@@ -411,6 +411,10 @@ export const PROGRAMS = {
   "pg_dump--disk-full-middle",
   "pg_dump-f--disk-full-middle"
  ],
+ "pg_restore": [
+  "pg_restore--input-cut",
+  "pg_restore-f--disk-full-middle"
+ ],
  "pigz": [
   "pigz-c--dev-full",
   "pigz-c--disk-full-middle"
@@ -471,6 +475,9 @@ export const PROGRAMS = {
  "qpdf": [
   "qpdf-copy--dev-full",
   "qpdf-copy--disk-full"
+ ],
+ "redis-cli": [
+  "redis-cli-stdin--bad-command"
  ],
  "rev": [
   "rev--dev-full",

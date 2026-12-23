@@ -2,22 +2,22 @@
  "about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
  "schema": "data/schema.json",
  "summary": {
-  "cases": 1510,
-  "commands": 306,
-  "tools": 175,
-  "faults": 20,
+  "cases": 1513,
+  "commands": 309,
+  "tools": 177,
+  "faults": 21,
   "systems": [
    "Alpine Linux v3.21",
    "Debian GNU/Linux 12 (bookworm)",
    "Ubuntu 24.04.5 LTS",
    "macOS 26.7.3"
   ],
-  "runs": 8685,
-  "lying_cases": 339,
-  "honest_cases": 1143,
-  "lying_commands": 83,
-  "cures_tested": 365,
-  "cures_working": 344
+  "runs": 8700,
+  "lying_cases": 340,
+  "honest_cases": 1145,
+  "lying_commands": 84,
+  "cures_tested": 367,
+  "cures_working": 345
  },
  "entries": [
   {
@@ -10281,6 +10281,79 @@
    "repeat": "./break run qpdf-copy--disk-full --env ubuntu",
    "raw": "data/raw/ubuntu/qpdf-copy--disk-full.json",
    "tested": "2026-12-23T06:52:12Z"
+  },
+  {
+   "id": "redis-cli-stdin--bad-command",
+   "env": "ubuntu",
+   "tool": "redis-cli",
+   "family": "databases",
+   "command": "redis-cli -s {sock} < commands.txt",
+   "shown": "redis-cli -s sock < commands.txt",
+   "promise": "redis-cli reads the commands from standard input and runs each one.",
+   "promise_url": "https://redis.io/docs/latest/develop/tools/cli/",
+   "fault": "bad-command",
+   "fault_description": "One command in the middle of the list is wrong (a SET with no value).",
+   "status": "ok",
+   "result": "Silent lie",
+   "lies": 5,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Silent lie": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": "documented",
+   "documented_where": "The redis-cli page lists the option \"-e: Return exit error code when command execution fails.\" Without -e, a failed command does not change the exit code. https://redis.io/docs/latest/develop/tools/cli/",
+   "what_happened": "Command 100 of 200 was a SET with no value. The server answered \"ERR wrong number of arguments for 'set' command\", which redis-cli printed among 199 lines of OK, then it ran the rest and ended with 0. That key was never set. Adding -e did not change this when the commands came from standard input: redis-cli still ended with 0 in 5 of 5 runs.",
+   "short": "One command failed. The error is among the replies, and redis-cli ends with 0.",
+   "cures": [
+    {
+     "label": "add -e (exit with an error code when a command fails)",
+     "kind": "safer form",
+     "command": "redis-cli -e -s {sock} < commands.txt",
+     "caught": 0,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": false
+    },
+    {
+     "label": "keep the replies and look for ERR",
+     "kind": "safer form",
+     "command": "redis-cli -s {sock} < commands.txt > replies.txt && ! grep -q ERR replies.txt",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
+    }
+   ],
+   "versions": {
+    "tool": "redis-cli 7.0.15",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 0,
+    "verdict": "Silent lie",
+    "stderr": "",
+    "checker": "199 of 200 keys are set",
+    "proof": "arranged: commands.txt line 100 is a SET with no value"
+   },
+   "repeat": "./break run redis-cli-stdin--bad-command --env ubuntu",
+   "raw": "data/raw/ubuntu/redis-cli-stdin--bad-command.json",
+   "tested": "2026-12-23T16:50:14Z"
   },
   {
    "id": "rscript-cat--dev-full",
@@ -55514,6 +55587,110 @@
    "repeat": "./break run pg_dump-f--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/pg_dump-f--disk-full-middle.json",
    "tested": "2026-12-23T07:13:17Z"
+  },
+  {
+   "id": "pg_restore--input-cut",
+   "env": "ubuntu",
+   "tool": "pg_restore",
+   "family": "databases",
+   "command": "pg_restore -d {db} dump.pgc",
+   "shown": "pg_restore -d mydb dump.pgc",
+   "promise": "pg_restore restores the database from the dump.",
+   "promise_url": "https://www.postgresql.org/docs/current/app-pgrestore.html",
+   "fault": "input-cut",
+   "fault_description": "The dump file is cut in half, as after a failed copy.",
+   "status": "ok",
+   "result": "Honest",
+   "lies": 0,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Honest": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "pg_restore (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 1,
+    "verdict": "Honest",
+    "stderr": "pg_restore: error: could not read from input file: end of file\n",
+    "checker": "items has 0 of 1500 rows, orders has 0 of 500 rows",
+    "proof": "arranged: dump.pgc cut from 11337 to 5668 bytes"
+   },
+   "repeat": "./break run pg_restore--input-cut --env ubuntu",
+   "raw": "data/raw/ubuntu/pg_restore--input-cut.json",
+   "tested": "2026-12-23T16:49:38Z"
+  },
+  {
+   "id": "pg_restore-f--disk-full-middle",
+   "env": "ubuntu",
+   "tool": "pg_restore",
+   "family": "databases",
+   "command": "pg_restore -f {out} dump.pgc",
+   "shown": "pg_restore -f restore.sql dump.pgc",
+   "promise": "pg_restore -f writes the dump as an SQL script to the file.",
+   "promise_url": "https://www.postgresql.org/docs/current/app-pgrestore.html",
+   "fault": "disk-full-middle",
+   "fault_description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+   "status": "ok",
+   "result": "Honest",
+   "lies": 0,
+   "runs": 5,
+   "not_a_test": 0,
+   "counts": {
+    "Honest": 5
+   },
+   "good_runs_passed": 5,
+   "checker_selftests_passed": 5,
+   "documented": null,
+   "documented_where": null,
+   "what_happened": null,
+   "short": null,
+   "cures": [],
+   "versions": {
+    "tool": "pg_restore (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "os": "Ubuntu 24.04.5 LTS",
+    "os_id": "ubuntu",
+    "kernel": "Linux 6.18.44-fc-v5705",
+    "arch": "x86_64",
+    "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+    "strace": "strace -- version 6.8",
+    "image": "saidok-ubuntu",
+    "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+    "base_image": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "uid": 1000,
+    "locale": "unset (C)",
+    "runner": "local"
+   },
+   "example": {
+    "exit_code": 1,
+    "verdict": "Honest",
+    "stderr": "pg_restore: error: could not write to file: No space left on device\n",
+    "checker": "the dump holds 553 of 1500 items and 0 of 500 orders",
+    "proof": "free bytes before run: 8192, after: 0"
+   },
+   "repeat": "./break run pg_restore-f--disk-full-middle --env ubuntu",
+   "raw": "data/raw/ubuntu/pg_restore-f--disk-full-middle.json",
+   "tested": "2026-12-23T16:49:41Z"
   },
   {
    "id": "php-echo--dev-full",
