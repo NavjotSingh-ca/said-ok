@@ -120,10 +120,18 @@ def build():
                 rec = json.load(open(os.path.join(d, name)))
                 if rec.get("status") == "not applicable":
                     continue
-                if rec.get("status") == "ok" and not enough_repeats(rec):
+                need = 30 if rec.get("fault", {}).get("id") in TIMING_FAULTS else 5
+                if rec.get("repeats", 0) < need or (rec.get("status") == "ok" and not enough_repeats(rec)):
+                    # trial runs with fewer repeats are never published
                     skipped.append("%s/%s" % (env, rec["case"]))
                     continue
-                entries.append(entry(env, rec, notes))
+                e = entry(env, rec, notes)
+                if e["family"] == "security" and e["lies"]:
+                    # Project rule: a security tool that says "verified" when it was not is not
+                    # published. It goes to a private note and a draft report for its maker first.
+                    print("PRIVATE: security lie in %s/%s, not published" % (env, rec["case"]), file=sys.stderr)
+                    continue
+                entries.append(e)
     order = {v: i for i, v in enumerate(SEVERITY + ["Not a test", "Broken test"])}
     entries.sort(key=lambda x: (order.get(x["result"], 99), -x["lies"], x["id"], x["env"]))
     summary = {

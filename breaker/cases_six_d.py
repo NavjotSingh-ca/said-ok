@@ -13,7 +13,7 @@ import zlib
 
 import checkers as C
 import faults as F
-from cases import TEXT, Case, lines_text, write
+from cases import TEXT, Case, Cure, lines_text, write
 from cases_more import NOISY, DiskFullDir, compile_once
 from cases_six import (COREUTILS, PDF, PDF_LINES, PNG, PNG_PIXELS, SRC_TREE, AllRowsPresent, ppm_pixels,
                        setup_src, setup_with, text_setup)
@@ -107,8 +107,11 @@ def language_cases():
     out = []
     for cid, tool, prog, cmd, setup, prepare, promise, url, ver, label in LANGS3:
         for fault in (F.DevFull(), F.DiskFull(SMALL)):
+            cures = []
+            if cid in ("fortran-write", "nim-echo"):
+                cures = [Cure("set -o pipefail; ./app | cat > {out}", "set -o pipefail, and pipe through cat, which reports write errors")]
             c = Case("%s--%s" % (cid, fault.id), tool, "languages", cmd, promise, url, fault,
-                     C.OutputEquals(), setup, ver, out="out.txt", label=label, prepare=prepare, programs=[prog])
+                     C.OutputEquals(), setup, ver, out="out.txt", label=label, prepare=prepare, programs=[prog], cures=cures)
             if tool == "guile":
                 c.env = {"GUILE_AUTO_COMPILE": "0"}
             out.append(c)
@@ -315,7 +318,8 @@ def doc_cases():
     for fault in (F.DevFull(), F.DiskFull(0)):
         out.append(Case("qpdf-copy--%s" % fault.id, "qpdf", "media", "qpdf in.pdf {out}",
                         "qpdf writes a copy of the PDF.", "https://qpdf.readthedocs.io/en/stable/cli.html",
-                        fault, PdfHasRows(tokens, "rows"), setup_with({"in.pdf": PDF}, None), "qpdf --version | head -1", out="out.pdf"))
+                        fault, PdfHasRows(tokens, "rows"), setup_with({"in.pdf": PDF}, None), "qpdf --version | head -1", out="out.pdf",
+                        cures=[Cure("set -o pipefail; qpdf in.pdf - | cat > {out}", "set -o pipefail, and pipe through cat (qpdf writes to standard output with -)")]))
     for fault in (F.DevFull(), F.DiskFull(SMALL)):
         out.append(Case("gm-convert--%s" % fault.id, "gm", "media", "gm convert in.png {out}",
                         "gm convert writes the image in the new format.", "http://www.graphicsmagick.org/convert.html",
@@ -324,7 +328,8 @@ def doc_cases():
     out.append(Case("optipng-out--disk-full", "optipng", "media", "optipng -quiet -out {out} in.png",
                     "optipng writes the optimized image.", "https://optipng.sourceforge.net/optipng-0.7.8.man1.html",
                     F.DiskFull(0), C.OutputEquals(decode=png_pixels), setup_with({"in.png": PNG}, PNG_PIXELS),
-                    "optipng -v | head -1", out="out.png"))
+                    "optipng -v | head -1", out="out.png",
+                    cures=[Cure("set -o pipefail; optipng -quiet -stdout in.png | cat > {out}", "set -o pipefail, and pipe through cat (optipng writes to standard output with -stdout)")]))
     return out
 
 

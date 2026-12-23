@@ -175,6 +175,47 @@ JS = """
 """
 
 
+def _sweep():
+    p = os.path.join(ROOT, "data", "sweep.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def sweep_intro():
+    d = _sweep()
+    if not d:
+        return "The sweep has not run yet."
+    m = d["summary"]
+    return ("We failed one system call at a time on each command's own data with strace --inject: %d commands, %d points, "
+            "%s runs, 5 per point. %d commands said 0 at least once. A single injected error is harsher than real life, "
+            "so these results are kept apart from the list above." % (
+                m["commands"], m["points"], "{:,}".format(m["runs"]), m["commands_with_lies"]))
+
+
+CALL_WORDS = {"write": "a write", "writev": "a write", "pwrite64": "a write", "read": "a read", "readv": "a read",
+              "pread64": "a read", "close": "closing a file", "fsync": "fsync", "openat": "opening a file",
+              "copy_file_range": "a copy", "sendfile": "a copy", "splice": "a copy", "rename": "a rename",
+              "ftruncate": "truncating a file"}
+
+
+def sweep_rows():
+    d = _sweep()
+    if not d:
+        return ""
+    rows = []
+    for c in d["commands"]:
+        if not c["lying_points"]:
+            continue
+        kinds = []
+        for p in c["points_detail"]:
+            if p["result"] in ("Silent lie", "Quiet lie"):
+                k = "%s (%s)" % (CALL_WORDS.get(p["call"], p["call"]), p["errno"])
+                if k not in kinds:
+                    kinds.append(k)
+        rows.append("<tr data-search=\"%s\"><td><code>%s</code></td><td>%s</td></tr>" % (
+            e(c["command"].lower()), e(c["command"].replace("{out}", "out.txt")), e(", ".join(kinds))))
+    return "\n".join(rows)
+
+
 def build():
     doc = json.load(open(os.path.join(ROOT, "data", "commands.json")))
     s = doc["summary"]
@@ -206,7 +247,7 @@ def build():
 </div>
 
 <p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found %(lying_commands)d of %(commands)d tested commands that said 0 when the job was not done.</p>
-<p class="facts">%(cases)d tests on %(systems)s, %(runs)s runs with a fault. Every lie below has proof that the fault happened, raw records, and a check that was tested both ways. Made by a person and an AI.</p>
+<p class="facts">%(cases)d tests on %(systems)s, %(runs)s runs with a fault. Every lie below has proof that the fault happened, raw records, and, where we found one, a check that was tested both ways. Made by a person and an AI.</p>
 
 <label for="q">Look up a command</label>
 <input id="q" type="search" placeholder="for example: curl, pipe, pg_dump, disk" autocomplete="off">
@@ -222,6 +263,14 @@ def build():
 <thead><tr><th scope="col">Command</th><th scope="col">Fault</th><th scope="col">Result</th></tr></thead>
 <tbody>
 %(honest)s
+</tbody></table></div>
+
+<h2 id="sweep">One call at a time</h2>
+<p class="small">%(sweep_intro)s</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">Command</th><th scope="col">Said 0 when this one call failed</th></tr></thead>
+<tbody>
+%(sweep_rows)s
 </tbody></table></div>
 
 <h2 id="use">Use it</h2>
@@ -244,6 +293,7 @@ def build():
         "css": CSS, "js": JS, "lying_commands": s["lying_commands"], "commands": s["commands"], "cases": s["cases"],
         "systems": e(systems), "runs": "{:,}".format(s["runs"]), "lie_html": lie_html,
         "honest": honest_rows(entries, set(lies)), "repo": REPO,
+        "sweep_intro": e(sweep_intro()), "sweep_rows": sweep_rows(),
         "hook": ("On %s ordinary commands (all examples in tldr-pages) it spoke %d times." % (
             "{:,}".format(hook["corpus"]["commands"]), hook["spoke"])) if hook else "",
     }

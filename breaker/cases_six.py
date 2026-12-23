@@ -24,6 +24,7 @@ LINES = TEXT.splitlines(keepends=True)
 BARE = [l[:-1] for l in LINES]
 COREUTILS = "https://www.gnu.org/software/coreutils/manual/html_node/"
 SMALL = 8192          # free bytes for "disk-full-middle"
+PIPE_CURE = "set -o pipefail, and pipe through cat, which reports write errors"
 
 
 def per_line(fn):
@@ -275,6 +276,8 @@ def data_cases():
         for f in faults.split():
             fault = {"dev": F.DevFull, "full": lambda: F.DiskFull(0), "middle": lambda: F.DiskFull(SMALL)}[f]()
             cures = []
+            if cid in ("openssl-dgst", "mlr-csv-cat", "xmllint-format", "xsltproc"):
+                cures = [Cure("set -o pipefail; " + cmd.replace(" > {out}", " | cat > {out}"), PIPE_CURE)]
             out.append(Case("%s--%s" % (cid, fault.id), tool, "data" if tool not in ("tar", "cpio", "git") else "archives",
                             cmd, promise, url, fault, checker, setup, ver, out=name, cures=cures, programs=programs))
     return out
@@ -421,13 +424,15 @@ def media_cases():
         # ffmpeg and sox choose the output format from the file name, so /dev/full is no test for them.
         faults = (F.DiskFull(SMALL),) if tool in ("ffmpeg", "sox") else (F.DevFull(), F.DiskFull(SMALL))
         for fault in faults:
+            cures = [Cure("set -o pipefail; sox in.wav -t wav - | cat > {out}", PIPE_CURE + " (sox writes to standard output with -)")] if tool == "sox" else []
             out.append(Case("%s--%s" % (cid, fault.id), tool, "media", cmd, promise, url, fault,
-                            C.OutputEquals(decode=decode), setup_with(files, expected), ver, out=name))
+                            C.OutputEquals(decode=decode), setup_with(files, expected), ver, out=name, cures=cures))
     tokens = [l.split(b" the")[0] for l in PDF_LINES]
     for fault in (F.DevFull(), F.DiskFull(0)):
         out.append(Case("pdftotext--%s" % fault.id, "pdftotext", "media", "pdftotext in.pdf {out}",
                         "pdftotext writes the text of the PDF to the output file.", "https://manpages.ubuntu.com/manpages/noble/man1/pdftotext.1.html",
-                        fault, AllRowsPresent(tokens, "rows"), setup_with({"in.pdf": PDF}, None), "pdftotext -v 2>&1 | head -1", out="out.txt"))
+                        fault, AllRowsPresent(tokens, "rows"), setup_with({"in.pdf": PDF}, None), "pdftotext -v 2>&1 | head -1", out="out.txt",
+                        cures=[Cure("set -o pipefail; pdftotext in.pdf - | cat > {out}", PIPE_CURE + " (pdftotext writes to standard output with -)")]))
     md_tokens = [b"Paragraph %05d" % i for i in range(1500)]
     for fault in (F.DevFull(), F.DiskFull(SMALL)):
         out.append(Case("pandoc-html--%s" % fault.id, "pandoc", "media", "pandoc in.md -o {out}",
@@ -490,8 +495,9 @@ def inplace_cases():
         out.append(Case("%s--disk-full-middle" % cid, tool, "data", cmd, promise, url, InPlaceDiskFull(4096),
                         FileEquals(), setup, ver, out="data.txt"))
         ro = F.ReadOnlyDir()
+        cures = [Cure("perl -Mwarnings=FATAL,inplace -pi -e 's/fox/cat/' {file}", "make the inplace warning fatal: -Mwarnings=FATAL,inplace")] if tool == "perl" else []
         out.append(Case("%s--read-only-dir" % cid, tool, "data", cmd, promise, url, ReadOnlyFileDir(),
-                        FileEquals(), setup, ver, out="data.txt"))
+                        FileEquals(), setup, ver, out="data.txt", cures=cures))
     return out
 
 
@@ -521,7 +527,7 @@ def fileop_cases():
     disk = lambda: DiskFullDir(16384)
     out.append(Case("mv-other-disk--disk-full-middle", "mv", "archives", "mv big.txt {outdir}/",
                     "mv moves the file to the folder (copying it when the folder is on another disk).",
-                    COREUTILS + "mv-invocation.html", disk(), DirTreeEquals(), s_big, "mv --version | head -1"))
+                    COREUTILS + "mv-invocation.html", disk(), DirTreeEquals(), with_outdir(s_big), "mv --version | head -1"))
     out.append(Case("install-m--disk-full-middle", "install", "archives", "install -m 644 big.txt {outdir}/",
                     "install copies the file and sets its mode.", COREUTILS + "install-invocation.html",
                     disk(), DirTreeEquals(), with_outdir(s_big), "install --version | head -1"))
@@ -565,6 +571,13 @@ class ReadOnlyOutdir(F.ReadOnlyDir):
             os.chmod(old, 0o555)
         os.chmod(d, 0o555)
         ctx.notes["folder_mode"] = oct(os.stat(d).st_mode & 0o777)
+
+    def proof(self, ctx, run):
+        # mkdir -p and rm -r move into the folder and use short names, so the path may not show "/ro".
+        import re
+        pat = re.compile(r"^\d+\s+(mkdir|mkdirat|openat|symlink|symlinkat|link|linkat|unlink|unlinkat|rename\w*)\(.*= -1 (EACCES|EPERM|EROFS)")
+        lines = [l for l in run["_trace"].splitlines() if pat.match(l)]
+        return bool(lines), ["folder mode: %s" % ctx.notes.get("folder_mode")] + lines[:3]
 
     def cleanup(self, ctx):
         for root, dirs, files in os.walk(ctx.dir):

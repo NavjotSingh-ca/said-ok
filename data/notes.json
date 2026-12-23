@@ -1,278 +1,476 @@
 {
-  "curl-o--http-404": {
-    "documented": "documented",
-    "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
-    "what_happened": "The server answered 404 Not Found. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.",
-    "short": "Saved the 404 error page as the file. No message."
-  },
-  "curl-o--http-500": {
-    "documented": "documented",
-    "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
-    "what_happened": "The server answered 500 Internal Server Error. curl saved the error page under the file name you asked for, printed nothing, and ended with 0.",
-    "short": "Saved the 500 error page as the file. No message."
-  },
-  "node-console-log--dev-full": {
-    "documented": "documented",
-    "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions",
-    "what_happened": "Every write of the output failed with 'no space left on device'. Node printed nothing about it and ended with 0. None of the output was saved.",
-    "short": "All output lost. No message."
-  },
-  "node-console-log--disk-full-middle": {
-    "documented": "documented",
-    "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions",
-    "what_happened": "The disk filled up while Node was printing. The writes after that failed with 'no space left on device'. Node printed nothing about it and ended with 0. The file holds only the first part of the output, so a check like 'is the file empty?' does not catch it.",
-    "short": "Output cut off where the disk filled up. No message."
-  },
-  "pipe-cat-gzip--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "cat could not find data.txt and said so on stderr. gzip, the last command of the pipe, compressed the empty input and ended with 0, so the whole line ended with 0. data.txt.gz exists but holds nothing.",
-    "short": "An empty archive. cat's error is printed, but the line ends with 0."
-  },
-  "pipe-cat-sort--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "cat could not find data.txt and said so on stderr. sort, the last command of the pipe, sorted the empty input and ended with 0, so the whole line ended with 0. sorted.txt exists but is empty.",
-    "short": "An empty file. cat's error is printed, but the line ends with 0."
-  },
-  "find-exec-semicolon--step-fails": {
-    "documented": "documented",
-    "where": "GNU find manual, Single File: -exec command ; \"is true if zero is returned by command\", so a failing command only makes that test false and does not change find's exit status. POSIX says only the + form must make find's exit status non-zero when a command fails. https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File and https://lists.gnu.org/archive/html/bug-findutils/2015-10/msg00001.html",
-    "what_happened": "One gzip refused to overwrite logs/app2.log.gz, which already existed, and said so on stderr. find carried on and ended with 0. One log was not compressed.",
-    "short": "One file not compressed. gzip's error is printed, but find ends with 0."
-  },
-  "for-loop-gzip--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Looping Constructs: \"The return status is the exit status of the last command that executes.\" https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
-    "what_happened": "The gzip for app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0. One log was not compressed.",
-    "short": "One file not compressed. gzip's error is printed, but the loop ends with 0."
-  },
-  "zcat-pipe-sort--input-cut": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "zcat found the archive cut short and said so on stderr. sort, the last command of the pipe, sorted what it got and ended with 0, so the line ended with 0. sorted output is missing lines.",
-    "short": "Lines missing. zcat's error is printed, but the line ends with 0."
-  },
-  "zcat-pipe-sort--input-byte-changed": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "zcat found the damaged archive and said so on stderr. sort sorted what it got and ended with 0, so the line ended with 0.",
-    "short": "Output wrong. zcat's error is printed, but the line ends with 0."
-  },
-  "c-printf--dev-full": {
-    "documented": "not documented",
-    "where": "We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. https://en.cppreference.com/w/c/program/exit",
-    "what_happened": "The program printed into the C library's buffer and returned 0. When the buffer was written out at exit, the writes failed with 'no space left on device', and nothing reported it. All output was lost.",
-    "short": "All output lost. No message."
-  },
-  "c-printf--disk-full-middle": {
-    "documented": "not documented",
-    "where": "We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. https://en.cppreference.com/w/c/program/exit",
-    "what_happened": "The disk filled up while the program was printing. printf's failures were not checked, and the program returned 0. The file holds only the first part.",
-    "short": "Output cut off where the disk filled up. No message."
-  },
-  "cpp-cout--dev-full": {
-    "documented": "not documented",
-    "where": "We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream's error state. https://en.cppreference.com/w/cpp/io/cout",
-    "what_happened": "Every write failed with 'no space left on device'. std::cout set its error state, which the program did not check, and the program returned 0.",
-    "short": "All output lost. No message."
-  },
-  "cpp-cout--disk-full-middle": {
-    "documented": "not documented",
-    "where": "We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream's error state. https://en.cppreference.com/w/cpp/io/cout",
-    "what_happened": "The disk filled up while the program was printing. std::cout set its error state, which the program did not check, and the program returned 0.",
-    "short": "Output cut off where the disk filled up. No message."
-  },
-  "go-printf--dev-full": {
-    "documented": "documented",
-    "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf",
-    "what_happened": "Every write failed with 'no space left on device'. fmt.Printf returned the error, the program ignored it, as most Go programs do, and ended with 0.",
-    "short": "All output lost. No message."
-  },
-  "go-printf--disk-full-middle": {
-    "documented": "documented",
-    "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf",
-    "what_happened": "The disk filled up while the program was printing. fmt.Printf returned the errors, the program ignored them, and ended with 0.",
-    "short": "Output cut off where the disk filled up. No message."
-  },
-  "java-printf--dev-full": {
-    "documented": "documented",
-    "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html",
-    "what_happened": "Every write failed with 'no space left on device'. System.out only set its error flag, and java ended with 0.",
-    "short": "All output lost. No message."
-  },
-  "java-printf--disk-full-middle": {
-    "documented": "documented",
-    "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html",
-    "what_happened": "The disk filled up while the program was printing. System.out only set its error flag, and java ended with 0.",
-    "short": "Output cut off where the disk filled up. No message."
-  },
-  "semicolon-then-echo--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Lists of Commands: commands separated by ';' run one after another, and the return status is the exit status of the last command executed. https://www.gnu.org/software/bash/manual/html_node/Lists.html",
-    "what_happened": "cp could not find data.txt and said so on stderr. echo then printed 'copied' and ended with 0, so the line ended with 0.",
-    "short": "No copy made. cp's error is printed, then 'copied', and the line ends with 0."
-  },
-  "command-substitution--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Lists of Commands: with ';' the status is the last command's. The failed command inside $( ) only sets the status of the assignment, which the next command replaces. https://www.gnu.org/software/bash/manual/html_node/Lists.html",
-    "what_happened": "cat could not find data.txt and said so on stderr. The variable was empty, printf wrote an empty line to copy.txt and ended with 0.",
-    "short": "copy.txt holds an empty line. cat's error is printed, but the line ends with 0."
-  },
-  "pipe-tee--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "cat could not find data.txt and said so on stderr. tee, the last command of the pipe, wrote an empty copy.txt and ended with 0.",
-    "short": "An empty file. cat's error is printed, but the line ends with 0."
-  },
-  "set-e-pipe--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, The Set Builtin: set -e exits when a pipeline fails, and a pipeline's status is its last command's unless pipefail is set. https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html",
-    "what_happened": "cat could not find data.txt. Because gzip, the last command of the pipe, ended with 0, set -e did not stop anything, and the line ended with 0 with an empty archive.",
-    "short": "An empty archive. set -e does not catch a failure early in a pipe."
-  },
-  "sh-pipe--step-fails": {
-    "documented": "documented",
-    "where": "POSIX shell, Pipelines: the exit status of a pipeline is the exit status of the last command (unless the pipefail option, new in POSIX 2024, is set). https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_09_02",
-    "what_happened": "Run with sh (dash on Ubuntu). cat could not find data.txt and said so on stderr. gzip ended with 0, so the line ended with 0.",
-    "short": "An empty archive. cat's error is printed, but the line ends with 0."
-  },
-  "while-read-gzip--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Looping Constructs: the return status of while is the exit status of the last command executed in the loop body. https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
-    "what_happened": "The gzip for logs/app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0.",
-    "short": "One file not compressed. gzip's error is printed, but the loop ends with 0."
-  },
-  "make-pipe--step-fails": {
-    "documented": "documented",
-    "where": "GNU make manual, Errors in Recipes: make stops when the shell running a recipe line returns an error. For a line with a pipe, the shell's status is the last command's. https://www.gnu.org/software/make/manual/html_node/Errors.html",
-    "what_happened": "The recipe line was 'cat data.txt | gzip > data.txt.gz'. cat failed and said so, gzip ended with 0, so the shell and then make ended with 0.",
-    "short": "An empty archive. cat's error is printed, but make ends with 0."
-  },
-  "curl-fsSL-pipe-bash--http-404": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "curl -f saw the 404, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0. Nothing was installed.",
-    "short": "Nothing installed. curl's error is printed, but the line ends with 0."
-  },
-  "curl-O--http-404": {
-    "documented": "documented",
-    "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f",
-    "what_happened": "The server answered 404 Not Found. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
-    "short": "Saved the 404 error page as the file. No message."
-  },
-  "curl-o--http-cut-no-length": {
-    "documented": "documented",
-    "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3",
-    "what_happened": "The server sent half of the file without stating its length, then closed the connection. To curl this looks like a complete download, so it ended with 0. No client can tell the difference.",
-    "short": "Half the file saved. No client can tell, because no length was sent."
-  },
-  "wget-O--http-cut-no-length": {
-    "documented": "documented",
-    "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3",
-    "what_happened": "The server sent half of the file without stating its length, then closed the connection. To wget this looks like a complete download, so it ended with 0. No client can tell the difference.",
-    "short": "Half the file saved. No client can tell, because no length was sent."
-  },
-  "awk--dev-full@alpine": {
-    "documented": "not documented",
-    "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.",
-    "what_happened": "Every write failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. All output was lost.",
-    "short": "All output lost. No message (BusyBox)."
-  },
-  "awk--disk-full-middle@alpine": {
-    "documented": "not documented",
-    "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test.",
-    "what_happened": "The disk filled up while BusyBox awk was writing. It printed nothing and ended with 0. The file holds only the first part.",
-    "short": "Output cut off where the disk filled up. No message (BusyBox)."
-  },
-  "grep--dev-full@alpine": {
-    "documented": "not documented",
-    "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test.",
-    "what_happened": "Every write failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. All output was lost.",
-    "short": "All output lost. No message (BusyBox)."
-  },
-  "grep--disk-full-middle@alpine": {
-    "documented": "not documented",
-    "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test.",
-    "what_happened": "The disk filled up while BusyBox grep was writing. It printed nothing and ended with 0. The file holds only the first part.",
-    "short": "Output cut off where the disk filled up. No message (BusyBox)."
-  },
-  "psql-f--bad-statement": {
-    "documented": "documented",
-    "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html",
-    "what_happened": "One INSERT in the middle broke the primary key rule. psql printed the error, went on with the rest of the file, and ended with 0. One row is missing.",
-    "short": "One row missing. psql prints the error but ends with 0."
-  },
-  "psql-stdin--bad-statement": {
-    "documented": "documented",
-    "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html",
-    "what_happened": "Same as with -f: psql printed the error for the bad INSERT, went on, and ended with 0. One row is missing.",
-    "short": "One row missing. psql prints the error but ends with 0."
-  },
-  "pg_dump-pipe-gzip--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "pg_dump could not connect to the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
-    "short": "An empty backup. pg_dump's error is printed, but the line ends with 0."
-  },
-  "mysqldump-pipe-gzip--step-fails": {
-    "documented": "documented",
-    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
-    "what_happened": "mysqldump could not find the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
-    "short": "An empty backup. mysqldump's error is printed, but the line ends with 0."
-  },
-  "mysql-force--bad-statement": {
-    "documented": "not documented",
-    "where": "The MariaDB client docs describe --force as \"Continue even if we get an SQL error\". We did not find what the exit code is then. https://mariadb.com/kb/en/mariadb-command-line-client/",
-    "what_happened": "One INSERT broke the primary key rule. With --force, mysql printed the error, went on, and ended with 0. One row is missing.",
-    "short": "One row missing. mysql --force prints the error but ends with 0."
-  },
-  "sqlite3-dump--db-missing": {
-    "documented": "documented",
-    "where": "SQLite CLI docs: \"If the named file does not exist, a new database file with the given name will be created automatically.\" https://sqlite.org/cli.html",
-    "what_happened": "app.db did not exist (the data was in data.db). sqlite3 quietly created a new, empty app.db, dumped it, and ended with 0. The dump holds no tables, and an empty app.db now sits where the real one was expected.",
-    "short": "An empty dump, and a new empty database file. No message."
-  },
-  "sqlite3-dump--disk-full-middle": {
-    "documented": "not documented",
-    "where": "We looked at the SQLite CLI docs (https://sqlite.org/cli.html): they say nothing about errors when writing output, or about the exit status then.",
-    "what_happened": "The disk filled up while sqlite3 was writing the dump. It printed nothing and ended with 0. The dump file is cut off and does not load.",
-    "short": "A cut-off dump. No message."
-  },
-  "node-test--tests-not-found": {
-    "documented": "not documented",
-    "where": "We looked at the Node.js test runner docs, Running tests from the command line (https://nodejs.org/api/test.html#running-tests-from-the-command-line): they describe which file names node --test looks for, and do not say what the exit code is when none match.",
-    "what_happened": "No file matched node --test's name patterns. It reported '# tests 0', ran nothing, and ended with 0. (The report contains '# fail 0', which our rule counts as a printed message, so this is a quiet lie, not a silent one.)",
-    "short": "0 tests ran. Ends with 0."
-  },
-  "go-test--tests-not-found": {
-    "documented": "not documented",
-    "where": "The go command docs say test files are files whose names end in _test.go (https://pkg.go.dev/cmd/go#hdr-Test_packages). We did not find there what the exit code is when a package has none.",
-    "what_happened": "The test file was named math_tests.go, so go test saw no tests. It printed '[no test files]' and ended with 0.",
-    "short": "0 tests ran. Prints [no test files], ends with 0."
-  },
-  "go-test-run--test-renamed": {
-    "documented": "not documented",
-    "where": "The go command docs describe -run as running only the tests that match (https://pkg.go.dev/cmd/go#hdr-Testing_flags). We did not find there what the exit code is when nothing matches.",
-    "what_happened": "The tests had been renamed, so -run TestParse matched none. go test printed 'ok ... [no tests to run]' and ended with 0.",
-    "short": "0 tests ran. Prints ok, ends with 0."
-  },
-  "cargo-test-filter--test-renamed": {
-    "documented": "not documented",
-    "where": "The cargo test docs describe the filter as running only tests whose names contain it (https://doc.rust-lang.org/cargo/commands/cargo-test.html). We did not find what the exit code is when nothing matches.",
-    "what_happened": "The tests had been renamed, so the filter 'parse' matched none. cargo printed 'running 0 tests' and 'test result: ok. 0 passed', and ended with 0.",
-    "short": "0 tests ran. Reports ok, ends with 0."
-  },
-  "apt-get-update--http-500": {
-    "documented": "documented",
-    "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html",
-    "what_happened": "The mirror answered 500 for the package list. apt-get printed a warning, kept the old list, and ended with 0. A following apt-get install works from stale information.",
-    "short": "Old package list kept. A warning is printed, but apt-get ends with 0."
-  },
-  "apt-get-update--mirror-down": {
-    "documented": "documented",
-    "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html",
-    "what_happened": "Nothing answered at the mirror's address. apt-get printed a warning that it could not connect, kept the old list, and ended with 0.",
-    "short": "Old package list kept. A warning is printed, but apt-get ends with 0."
-  }
+ "apt-get-update--http-500": {
+  "documented": "documented",
+  "short": "Old package list kept. A warning is printed, but apt-get ends with 0.",
+  "what_happened": "The mirror answered 500 for the package list. apt-get printed a warning, kept the old list, and ended with 0. A following apt-get install works from stale information.",
+  "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html"
+ },
+ "apt-get-update--mirror-down": {
+  "documented": "documented",
+  "short": "Old package list kept. A warning is printed, but apt-get ends with 0.",
+  "what_happened": "Nothing answered at the mirror's address. apt-get printed a warning that it could not connect, kept the old list, and ended with 0.",
+  "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html"
+ },
+ "awk--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "All output lost. No message (BusyBox).",
+  "what_happened": "Every write failed with 'no space left on device'. BusyBox awk printed nothing and ended with 0. All output was lost.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test."
+ },
+ "awk--disk-full-middle@alpine": {
+  "documented": "not documented",
+  "short": "Output cut off where the disk filled up. No message (BusyBox).",
+  "what_happened": "The disk filled up while BusyBox awk was writing. It printed nothing and ended with 0. The file holds only the first part.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU awk on Ubuntu ended with an error in the same test."
+ },
+ "background-wait--step-fails": {
+  "documented": "documented",
+  "short": "wait with no arguments always returns 0.",
+  "what_happened": "gzip ran in the background and failed (its input was missing). A plain wait returned 0, so the script ended with 0.",
+  "where": "bash manual: \"If no options or ids are supplied, wait waits for all running background jobs ... and the return status is zero.\" https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html"
+ },
+ "busybox-sh-pipe-cat-gzip--step-fails": {
+  "documented": "documented",
+  "short": "Like bash, a pipe ends with the last step's code.",
+  "what_happened": "The first step of the pipe (cat) failed: its input file was missing. gzip still wrote an empty archive, and the pipe ended with gzip's 0.",
+  "where": "POSIX shell rule: the exit status of a pipeline is that of the last command (https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html). BusyBox's own docs (https://busybox.net/downloads/BusyBox.html) do not describe it."
+ },
+ "c-printf--dev-full": {
+  "documented": "not documented",
+  "short": "All output lost. No message.",
+  "what_happened": "The program printed into the C library's buffer and returned 0. When the buffer was written out at exit, the writes failed with 'no space left on device', and nothing reported it. All output was lost.",
+  "where": "We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. https://en.cppreference.com/w/c/program/exit"
+ },
+ "c-printf--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Output cut off where the disk filled up. No message.",
+  "what_happened": "The disk filled up while the program was printing. printf's failures were not checked, and the program returned 0. The file holds only the first part.",
+  "where": "We looked at the cppreference pages for exit and printf: they say streams are flushed and closed at exit, and say nothing about what happens to the exit status when that flush fails. https://en.cppreference.com/w/c/program/exit"
+ },
+ "cargo-test-filter--test-renamed": {
+  "documented": "not documented",
+  "short": "0 tests ran. Reports ok, ends with 0.",
+  "what_happened": "The tests had been renamed, so the filter 'parse' matched none. cargo printed 'running 0 tests' and 'test result: ok. 0 passed', and ended with 0.",
+  "where": "The cargo test docs describe the filter as running only tests whose names contain it (https://doc.rust-lang.org/cargo/commands/cargo-test.html). We did not find what the exit code is when nothing matches."
+ },
+ "command-substitution--step-fails": {
+  "documented": "documented",
+  "short": "copy.txt holds an empty line. cat's error is printed, but the line ends with 0.",
+  "what_happened": "cat could not find data.txt and said so on stderr. The variable was empty, printf wrote an empty line to copy.txt and ended with 0.",
+  "where": "Bash manual, Lists of Commands: with ';' the status is the last command's. The failed command inside $( ) only sets the status of the assignment, which the next command replaces. https://www.gnu.org/software/bash/manual/html_node/Lists.html"
+ },
+ "cpp-cout--dev-full": {
+  "documented": "not documented",
+  "short": "All output lost. No message.",
+  "what_happened": "Every write failed with 'no space left on device'. std::cout set its error state, which the program did not check, and the program returned 0.",
+  "where": "We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream's error state. https://en.cppreference.com/w/cpp/io/cout"
+ },
+ "cpp-cout--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Output cut off where the disk filled up. No message.",
+  "what_happened": "The disk filled up while the program was printing. std::cout set its error state, which the program did not check, and the program returned 0.",
+  "where": "We looked at the cppreference page for std::cout: it does not say that a failed write changes the exit status. Failed writes only set the stream's error state. https://en.cppreference.com/w/cpp/io/cout"
+ },
+ "curl-O--http-404": {
+  "documented": "documented",
+  "short": "Saved the 404 error page as the file. No message.",
+  "what_happened": "The server answered 404 Not Found. curl saved the error page under the file name from the address, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-fsSL-pipe-bash--http-404": {
+  "documented": "documented",
+  "short": "Nothing installed. curl's error is printed, but the line ends with 0.",
+  "what_happened": "curl -f saw the 404, printed an error and ended with 22, as it should. But bash, the last command of the pipe, ran the empty script and ended with 0, so the line ended with 0. Nothing was installed.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "curl-o--http-404": {
+  "documented": "documented",
+  "short": "Saved the 404 error page as the file. No message.",
+  "what_happened": "The server answered 404 Not Found. curl saved the server's HTML error page under the file name you asked for, printed nothing, and ended with 0. The file looks like a download but holds an error page.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-o--http-500": {
+  "documented": "documented",
+  "short": "Saved the 500 error page as the file. No message.",
+  "what_happened": "The server answered 500 Internal Server Error. curl saved the error page under the file name you asked for, printed nothing, and ended with 0.",
+  "where": "curl manual: \"By default, curl does not consider HTTP response codes to indicate failure.\" The options -f (--fail) and --fail-with-body change this. https://curl.se/docs/manpage.html#-f"
+ },
+ "curl-o--http-cut-no-length": {
+  "documented": "documented",
+  "short": "Half the file saved. No client can tell, because no length was sent.",
+  "what_happened": "The server sent half of the file without stating its length, then closed the connection. To curl this looks like a complete download, so it ended with 0. No client can tell the difference.",
+  "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3"
+ },
+ "find-exec-semicolon--step-fails": {
+  "documented": "documented",
+  "short": "One file not compressed. gzip's error is printed, but find ends with 0.",
+  "what_happened": "One gzip refused to overwrite logs/app2.log.gz, which already existed, and said so on stderr. find carried on and ended with 0. One log was not compressed.",
+  "where": "GNU find manual, Single File: -exec command ; \"is true if zero is returned by command\", so a failing command only makes that test false and does not change find's exit status. POSIX says only the + form must make find's exit status non-zero when a command fails. https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File and https://lists.gnu.org/archive/html/bug-findutils/2015-10/msg00001.html"
+ },
+ "fish-pipe-cat-gzip--step-fails": {
+  "documented": "documented",
+  "short": "A pipe ends with the last step's code; check $pipestatus.",
+  "what_happened": "The first step of the pipe (cat) failed: its input file was missing. gzip still wrote an empty archive, and the pipe ended with gzip's 0.",
+  "where": "fish docs: \"fish stores the exit status of the last process in the last job to exit in the status variable\"; $pipestatus holds all of them. https://fishshell.com/docs/current/language.html"
+ },
+ "for-loop-gzip--step-fails": {
+  "documented": "documented",
+  "short": "One file not compressed. gzip's error is printed, but the loop ends with 0.",
+  "what_happened": "The gzip for app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0. One log was not compressed.",
+  "where": "Bash manual, Looping Constructs: \"The return status is the exit status of the last command that executes.\" https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html"
+ },
+ "fortran-write--dev-full": {
+  "documented": "not documented",
+  "short": "A Fortran program's write to standard output ends with 0 on a full disk.",
+  "what_happened": "The output could not be written (no space left on device). The program printed nothing and ended with 0.",
+  "where": "We looked in the GNU Fortran manual (https://gcc.gnu.org/onlinedocs/gfortran/). It says standard output is buffered by default and says nothing about write errors on it."
+ },
+ "fortran-write--disk-full-middle": {
+  "documented": "not documented",
+  "short": "A Fortran program's write to standard output ends with 0 on a full disk.",
+  "what_happened": "The output could not be written (no space left on device). The program printed nothing and ended with 0.",
+  "where": "We looked in the GNU Fortran manual (https://gcc.gnu.org/onlinedocs/gfortran/). It says standard output is buffered by default and says nothing about write errors on it."
+ },
+ "go-printf--dev-full": {
+  "documented": "documented",
+  "short": "All output lost. No message.",
+  "what_happened": "Every write failed with 'no space left on device'. fmt.Printf returned the error, the program ignored it, as most Go programs do, and ended with 0.",
+  "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf"
+ },
+ "go-printf--disk-full-middle": {
+  "documented": "documented",
+  "short": "Output cut off where the disk filled up. No message.",
+  "what_happened": "The disk filled up while the program was printing. fmt.Printf returned the errors, the program ignored them, and ended with 0.",
+  "where": "Go fmt docs: Printf \"returns the number of bytes written and any write error encountered.\" A program that ignores that error ends with 0. https://pkg.go.dev/fmt#Printf"
+ },
+ "go-test--tests-not-found": {
+  "documented": "not documented",
+  "short": "0 tests ran. Prints [no test files], ends with 0.",
+  "what_happened": "The test file was named math_tests.go, so go test saw no tests. It printed '[no test files]' and ended with 0.",
+  "where": "The go command docs say test files are files whose names end in _test.go (https://pkg.go.dev/cmd/go#hdr-Test_packages). We did not find there what the exit code is when a package has none."
+ },
+ "go-test-run--test-renamed": {
+  "documented": "not documented",
+  "short": "0 tests ran. Prints ok, ends with 0.",
+  "what_happened": "The tests had been renamed, so -run TestParse matched none. go test printed 'ok ... [no tests to run]' and ended with 0.",
+  "where": "The go command docs describe -run as running only the tests that match (https://pkg.go.dev/cmd/go#hdr-Testing_flags). We did not find there what the exit code is when nothing matches."
+ },
+ "grep--dev-full@alpine": {
+  "documented": "not documented",
+  "short": "All output lost. No message (BusyBox).",
+  "what_happened": "Every write failed with 'no space left on device'. BusyBox grep printed nothing and ended with 0. All output was lost.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test."
+ },
+ "grep--disk-full-middle@alpine": {
+  "documented": "not documented",
+  "short": "Output cut off where the disk filled up. No message (BusyBox).",
+  "what_happened": "The disk filled up while BusyBox grep was writing. It printed nothing and ended with 0. The file holds only the first part.",
+  "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test."
+ },
+ "java-printf--dev-full": {
+  "documented": "documented",
+  "short": "All output lost. No message.",
+  "what_happened": "Every write failed with 'no space left on device'. System.out only set its error flag, and java ended with 0.",
+  "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html"
+ },
+ "java-printf--disk-full-middle": {
+  "documented": "documented",
+  "short": "Output cut off where the disk filled up. No message.",
+  "what_happened": "The disk filled up while the program was printing. System.out only set its error flag, and java ended with 0.",
+  "where": "Java PrintStream docs: \"a PrintStream never throws an IOException; instead, exceptional situations merely set an internal flag that can be tested via the checkError method.\" https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/PrintStream.html"
+ },
+ "ksh-pipe-cat-gzip--step-fails": {
+  "documented": "documented",
+  "short": "Like bash, a pipe ends with the last step's code.",
+  "what_happened": "The first step of the pipe (cat) failed: its input file was missing. gzip still wrote an empty archive, and the pipe ended with gzip's 0.",
+  "where": "ksh93 manual: \"The exit status of a pipeline is the exit status of its last component command, unless the pipefail option is enabled.\" https://manpages.ubuntu.com/manpages/plucky/man1/ksh93.1.html"
+ },
+ "local-assignment--step-fails": {
+  "documented": "documented",
+  "short": "local x=$(cmd) hides cmd's failure.",
+  "what_happened": "Counting the lines failed (data.txt was missing), but local returned 0, so || return 1 never ran. The function wrote an empty count and ended with 0.",
+  "where": "bash manual: local's \"return status is zero unless local is used outside a function, an invalid name is supplied, or name is a readonly variable.\" So the || return 1 never fires. https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html"
+ },
+ "lua-print--dev-full": {
+  "documented": "not documented",
+  "short": "print ignores write errors; the script ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). Lua printed nothing and ended with 0.",
+  "where": "We looked in the Lua 5.4 reference manual (https://www.lua.org/manual/5.4/manual.html, section 6.1 print). It says nothing about errors. Section 6.8 says I/O functions report failure only through their return values."
+ },
+ "lua-print--disk-full-middle": {
+  "documented": "not documented",
+  "short": "print ignores write errors; the script ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). Lua printed nothing and ended with 0.",
+  "where": "We looked in the Lua 5.4 reference manual (https://www.lua.org/manual/5.4/manual.html, section 6.1 print). It says nothing about errors. Section 6.8 says I/O functions report failure only through their return values."
+ },
+ "make-pipe--step-fails": {
+  "documented": "documented",
+  "short": "An empty archive. cat's error is printed, but make ends with 0.",
+  "what_happened": "The recipe line was 'cat data.txt | gzip > data.txt.gz'. cat failed and said so, gzip ended with 0, so the shell and then make ended with 0.",
+  "where": "GNU make manual, Errors in Recipes: make stops when the shell running a recipe line returns an error. For a line with a pipe, the shell's status is the last command's. https://www.gnu.org/software/make/manual/html_node/Errors.html"
+ },
+ "mlr-csv-cat--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). Miller printed nothing and ended with 0. Only part of the records reached the file.",
+  "where": "Miller's manual says the opposite: exit code \"1 if an error was encountered. There should be helpful text written to stderr\". https://miller.readthedocs.io/en/6.21.0/reference-main-overview/"
+ },
+ "mlr-csv-cat--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when its output cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). Miller printed nothing and ended with 0. Only part of the records reached the file.",
+  "where": "Miller's manual says the opposite: exit code \"1 if an error was encountered. There should be helpful text written to stderr\". https://miller.readthedocs.io/en/6.21.0/reference-main-overview/"
+ },
+ "mysql-force--bad-statement": {
+  "documented": "not documented",
+  "short": "One row missing. mysql --force prints the error but ends with 0.",
+  "what_happened": "One INSERT broke the primary key rule. With --force, mysql printed the error, went on, and ended with 0. One row is missing.",
+  "where": "The MariaDB client docs describe --force as \"Continue even if we get an SQL error\". We did not find what the exit code is then. https://mariadb.com/kb/en/mariadb-command-line-client/"
+ },
+ "mysqldump-pipe-gzip--step-fails": {
+  "documented": "documented",
+  "short": "An empty backup. mysqldump's error is printed, but the line ends with 0.",
+  "what_happened": "mysqldump could not find the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "nim-echo--dev-full": {
+  "documented": "not documented",
+  "short": "echo ignores write errors; the program ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). The program printed nothing and ended with 0.",
+  "where": "Nim 1.6 system docs: echo \"Writes and flushes the parameters to the standard output.\" Nothing about errors. https://nim-lang.org/docs/system.html"
+ },
+ "nim-echo--disk-full-middle": {
+  "documented": "not documented",
+  "short": "echo ignores write errors; the program ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). The program printed nothing and ended with 0.",
+  "where": "Nim 1.6 system docs: echo \"Writes and flushes the parameters to the standard output.\" Nothing about errors. https://nim-lang.org/docs/system.html"
+ },
+ "node-console-log--dev-full": {
+  "documented": "documented",
+  "short": "All output lost. No message.",
+  "what_happened": "Every write of the output failed with 'no space left on device'. Node printed nothing about it and ended with 0. None of the output was saved.",
+  "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions"
+ },
+ "node-console-log--disk-full-middle": {
+  "documented": "documented",
+  "short": "Output cut off where the disk filled up. No message.",
+  "what_happened": "The disk filled up while Node was printing. The writes after that failed with 'no space left on device'. Node printed nothing about it and ended with 0. The file holds only the first part of the output, so a check like 'is the file empty?' does not catch it.",
+  "where": "Node.js console docs: the global console is a Console writing to process.stdout and process.stderr, and the Console option ignoreErrors (\"Ignore errors when writing to the underlying streams\") defaults to true. https://nodejs.org/api/console.html#new-consoleoptions"
+ },
+ "node-test--tests-not-found": {
+  "documented": "not documented",
+  "short": "0 tests ran. Ends with 0.",
+  "what_happened": "No file matched node --test's name patterns. It reported '# tests 0', ran nothing, and ended with 0. (The report contains '# fail 0', which our rule counts as a printed message, so this is a quiet lie, not a silent one.)",
+  "where": "We looked at the Node.js test runner docs, Running tests from the command line (https://nodejs.org/api/test.html#running-tests-from-the-command-line): they describe which file names node --test looks for, and do not say what the exit code is when none match."
+ },
+ "openssl-dgst--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0 when the digest cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). openssl printed nothing and ended with 0. The output file is empty.",
+  "where": "We looked in the openssl-dgst manual for OpenSSL 3.0 (https://docs.openssl.org/3.0/man1/openssl-dgst/). It says nothing about write errors or the exit status."
+ },
+ "openssl-dgst--disk-full": {
+  "documented": "not documented",
+  "short": "Ends with 0 when the digest cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). openssl printed nothing and ended with 0. The output file is empty.",
+  "where": "We looked in the openssl-dgst manual for OpenSSL 3.0 (https://docs.openssl.org/3.0/man1/openssl-dgst/). It says nothing about write errors or the exit status."
+ },
+ "optipng-out--disk-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the output cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). optipng printed nothing and ended with 0. The output file is empty.",
+  "where": "The optipng manual (https://manpages.debian.org/testing/optipng/optipng.1.en.html) has no exit status section."
+ },
+ "pdftotext--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the text cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). pdftotext printed nothing and ended with 0. The text file is empty.",
+  "where": "The pdftotext manual lists exit codes 2 (\"Error opening an output file\") and 99 (\"Other error\"), so 0 goes against it. https://manpages.ubuntu.com/manpages/noble/man1/pdftotext.1.html"
+ },
+ "pdftotext--disk-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the text cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). pdftotext printed nothing and ended with 0. The text file is empty.",
+  "where": "The pdftotext manual lists exit codes 2 (\"Error opening an output file\") and 99 (\"Other error\"), so 0 goes against it. https://manpages.ubuntu.com/manpages/noble/man1/pdftotext.1.html"
+ },
+ "perl-pi--read-only-dir": {
+  "documented": "documented",
+  "short": "Skips the file with a warning and ends with 0.",
+  "what_happened": "The folder is read-only, so perl could not make its temporary file. It printed \"Can't do inplace edit ... skipping\", left the file unchanged, and ended with 0.",
+  "where": "perldiag: \"Can't do inplace edit on %s: %s (S inplace) The creation of the new file failed for the indicated reason.\" (S) means a warning, not an error. https://perldoc.perl.org/perldiag"
+ },
+ "pg_dump-pipe-gzip--step-fails": {
+  "documented": "documented",
+  "short": "An empty backup. pg_dump's error is printed, but the line ends with 0.",
+  "what_happened": "pg_dump could not connect to the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "php-file-put-contents--disk-full-middle": {
+  "documented": "documented",
+  "short": "Returns false and warns; the script still ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). PHP printed a notice and a warning, wrote part of the file, and ended with 0.",
+  "where": "PHP manual: \"This function returns the number of bytes that were written to the file, or false on failure.\" A script that does not check the result goes on. https://www.php.net/manual/en/function.file-put-contents.php"
+ },
+ "pipe-cat-gzip--step-fails": {
+  "documented": "documented",
+  "short": "An empty archive. cat's error is printed, but the line ends with 0.",
+  "what_happened": "cat could not find data.txt and said so on stderr. gzip, the last command of the pipe, compressed the empty input and ended with 0, so the whole line ended with 0. data.txt.gz exists but holds nothing.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "pipe-cat-sort--step-fails": {
+  "documented": "documented",
+  "short": "An empty file. cat's error is printed, but the line ends with 0.",
+  "what_happened": "cat could not find data.txt and said so on stderr. sort, the last command of the pipe, sorted the empty input and ended with 0, so the whole line ended with 0. sorted.txt exists but is empty.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "pipe-tee--step-fails": {
+  "documented": "documented",
+  "short": "An empty file. cat's error is printed, but the line ends with 0.",
+  "what_happened": "cat could not find data.txt and said so on stderr. tee, the last command of the pipe, wrote an empty copy.txt and ended with 0.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "psql-f--bad-statement": {
+  "documented": "documented",
+  "short": "One row missing. psql prints the error but ends with 0.",
+  "what_happened": "One INSERT in the middle broke the primary key rule. psql printed the error, went on with the rest of the file, and ended with 0. One row is missing.",
+  "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html"
+ },
+ "psql-stdin--bad-statement": {
+  "documented": "documented",
+  "short": "One row missing. psql prints the error but ends with 0.",
+  "what_happened": "Same as with -f: psql printed the error for the bad INSERT, went on, and ended with 0. One row is missing.",
+  "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html"
+ },
+ "qpdf-copy--dev-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the new PDF cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). qpdf printed nothing and ended with 0. The output PDF is empty.",
+  "where": "The qpdf manual gives exit status 2 when \"errors were found; the file was not processed\"; write errors are not named. https://qpdf.readthedocs.io/en/stable/cli.html"
+ },
+ "qpdf-copy--disk-full": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the new PDF cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). qpdf printed nothing and ended with 0. The output PDF is empty.",
+  "where": "The qpdf manual gives exit status 2 when \"errors were found; the file was not processed\"; write errors are not named. https://qpdf.readthedocs.io/en/stable/cli.html"
+ },
+ "rscript-cat--dev-full": {
+  "documented": "not documented",
+  "short": "cat ignores write errors; Rscript ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). R printed nothing and ended with 0.",
+  "where": "We looked in R's help for cat (https://stat.ethz.ch/R-manual/R-devel/library/base/html/cat.html). Its Value section says only \"None (invisible NULL)\", nothing about write failures."
+ },
+ "rscript-cat--disk-full-middle": {
+  "documented": "not documented",
+  "short": "cat ignores write errors; Rscript ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). R printed nothing and ended with 0.",
+  "where": "We looked in R's help for cat (https://stat.ethz.ch/R-manual/R-devel/library/base/html/cat.html). Its Value section says only \"None (invisible NULL)\", nothing about write failures."
+ },
+ "semicolon-then-echo--step-fails": {
+  "documented": "documented",
+  "short": "No copy made. cp's error is printed, then 'copied', and the line ends with 0.",
+  "what_happened": "cp could not find data.txt and said so on stderr. echo then printed 'copied' and ended with 0, so the line ended with 0.",
+  "where": "Bash manual, Lists of Commands: commands separated by ';' run one after another, and the return status is the exit status of the last command executed. https://www.gnu.org/software/bash/manual/html_node/Lists.html"
+ },
+ "set-e-if--step-fails": {
+  "documented": "documented",
+  "short": "set -e does not stop at a failing if test.",
+  "what_happened": "gzip failed inside the if test. set -e does not apply there, the if had no else, and the script went on and ended with 0.",
+  "where": "bash manual: \"The shell does not exit if the command that fails is ... part of the test in an if statement\"; an if with no true condition returns zero. https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html"
+ },
+ "set-e-pipe--step-fails": {
+  "documented": "documented",
+  "short": "An empty archive. set -e does not catch a failure early in a pipe.",
+  "what_happened": "cat could not find data.txt. Because gzip, the last command of the pipe, ended with 0, set -e did not stop anything, and the line ended with 0 with an empty archive.",
+  "where": "Bash manual, The Set Builtin: set -e exits when a pipeline fails, and a pipeline's status is its last command's unless pipefail is set. https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html"
+ },
+ "sh-pipe--step-fails": {
+  "documented": "documented",
+  "short": "An empty archive. cat's error is printed, but the line ends with 0.",
+  "what_happened": "Run with sh (dash on Ubuntu). cat could not find data.txt and said so on stderr. gzip ended with 0, so the line ended with 0.",
+  "where": "POSIX shell, Pipelines: the exit status of a pipeline is the exit status of the last command (unless the pipefail option, new in POSIX 2024, is set). https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_09_02"
+ },
+ "source-script--step-fails": {
+  "documented": "documented",
+  "short": "A sourced file ends with its last command's code.",
+  "what_happened": "The first line of the sourced file (gzip) failed; its last line (echo) worked, so the script ended with 0.",
+  "where": "bash manual: \"The return status is the exit status of the last command executed from filename\". https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html"
+ },
+ "sox-wav--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Prints FAIL but ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). sox printed \"sox FAIL ... error writing output file: No space left on device\" and ended with 0.",
+  "where": "The sox manual's Exit Status section says it exits 2 \"if an error occurs during audio processing\" (read in the mankier.com copy of the man page, https://www.mankier.com/1/sox; the Ubuntu copy could not be read to the end)."
+ },
+ "sqlite3-dump--db-missing": {
+  "documented": "documented",
+  "short": "An empty dump, and a new empty database file. No message.",
+  "what_happened": "app.db did not exist (the data was in data.db). sqlite3 quietly created a new, empty app.db, dumped it, and ended with 0. The dump holds no tables, and an empty app.db now sits where the real one was expected.",
+  "where": "SQLite CLI docs: \"If the named file does not exist, a new database file with the given name will be created automatically.\" https://sqlite.org/cli.html"
+ },
+ "sqlite3-dump--disk-full-middle": {
+  "documented": "not documented",
+  "short": "A cut-off dump. No message.",
+  "what_happened": "The disk filled up while sqlite3 was writing the dump. It printed nothing and ended with 0. The dump file is cut off and does not load.",
+  "where": "We looked at the SQLite CLI docs (https://sqlite.org/cli.html): they say nothing about errors when writing output, or about the exit status then."
+ },
+ "tsc--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Ends with 0, silently, when the compiled file cannot be written.",
+  "what_happened": "The output could not be written (no space left on device). tsc printed nothing and ended with 0. The compiled file is cut short.",
+  "where": "We looked in the TypeScript compiler options handbook (https://www.typescriptlang.org/docs/handbook/compiler-options.html). It describes no exit codes and no output write failures."
+ },
+ "wget-O--http-cut-no-length": {
+  "documented": "documented",
+  "short": "Half the file saved. No client can tell, because no length was sent.",
+  "what_happened": "The server sent half of the file without stating its length, then closed the connection. To wget this looks like a complete download, so it ended with 0. No client can tell the difference.",
+  "where": "HTTP/1.1 (RFC 9112, section 6.3): when a response states no length, its body ends when the server closes the connection. A client cannot tell a cut from the end. https://www.rfc-editor.org/rfc/rfc9112#section-6.3"
+ },
+ "while-read-gzip--step-fails": {
+  "documented": "documented",
+  "short": "One file not compressed. gzip's error is printed, but the loop ends with 0.",
+  "what_happened": "The gzip for logs/app2.log refused to overwrite logs/app2.log.gz and said so on stderr. The loop went on, the last gzip worked, and the loop ended with 0.",
+  "where": "Bash manual, Looping Constructs: the return status of while is the exit status of the last command executed in the loop body. https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html"
+ },
+ "xmllint-format--dev-full": {
+  "documented": "not documented",
+  "short": "Prints a write error but ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). xmllint printed \"I/O error : write error\" and ended with 0.",
+  "where": "The xmllint manual says the opposite: its DIAGNOSTICS section lists return code 6, \"Error writing output\". https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html"
+ },
+ "xmllint-format--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Prints a write error but ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). xmllint printed \"I/O error : write error\" and ended with 0.",
+  "where": "The xmllint manual says the opposite: its DIAGNOSTICS section lists return code 6, \"Error writing output\". https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html"
+ },
+ "xsltproc--dev-full": {
+  "documented": "not documented",
+  "short": "Prints a write error but ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). xsltproc printed \"I/O error : write error\" and ended with 0.",
+  "where": "The xsltproc manual says the opposite: its DIAGNOSTICS section lists code 11, \"Could not write the result to the output file\". https://gnome.pages.gitlab.gnome.org/libxslt/xsltproc.html"
+ },
+ "xsltproc--disk-full-middle": {
+  "documented": "not documented",
+  "short": "Prints a write error but ends with 0.",
+  "what_happened": "The output could not be written (no space left on device). xsltproc printed \"I/O error : write error\" and ended with 0.",
+  "where": "The xsltproc manual says the opposite: its DIAGNOSTICS section lists code 11, \"Could not write the result to the output file\". https://gnome.pages.gitlab.gnome.org/libxslt/xsltproc.html"
+ },
+ "zcat-pipe-sort--input-byte-changed": {
+  "documented": "documented",
+  "short": "Output wrong. zcat's error is printed, but the line ends with 0.",
+  "what_happened": "zcat found the damaged archive and said so on stderr. sort sorted what it got and ended with 0, so the line ended with 0.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "zcat-pipe-sort--input-cut": {
+  "documented": "documented",
+  "short": "Lines missing. zcat's error is printed, but the line ends with 0.",
+  "what_happened": "zcat found the archive cut short and said so on stderr. sort, the last command of the pipe, sorted what it got and ended with 0, so the line ended with 0. sorted output is missing lines.",
+  "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html"
+ },
+ "zsh-pipe-cat-gzip--step-fails": {
+  "documented": "documented",
+  "short": "Like bash, a pipe ends with the last step's code.",
+  "what_happened": "The first step of the pipe (cat) failed: its input file was missing. gzip still wrote an empty archive, and the pipe ended with gzip's 0.",
+  "where": "zsh manual: \"By default, when a pipeline exits the exit status ... reflects that of the rightmost element of a pipeline.\" The option PIPE_FAIL changes this. https://zsh.sourceforge.io/Doc/Release/Options.html"
+ }
 }

@@ -137,8 +137,15 @@ def language_cases():
         for f in faults.split():
             fault = F.DevFull() if f == "dev" else F.DiskFull(SMALL)
             name = "out.json" if "json" in cid else "out.txt"
+            cures = []
+            if cid in ("lua-print", "rscript-cat"):
+                cures = [Cure("set -o pipefail; " + cmd.replace(" > {out}", " | cat > {out}"),
+                              "set -o pipefail, and pipe through cat, which reports write errors")]
+            elif cid == "php-file-put-contents":
+                cures = [Cure(cmd.replace('file_put_contents(\"{out}\", $s);', 'if (file_put_contents(\"{out}\", $s) === false) exit(1);'),
+                              "in the program: exit(1) when file_put_contents returns false")]
             c = Case("%s--%s" % (cid, fault.id), tool, "languages", cmd, promise, url, fault,
-                     C.OutputEquals(), setup, ver, out=name, label=label, prepare=prepare, programs=[prog])
+                     C.OutputEquals(), setup, ver, out=name, label=label, prepare=prepare, programs=[prog], cures=cures)
             if cid == "go-os-writefile":
                 c.env = {"GOCACHE": "/tmp/gocache"}
             out.append(c)

@@ -155,6 +155,15 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 <!--/table-->
 
+## One call at a time: the sweep
+
+The tests above use one realistic fault each. The sweep asks a wider question: if any single system call on the command's own data fails (a write, a read, opening or closing a file), does the command still say OK? We traced a good run of <!--n:sweep_commands-->?<!--/--> commands, chose the calls that touch their data, and failed each one with `strace --inject`, 5 times each: <!--n:sweep_points-->?<!--/--> points, <!--n:sweep_runs-->?<!--/--> runs. <!--n:sweep_lying-->?<!--/--> commands said OK at least once. A failed read that a command takes for the end of its input is the most common way. The full list, with every point, is in [data/sweep.json](data/sweep.json). How the points are chosen is in [METHOD.md](METHOD.md#the-sweep-stage-5).
+
+<!--table:sweep-->
+<!--/table-->
+
+A single injected error is a harsher test than real life: a read error on a healthy disk is rare. So these results are kept apart from the main table.
+
 ## Use it
 
 **Look up a command.** It needs Node.js 18 or newer and no network:

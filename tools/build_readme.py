@@ -43,6 +43,46 @@ def hook_numbers():
     return {"hook_corpus": "{:,}".format(h["corpus"]["commands"]), "hook_spoke": h["spoke"]}
 
 
+def sweep_doc():
+    p = os.path.join(ROOT, "data", "sweep.json")
+    return json.load(open(p)) if os.path.exists(p) else None
+
+
+def sweep_numbers():
+    d = sweep_doc()
+    if not d:
+        return {k: "?" for k in ("sweep_commands", "sweep_points", "sweep_runs", "sweep_lying", "sweep_lying_points")}
+    s = d["summary"]
+    return {"sweep_commands": s["commands"], "sweep_points": s["points"], "sweep_runs": "{:,}".format(s["runs"]),
+            "sweep_lying": s["commands_with_lies"], "sweep_lying_points": s["points_with_lies"]}
+
+
+CALL_WORDS = {"write": "a write", "writev": "a write", "pwrite64": "a write", "read": "a read", "readv": "a read",
+              "pread64": "a read", "close": "closing a file", "fsync": "fsync", "openat": "opening a file",
+              "copy_file_range": "a copy", "sendfile": "a copy", "splice": "a copy", "rename": "a rename",
+              "ftruncate": "truncating a file"}
+
+
+def sweep_table(doc):
+    d = sweep_doc()
+    if not d:
+        return "(the sweep has not run yet)"
+    main_lies = {(e["tool"], e["env"]) for e in doc["entries"] if e["result"] in LIES}
+    rows = ["| Command | Said 0 when this one call failed | Also lies in the main tests |", "| --- | --- | --- |"]
+    for c in d["commands"]:
+        if not c["lying_points"]:
+            continue
+        kinds = []
+        for p in c["points_detail"]:
+            if p["result"] in LIES:
+                k = "%s (%s)" % (CALL_WORDS.get(p["call"], p["call"]), p["errno"])
+                if k not in kinds:
+                    kinds.append(k)
+        rows.append("| `%s` | %s | %s |" % (md(c["command"].replace("{out}", "out.txt")), ", ".join(kinds),
+                                           "yes" if (c["tool"], c["env"]) in main_lies else "no"))
+    return "\n".join(rows)
+
+
 def numbers(doc):
     s = doc["summary"]
     entries = doc["entries"]
@@ -57,6 +97,7 @@ def numbers(doc):
         "documented": sum(1 for e in lies if e["documented"] == "documented"),
         "systems": ", ".join(s["systems"]),
         **hook_numbers(),
+        **sweep_numbers(),
     }
 
 
@@ -111,7 +152,7 @@ def honest_table(doc):
 
 def render(text, doc):
     nums = numbers(doc)
-    tables = {"lies": lies_table(doc), "honest": honest_table(doc)}
+    tables = {"lies": lies_table(doc), "honest": honest_table(doc), "sweep": sweep_table(doc)}
 
     def num(m):
         return "<!--n:%s-->%s<!--/-->" % (m.group(1), nums[m.group(1)])

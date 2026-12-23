@@ -14,6 +14,9 @@ on:
       envs:
         description: "Systems, separated by spaces"
         default: "ubuntu debian alpine"
+      shards:
+        description: "Split the cases over this many machines per system (for 'all')"
+        default: "1"
 
 permissions:
   contents: write
@@ -23,14 +26,15 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      envs: ${{ steps.p.outputs.envs }}
+      matrix: ${{ steps.p.outputs.matrix }}
     steps:
       - id: p
         env:
           ENVS: ${{ github.event.inputs.envs || 'ubuntu debian alpine' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
         run: |
-          envs="$ENVS"
-          echo "envs=$(printf '%s\n' $envs | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+          m=$(for e in $ENVS; do for i in $(seq 0 $((SHARDS - 1))); do printf '{"env":"%s","shard":%d}\n' "$e" "$i"; done; done | jq -cs .)
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
 
   repeat:
     needs: plan
@@ -39,16 +43,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: ${{ fromJson(needs.plan.outputs.envs) }}
+        include: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Run the cases
         env:
           SAIDOK_RUNNER: github-actions
           CASES: ${{ github.event.inputs.cases || 'sample' }}
+          SHARDS: ${{ github.event.inputs.shards || '1' }}
         run: |
           if [ "$CASES" = "all" ]; then
-            ./break all --env "${{ matrix.env }}"
+            IDS=$(./break list | awk -v n="$SHARDS" -v i="${{ matrix.shard }}" '(NR - 1) % n == i')
+            ./break run $IDS --env "${{ matrix.env }}"
           else
             if [ "$CASES" = "sample" ]; then CASES="$(cat tools/weekly-sample.txt)"; fi
             ./break run $CASES --env "${{ matrix.env }}"
@@ -56,16 +62,16 @@ jobs:
       - name: Keep the raw records
         uses: actions/upload-artifact@v4
         with:
-          name: raw-${{ matrix.env }}
+          name: raw-${{ matrix.env }}-${{ matrix.shard }}
           path: data/raw/${{ matrix.env }}
-      - name: Keep the raw records on the branch results-${{ matrix.env }}
+      - name: Keep the raw records on the branch results-${{ matrix.env }}-${{ matrix.shard }}
         run: |
           set -eu
           git config user.name "said-ok repeat"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           tmp="$(mktemp -d)"
           cp -r "data/raw/${{ matrix.env }}" "$tmp/raw"
-          git checkout --orphan "results-${{ matrix.env }}"
+          git checkout --orphan "results-${{ matrix.env }}-${{ matrix.shard }}"
           git rm -rq --cached .
           git clean -fdxq -e .git
           mkdir -p "data/raw"
@@ -73,7 +79,7 @@ jobs:
           printf 'Raw records from GitHub Actions run %s on %s.\n' "$GITHUB_RUN_ID" "${{ matrix.env }}" > README.md
           git add data README.md
           git commit -qm "Raw records: ${{ matrix.env }}, run $GITHUB_RUN_ID"
-          git push -f origin "results-${{ matrix.env }}"
+          git push -f origin "results-${{ matrix.env }}-${{ matrix.shard }}"
           git checkout -q main
           mkdir -p "data/raw/${{ matrix.env }}"
           cp -rT "$tmp/raw" "data/raw/${{ matrix.env }}"
