@@ -105,7 +105,11 @@ def from_zero_numbers():
     p = os.path.join(ROOT, "data", "from-zero", "picked.json")
     if not os.path.exists(p) or "still_lie" not in json.load(open(p)):
         return {"from_zero": "?"}
-    return {"from_zero": json.load(open(p))["still_lie"]}
+    out = {"from_zero": json.load(open(p))["still_lie"]}
+    p2 = os.path.join(ROOT, "data", "from-zero", "picked-2.json")
+    if os.path.exists(p2):
+        out["from_zero_2"] = json.load(open(p2)).get("still_lie", "?")
+    return out
 
 
 def numbers(doc):

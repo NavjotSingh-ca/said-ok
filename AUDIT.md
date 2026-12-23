@@ -63,7 +63,12 @@ The plan says: if a security tool says "verified" when it was not, do not publis
 
 ## 11. Lies with no tested check
 
-Not every lie has a check that we tested. The data says "no tested check yet" for these, and the lookup tool says the same. Some have none because the command itself cannot know: when a server closes the connection early and never said how long the file was (`http-cut-no-length`), curl and wget have nothing to compare against; only a checksum from the publisher would catch it. The same holds when a server sends a sign-in page with "200 OK" in place of the file (`http-login-page`): curl, wget and aria2c saved the page as the file and ended with 0, and none of them can know better. When the download goes straight into tar or a shell, those fail on the HTML and the line ends with an error. Others (tsc on a full disk, awk printing to a file, R's `cat(file=)`) need a change to the program, not to the command line, and we did not write one.
+Every published lie now has a check that we tested both ways, except for two commands:
+
+- `tsc --outDir dist` on a full disk: `node --check` on the output did not help (0 of 5), because the cut file was still valid JavaScript, only shorter. A fix needs a change to the program, not to the command line.
+- `make` with a pipe in its recipe, on macOS: running the recipe with pipefail did not catch it there (0 of 5); on Linux it does.
+
+Some checks only work with something the command itself cannot know. A download cut short, when the server never said how long the file was, is caught only by comparing with the publisher's SHA-256 checksum (30 of 30), so it works only where the publisher gives one. A sign-in page saved in place of the file is caught by looking at the file's first bytes for a web page, which assumes the file you wanted is not a web page itself.
 
 ## 12. The site
 

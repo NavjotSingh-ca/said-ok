@@ -25,16 +25,25 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Next
 
-- Families from the plan still not tested, each with its reason in README.md: systemctl, nginx, kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign, Bun, Deno. The packaging ones need a local copy of their registry, like the apt and npm mirrors we already have.
+- Families from the plan still not tested, each with its reason in README.md: kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign. The packaging ones need a local copy of their registry, like the apt and npm mirrors we already have.
 - pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
 - The release waits for the owner's button (release/RELEASE.md).
+
+## Done in the third round (2026-12-23, after "Keep working")
+
+- nginx -s reload ends with 0 when the new configuration cannot be put in place (a port already taken); nginx -t does not catch it, the error log does. On all three Linux systems.
+- systemctl start ends with 0 when the service's program dies at once (GitHub machine, documented).
+- Bun ends with 0 when its console output cannot be written; Deno is honest (Deno is not on Alpine).
+- Tested checks for most lies that had none: the sign-in page, the cut download (publisher's checksum), optipng, zcat into sort, python -m unittest with no tests (Debian), ffmpeg (-xerror), BusyBox tools (pipe through cat), wget into tar on macOS. tsc and make on macOS still have none.
+- A second pick of 20 random lies, including the newest and macOS, repeated from zero: 20 of 20 still lie (data/from-zero/picked-2.json).
+- The lookup finds programs by a command's label too, and skips sudo.
 
 ## The plan's "finished means", item by item (2026-12-23)
 
 - Met: at least 300 commands (README has the count, from the data).
 - Met: every published lie has proof, raw records, 5 repeats, versions and a one-line repeat command (checked by a script over data/commands.json).
 - Met, with a caveat: every cure was tested both ways; lies with no tested check say "no short check found yet", not "no short check works", because we have not shown that none exists.
-- Met: 20 random lies repeated from zero on GitHub (data/from-zero). It was done before the newest entries, which are not in the pick.
+- Met: 20 random lies repeated from zero on GitHub, twice (data/from-zero); the second pick includes the newest entries and macOS.
 - Met: lookup, MCP server, hook and plugin are tested from a clean install on every push (check workflow); the site in a real browser (site-check workflow).
 - Met: results repeated in public on GitHub Actions (repeat, macos and host workflows).
 - Met as far as we know: PRIOR-ART, METHOD, AUDIT, PROGRESS and HANDOVER were updated today; nobody but Claude has read them yet.
