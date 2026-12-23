@@ -11,11 +11,14 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok. It tests which c
 - the lookup tool, MCP server and Claude Code plugin with a hook: `bin/said-ok.mjs`, `.claude-plugin/`, `hooks/`, `skills/`
 - the site: `docs/` (not live yet, see below)
 - `METHOD.md`, `AUDIT.md`, `PROGRESS.md` (the state of the work), `drafts/` (reports for makers, not sent)
+- `data/from-zero/`: 20 lies picked at random and repeated from zero on GitHub
+- `release/`: the release, prepared and not published (`RELEASE.md` has the steps), and `server.json` for the MCP registry
+- workflows: `check` (every push, including a clean npm install), `repeat` (weekly sample, all cases on request, opens an issue in this repository when a result changes), `macos` (the faults that need no strace), `site-check` (the site in a real browser)
 
 ## Buttons the owner should press
 
 1. Turn on GitHub Pages: GitHub, NavjotSingh-ca/said-ok, Settings, Pages, Source "Deploy from a branch", Branch main, folder /docs, Save. The tools used to build this project cannot change repository settings.
-2. Later, when the work is finished: the release (npm and the MCP registry). It will be prepared so that it only needs a button.
+2. The release: follow `release/RELEASE.md` (a GitHub release, `npm publish`, then `mcp-publisher publish`). Each step needs the owner's own account; no key is in the repository.
 3. Any report in `drafts/` that the owner wants sent. Nothing has been sent.
 
 ## How the projects could point to each other
