@@ -1,6 +1,7 @@
 name: host
 
-# Cases that need a container engine (docker run -d, docker compose up -d, docker build).
+# Cases that need a container engine or systemd (docker run -d, docker compose up -d, docker build,
+# systemctl start; systemctl runs with sudo, on this throwaway machine only).
 # They cannot run inside our own throwaway containers, so they run here, directly on a fresh
 # GitHub machine, as the runner's ordinary user, each in a new empty folder, without strace.
 # The only image used is alpine:3.21, pulled from Docker Hub like any package.
@@ -30,7 +31,7 @@ jobs:
           export SAIDOK_BREAKER_VERSION="$(git rev-parse --short HEAD)"
           mkdir -p out
           id -un
-          python3 -I breaker/run_case.py --out out $(python3 -c "import sys; sys.path.insert(0, 'breaker'); import registry; print(' '.join(c.id for c in registry.CASES if c.family == 'containers'))") || true
+          python3 -I breaker/run_case.py --out out $(python3 -c "import sys; sys.path.insert(0, 'breaker'); import registry; print(' '.join(c.id for c in registry.CASES if getattr(c, 'on_host', False)))") || true
           ls out
       - name: Hold back security results that lied (reported privately first)
         if: always()

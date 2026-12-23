@@ -152,4 +152,77 @@ def all_cases():
     cases[2].teardown = build_teardown
     for c in cases:
         c.time_limit = 120
+    cases = cases + service_cases()
+    for c in cases:
+        c.on_host = True          # runs only on a fresh GitHub machine (host.yml), never in our containers
     return cases
+
+
+# ---- systemctl start (needs systemd, so only on the GitHub machine; run with sudo there)
+
+SYSTEMCTL = "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html#Type="
+
+
+def unit_path(ctx):
+    return "/run/systemd/system/%s.service" % ctx.vars["name"]
+
+
+def write_unit(ctx, program):
+    text = "[Unit]\nDescription=Said OK test\n[Service]\nType=simple\nExecStart=/bin/sh -c '%s'\n" % program
+    subprocess.run(["sudo", "tee", unit_path(ctx)], input=text, capture_output=True, text=True, check=True)
+    subprocess.run(["sudo", "systemctl", "daemon-reload"], check=True, capture_output=True)
+
+
+def unit_setup(ctx):
+    ctx.vars["name"] = "saidok-" + ctx.token
+    write_unit(ctx, "sleep 300")
+
+
+def unit_teardown(ctx):
+    name = ctx.vars.get("name")
+    if not name:
+        return
+    sh("sudo", "systemctl", "stop", name)
+    sh("sudo", "systemctl", "reset-failed", name)
+    sh("sudo", "rm", "-f", "--", unit_path(ctx))
+    sh("sudo", "systemctl", "daemon-reload")
+
+
+class UnitDied(F.Fault):
+    needs_trace = False
+    id = "program-dies"
+    description = "The service's program ends at once with exit code 3."
+
+    def apply(self, ctx):
+        write_unit(ctx, "exit 3")
+
+    def proof(self, ctx, run):
+        import time
+        time.sleep(1)
+        r = sh("systemctl", "show", "-p", "ExecMainStatus", "--value", ctx.vars["name"])
+        code = r.stdout.strip()
+        return code == "3", ["systemd reports that the program of %s ended with %s" % (ctx.vars["name"], code)]
+
+
+class UnitActive:
+    def __call__(self, ctx, run):
+        import time
+        time.sleep(2)
+        r = sh("systemctl", "is-active", ctx.vars["name"])
+        state = r.stdout.strip()
+        return state == "active", "the service is %s" % state
+
+    def damage(self, ctx):
+        sh("sudo", "systemctl", "stop", ctx.vars["name"])
+
+
+def service_cases():
+    c = Case("systemctl-start--program-dies", "systemctl", "services", "sudo systemctl start {name}",
+             "systemctl start starts the service.", SYSTEMCTL,
+             UnitDied(), UnitActive(), unit_setup, "systemctl --version | head -1",
+             cures=[Cure("sudo systemctl start {name} && sleep 2 && systemctl is-active --quiet {name}",
+                         "wait a moment, then ask systemctl whether it is active")],
+             programs=["systemctl"], label="sudo systemctl start myservice")
+    c.teardown = unit_teardown
+    c.time_limit = 60
+    return [c]

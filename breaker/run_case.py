@@ -143,6 +143,10 @@ def run_case(case, server, repeats=None):
         record["status"] = "not applicable"
         record["problems"] = ["the proof for this fault needs strace, which this system does not have"]
         return record
+    if getattr(case, "on_host", False) and os.environ.get("SAIDOK_RUNNER") != "github-actions-host":
+        record["status"] = "not applicable"
+        record["problems"] = ["runs only directly on a fresh GitHub machine (.github/workflows/host.yml)"]
+        return record
     if not missing and sys.platform == "darwin" and isinstance(case.fault, F.DiskFull) and os.environ.get("SAIDOK_MAC_DISK") != "1":
         # METHOD.md: on macOS we found no small disk where a full disk can be made and proven
         # (HFS+ and FAT runs broke or failed late, APFS frees space too late). Set SAIDOK_MAC_DISK=1 to try.
