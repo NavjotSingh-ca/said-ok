@@ -45,7 +45,7 @@ def shown(rec):
     text = rec.get("command", "").replace("{out}", out).replace("{url}", "URL")
     # Other placeholders get a plain name a person would write.
     names = {"db": "mydb", "file": "data.txt", "outdir": "dest", "repo": "repo", "remote": "origin",
-             "clone": "repo", "src": "origin"}
+             "clone": "repo", "src": "origin", "sock": "/tmp/redis.sock"}
     return re.sub(r"\{(\w+)\}", lambda m: names.get(m.group(1), m.group(1)), text)
 
 

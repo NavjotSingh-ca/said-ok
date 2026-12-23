@@ -108,7 +108,7 @@ def all_cases():
              cures=[Cure("redis-cli -e -s {sock} < commands.txt", "add -e (exit with an error code when a command fails)"),
                     Cure("redis-cli -s {sock} < commands.txt > replies.txt && ! grep -q ERR replies.txt",
                          "keep the replies and look for ERR")],
-             programs=["redis-cli"]),
+             programs=["redis-cli"], label="redis-cli < commands.txt"),
         Case("pg_restore--input-cut", "pg_restore", "databases", "pg_restore -d {db} dump.pgc",
              "pg_restore restores the database from the dump.", PG_RESTORE,
              cut_dump(), TablesFull(pg_counts), pg_dump_custom, "pg_restore --version",
