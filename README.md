@@ -740,6 +740,24 @@ git clone https://github.com/NavjotSingh-ca/said-ok && cd said-ok
 - Only the faults listed in [METHOD.md](METHOD.md) were tried. "Honest" means honest under those faults, not under every fault.
 - "Lie" is a short word for "said 0 when the job was not done". It does not say the makers did anything wrong.
 
+## Works well with
+
+Four tools for AI agents, for four different moments. Each works alone.
+
+| Tool | When | What it does |
+| --- | --- | --- |
+| [homebound](https://github.com/NavjotSingh-ca/homebound) | before a command runs | It says no if the command would change files outside your project. |
+| [Halfway](https://github.com/NavjotSingh-ca/halfway) | after a command was killed | It says what is left behind, and which cleanup was tested. |
+| [Real Limits](https://github.com/NavjotSingh-ca/real-limits) | while you design or debug | It knows the sizes and times at which 112 programs really stop. |
+
+In Claude Code you get them from the same list:
+
+```
+claude plugin install homebound@said-ok
+claude plugin install halfway@said-ok
+claude plugin install real-limits@said-ok
+```
+
 ## Prior work
 
 Others have collected examples of commands that "succeed" when they failed. See [PRIOR-ART.md](PRIOR-ART.md) for what exists and what this project adds.
