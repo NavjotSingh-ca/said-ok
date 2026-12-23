@@ -151,3 +151,18 @@ test("package.json points to the right files", () => {
   const p = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   assert.equal(p.bin["said-ok"], "bin/said-ok.mjs");
 });
+
+test("the hook reads the output for test runners and apt-get", () => {
+  const withOut = (command, stdout, stderr = "") => hook({ hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command }, tool_response: { stdout, stderr } });
+  assert.equal(withOut("go test ./...", "ok  \texample.com/m\t0.01s\n"), null);
+  assert.ok(withOut("go test ./...", "?   \texample.com/m\t[no test files]\n"));
+  assert.equal(withOut("cargo test parse", "running 3 tests\ntest result: ok. 3 passed"), null);
+  assert.ok(withOut("cargo test parse", "running 0 tests\ntest result: ok. 0 passed; 0 failed; 3 filtered out"));
+  assert.equal(withOut("node --test", "# tests 3\n# pass 3\n"), null);
+  assert.ok(withOut("node --test", "# tests 0\n# pass 0\n"));
+  assert.equal(withOut("sudo apt-get update", "Hit:1 http://archive.ubuntu.com noble InRelease\n"), null);
+  assert.ok(withOut("sudo apt-get update", "", "W: Failed to fetch http://x/Packages  500\n"));
+  assert.equal(withOut("psql -f schema.sql", ""), null);
+  assert.ok(withOut("psql -f schema.sql", "", "psql:schema.sql:3: ERROR:  duplicate key\n"));
+  assert.equal(withOut("psql -v ON_ERROR_STOP=1 -f schema.sql", "", "psql:schema.sql:3: ERROR:  duplicate key\n"), null);
+});
