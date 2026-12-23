@@ -17,3 +17,7 @@ t "Rscript -e 'for (i in 1:50000) cat(i, \"\\n\")' > /dev/full"
 t "busybox awk '{print}' data.txt > /dev/full"
 t "busybox grep line data.txt > /dev/full"
 t "cat data.txt > /dev/full"
+
+# BusyBox, in a plain Alpine container (no Said OK image needed):
+#   docker run --rm --network none alpine sh -c 'seq 1 20000 > d.txt; for c in "md5sum d.txt" "sha256sum d.txt" "wc -l d.txt" "comm -12 d.txt d.txt" "cat d.txt"; do sh -c "$c > /dev/full" 2>/dev/null; echo "exit $? : $c"; done'
+# 2026-12-23, BusyBox v1.37.0: exit 0 for md5sum, sha256sum, wc, ls, comm, factor and awk's print > file; exit 1 for cat.

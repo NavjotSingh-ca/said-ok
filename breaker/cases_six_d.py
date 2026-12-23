@@ -322,7 +322,7 @@ def doc_cases():
                         cures=[Cure("set -o pipefail; qpdf in.pdf - | cat > {out}", "set -o pipefail, and pipe through cat (qpdf writes to standard output with -)")]))
     for fault in (F.DevFull(), F.DiskFull(SMALL)):
         out.append(Case("gm-convert--%s" % fault.id, "gm", "media", "gm convert in.png {out}",
-                        "gm convert writes the image in the new format.", "http://www.graphicsmagick.org/convert.html",
+                        "gm convert writes the image in the new format.", "https://www.graphicsmagick.org/convert.html",
                         fault, C.OutputEquals(decode=ppm_pixels), setup_with({"in.png": PNG}, PNG_PIXELS),
                         "gm version | head -1", out="out.ppm"))
     out.append(Case("optipng-out--disk-full", "optipng", "media", "optipng -quiet -out {out} in.png",

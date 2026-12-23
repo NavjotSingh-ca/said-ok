@@ -1,0 +1,482 @@
+{
+ "case": "php-file-put-contents--disk-full-middle",
+ "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"{out}\", $s);'",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); if (file_put_contents(\"{out}\", $s) === false) exit(1);'",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); if (file_put_contents(\"out.txt\", $s) === false) exit(1);'",
+     "duration_s": 0.031,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/1a665dea08d6/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+      "done": false
+     },
+     "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); if (file_put_contents(\"/small/1a665dea08d6/out.txt\", $s) === false) exit(1);'",
+     "duration_s": 0.031,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "4725  write(3</small/1a665dea08d6/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+     "stderr_bytes": 265,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "in the program: exit(1) when file_put_contents returns false",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:0ee8624eabc0e9c485573d776253bc28ac87e1397f264a336f17cc5b57fe24fc",
+  "kernel": "Linux 7.0.0-1021-aws",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/3c97fa5c5f7f/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"/small/3c97fa5c5f7f/out.txt\", $s);'",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4705  write(3</small/3c97fa5c5f7f/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+   "stderr_bytes": 265,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAMdoK2sC/+1Za1PiSBT9Pr+ii5qtJSPkRV46OluK6FpSYKGzOqVWKnQ6mpmQZNMNPkb/+3aHCAmQOCKk5sNqSYK5fc7p07eb7ouiiyoA6B7BEapWhL7rC30L31Zq4LKS3FTqkL2GtyGoR+DPjxjsgKvKVeUzcIIIVD+69L34GdDrNlBFMb7d2OAADeR3AA4j1ydO9ariuRWe569rQLzXHQdBxRERVEUgfAIGGFkRBp8EjmF9UGJRQYh8KgkRKHh2fTDEXv3e0ExN4UOLMGFds7ff7bS/PXXN9m7vsHVw1G7R+2a727poNRlUXQKtTrfVOQPVTgDwEN4Cx/UQoLptN0KQBNEDl6Xz3D77i5Ble66PeBzwxrq4hjgSvABaXvmsy/I1tnPb8/KXhAh6AUbV4tAFI51E+nAYYYTvWKRWmvXlsS7Ll/Uz055Xi6yfDV1gvY1GAiEPiY7zHmXudDt77W7zOC1o0u2Lo+6017SxC+N+W7YdIYxfeo2JRaoVnqL+xMQcBDbaOTWPDvaPek/0enp4tP8k6qJYo4Emdh/RjiJuajVAV4nntMYxTGrIcGqZGi8mDlQ1DeniW8dlDnodyGuRu2rMlYtM4WVGv9c6pKOuqtNR11WtYSjz4+5YENJssohc3T0zD/ab5/vbwm0wQEI09H0UCXdB9IPd10eoP4pkLH6hn1Np4guze1wDtHFrt9lsnZ6uFr1XgJ768AotjO/sX53i0xZzUzr1iAPpn9mpsqYZR3cA2eSwtdVMuBUDr0PsFPKVZDYam4qmGCvL5iz5GhI6S1CU05NdYrbJZWV8rdQj9vqO/aGPwB+iZoPUPtHWVckyjL4T7xMl6bfbKN4PPJl9sMql7VTKYVyGK7vtmLTlpQa/WbRBmYnM3xqGMEJy3WCxYml+l0a6JF3Wy3RzXpJ5scj4+eB87x9ZlFSa6yXQvZkoa964Id8oPvekojiQay6yXVJuVpfDuAxX1r9JW/qrK0VOz0TmZ7IV3QS+XG46l8W5HFvWyFTrIr/TYflme48Di8WopVldDuMyXFn/Jm15o/j8ng38v3DyOxVO4k0ns4O4A5RVs6iAsrwR3qtnMigrDUlVbPH90OtAXovcnGNZu3NMj2W6Pj2WSQvqCwuAjMY7TngzeIsO4VmkxYfvFMyyEOOT4IKusfMjt6hksDITUhM2gatDz+Vd382Zq0uuCHExhGldH0WqD2vW/wr8S+0nHb64OpSJ4GarQ3PUMPAd/vXSFL2jmddqnnV73+b0jDEK5CQBHMiRE0YBFDDyHGFghbjYhjiWtY5j50hnHnMLKmQvswsPLM8TGnBTdywVqo7uCMGQ8OSeZBaohgOXXqDmKX5lPucvCDFeXmnvn7OLmSXPEHNnZ2Hnu+Z5L7G/2WvtntHrWe9rp5keDmqRpmnJoOSjvQzQXeSSeIAKQmtgXAES4x9AbhH4d+jCH6AfBXc+cIJ78H04CDEIRiiKH3vW4wOwg5sr/6UhKxzVgGwwBCbOkDblt0l4M6Wk6BmtiQRdMkRjmjinJ81x4oQWpCjIISDwky9OuLTCUVXeDt0QbV0qqqFp11TT5U83GJl9C6OdCh0e9sZD/o74TDNh+uTk7xPQCQjF2wJxaprhkJh07hHkE1zltsA5wweBk4gD/QeCMHAsGmuDu7HuF3CpIT1f026wHtD7Nyi88lMapYzGztd2O61/QrAyA86tyHf9mzwHur73EOdE7EKcJYkLlHrWADllgFyOAZN1rCBH07N5HF+Xst8GZL8ZYPm3t7t/AKp7lj1es2yEYeSGdMniJpVdl5g3UTAMqyKXA/RXEruxsRHHs6RxyS0Q2X8+/AcW1f3jSCAAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/a688e3d0946c/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"/small/a688e3d0946c/out.txt\", $s);'",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4709  write(3</small/a688e3d0946c/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+   "stderr_bytes": 265,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAMdoK2sC/+1Z71PaShT93r/iDtM3j1TIL0IIVvtGEfucMuCgfdpRJxOSjaaGJC+7KNr2f3+7IUICJCpCph+ejiSYu+ecPXt32b0oDbEJgMbIvEPlkjBwPGFg4JtSBS5K8U2parLX4CaAagh/vsewC5ely9JHsP0Qyu8d+l78CPS6A3VRjG63tjiggfwu4CB0PGKXL0uuU+J5/qoC4rhh26alDjS1LokgfAAN7owQwweBY1jvlEiUHyCPSkLEFFyrOhxhtzrWVF1V+MAgTFhP7x/0up1vP3t6Z6//uX141GnT+1an1z5vtxhUVYJ2t9funkK56wMemTdgOy4CqttyQmQSP3zg0nSuM2B/ITIs1/EQj31e2xTXCIeC65uGWzzrqny1ncz2vPwpJjJdH6NyfuiSkY4jPXMUYoTvWaRamPXFsa7Kl/Yz1Z6v51k/H7rEegvdCYQ8xDrO+pS52+vud3qtL0lB026fH/VmvaaNHTPqt2FZIcL4qdeYGKRc4inqD0z0oW+h3RP96PDgqP+TXk8+Hx38FBuiWKGBOnYe0a4iNtUK0FXiV1LjBCYxZDixTEWLidUQJSQ3kfjacVmA3gTyRuSuG3PtIhN4qdHvtz/TUa/XZ6PeqKs1TVkcd9swTZpNBpHLe6f64UHr7GBHuPGHSAhHnodC4d4Pb9l9VQzw+NaXv3+in1NJ4nO996UCtHF7r9Vqn5ysF72fg5748AoMjO+tl07xWYuFKZ14xEHyZ36qbGjG0R1AOjk0az0Tbs3AmxA7g3wmmbVaU1EVbW3ZnCbfQEKnCfJyerpLTDe5KE2upWrIXt+wP/QQ/CGqFiT2iYoh1VTFHNjRPlGSfruN4njoyuyDVS5sp1IM4ypc6W3HtC0v1fhm3gZlLjJ7axiYIZKrGosVC/O7MNIV6dJeJpvzksyLecYvBmd7/8iipMJcL4Du1URp8yYN+Vr+uScRxUGmuchySLFZXQzjKlxp/6Zt6W9DyXN6LjI7k43w2vfkYtO5KM7V2NJGJlrn+Z0MyzbbfRwaLKZemNXFMK7ClfZv2pbX8s/v6cD/Cye/U+Ek2nQyO4gzRGk1ywooqxvhvuBMVmsoNcUQ3w69CeSNyM04lnW6X+ixrNGYHcukJfWFJUBa7Q0nvDm8ZYfwNNLyw3cCZlWIyUlwSdfY+ZFbVjJYmwmJCRvDVU3X4R3PyZirK64IUTGEad0cRaIPG9b/DPxT7ScZvrw6lIrg5qtDC9Sm79n886Upekczr9067fW/LeiZYOTIiQM4yJAThL4pYOTawtAIcL4NUSxrHcUukM495pZUyJ5mFx4arisYqqahmiXSZDYFf0R4MiapBUqymysvUIsUL5nP2QtChJdV2vvn9HxuydPEzNmZ2/meftaP7W/123un9Hra/9ptJYeDWqSqajwo2WhPA3QfOiQaoJzQCkwqQGL0A+QGwb8jx7yFQejfe2D7Y/g+GgYY/DsURo9d4/EBLP/60ntqyApHFZA1hsDEaVJTfp2EV1NKSiOlNZbQkDRRmyXOyXFrkjiBYVIUZBPwvfiLEy6p8K4s7wROgLYvFE1W6ldU08UPx7/TBwZGuyU6POyNi7xd8RfNhNmT47+PoesTircNUWrqwYjodO4R5BFc5rbhjOGDb8fiYPBAEAbboLEW3E90P4FLNenXFe0G6wG9f4XCSy+hUUpp7H7tdJL6pwRrM+DMCD3Hu85yoOe5D1FORC5EWRK7QKnnDZATBsjFGDBdx3JyNDmbJ/FVKf1tQPqbAZZ/+3sHh1DeN6zJmmUhbIZOQJcsblrZdYh+HfqjoCxyGUB/xbFbW1tRPEsah9yAyP7z7j9mKmHQSCAAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/28c91c28d7d6/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"/small/28c91c28d7d6/out.txt\", $s);'",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4713  write(3</small/28c91c28d7d6/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+   "stderr_bytes": 265,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAMdoK2sC/+1ZXVPiSBR9n19xi5qtJSPkiwjB0dlSRNeSAgud1Sm1UiHpSGZCkk03oI7+9+0OERIgcURIzcNqSYK5fc7p07eb7otSkyoA6B4ZI1QsCD3bFXo67hdKcF2Ibgplg736fR/KAfz5EcMe3BRuCp/B8gIofrTpe/Ez0OsubItieLu1xQEN5PcA+4HtEqt4U3DsAs/ztyUQ72uWhYy6ail6VQThE6gw0gMMnwSOYX1QQlGej1wqCRFDcMzyYIid8r1a1aoK7+uECeto3cNOu/XtqaO19rvHzaOTVpPeN1qd5lWzwaDKEjTbnWb7AoptD/DQ6INlOwiobtMOkEG84IFL0jl2j/0FSDcd20U89nh1U1xDHAiOZ+hO/qyr8lV2U9vz8peIyHA8jIrZoUtGOop0jWGAER6zyGpu1ufHuipf0s9Ee347y/r50CXWm2gkEPIQ6bjsUuZ2p33Q6jRO44Km3b466cx6TRvbRthv3TQDhPFLrzHRSbHAU9SfmGgDz0R759rJ0eFJ94lez49PDp/EmiiWaKCG7Ue0p4j1agnoKvEc1ziBiQ0Zji1T4WJimYokib26+NZxWYDeBPJG5K4bc+0iY3iJ0e82j+mob2/PRr22Xa2oyuK4W7ph0GzSiVzcv9CODhuXh7tC3xsgIRi6LgqEsRf8YPfl2ngkO1JF/UI/p+LEV1rntAS0cXO/0Wien68XvZuBHvvw8nWMx+avTvFZi4UpHXvEQfxnfqpsaMbRHUAyOXR1PRNuzcCbEDuDfCWZ1UpdqSrq2rI5Sb6BhE4SZOX0dJeYbHJdmFwL5YC9vmN/6CL4Q6yaENsn9no11axIPSvcJ0rSb7dRvB84MvtglXPbqeTDuApXctsxbctLFb6etUGZi0zfGvpGgOSyymLF3PzOjXRFuqSX8ea8JPNilvGLweneP7IoKTfXc6B7M1HSvElDvpJ97olFcZBqLjJtkm9W58O4ClfSv2lb+ltTspyei0zPZD2481w533TOi3M1tqSRsdZZfsfD0s12Hgc6i9nOzep8GFfhSvo3bcur2ef3ZOD/hZPfqXASbjqZHcQeoKSaZQWU1Y1wXj+T1Xt1VbIM8f3Qm0DeiNyUY1mrfUqPZbXa7FgmLakvLAFSK+844c3hLTuEJ5GWH75jMKtCTE6CS7rGzo/cspLB2kyITdgIrmw4Nm+7dspcXXFFCIshTOvmKGJ92LD+V+Bfaj/x8OXVoUQEN18dWqA2PNfiXy9N0Tuaec3GRaf7bUHPBCNDThTAQYocP/AMASPHEga6j7NtCGNZ6zB2gXTuMbekQvYyu/BAdxxBVo26ZMiqWTOrgjckPLkniQVK1HsrL1CLFL8yn9MXhBAvrbT3z8XV3JKniqmzM7PzHe2yG9nf6Db3L+j1ovu13YgPB7WoWq1Gg5KO9jJA48Am4QBlhJZgUgESwx8gfQT/Dm3jB/QCb+yC5d3D9+HAx+CNUBA+dvTHBzC9uxv3pSErHJVAVhkCE6dKdfltEt5MKSm1hNZIQk1SRXWWOOdnjUni+LpBUZBFwHOjL064uMJRUd71bR/tXCuqrNRvqabrn7Y30no6RnsFOjzsjYPcPfGZZsLsydnfZ9D2CMXbgTA1NX9INDr3CHIJLnI7cMnwwbMicdB7IAiDpdNYE8YT3S/gUkV6vqXdYD2g929QeOPGNEoJje2vrVZc/5RgbQZc6oFru3dpDnRc5yHMidCFMEsiFyj1vAFyzAA5HwOm61hGjsZn8yS+LCW/DUh+M8Dy72D/8AiKB7o5WbNMhI3A9umSxU0ruzbR7gJv6BdFLgXoryh2a2srjGdJY5M+iOw/H/4DTRdcqEggAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/7e3e4625f990/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"/small/7e3e4625f990/out.txt\", $s);'",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4717  write(3</small/7e3e4625f990/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+   "stderr_bytes": 265,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAMdoK2sC/+1Z71PaShT93r/iDtM3j1TILyAJVvtGEfscGXDQPu1oJxOSjaYNSV52UbT6v7/dECEBEitCph+ejiSYu+ecPXt32b3UVUkFQGNk3qJySRg4njAw8E2pApel+KZUNdlrcBNANYQ/32PYhavSVekj2H4I5fcOfS9+BHrdgYYoRrdbWxzQQH4XcBA6HrHLVyXXKfE8/60C4li1bdRsKoY5sEQQPoAGt0aI4YPAMax39UiUHyCPSkLEFFyrOhxhtzrWFF2p84FBmLCe3j/odTtfH3t6Z6//uX141GnT+1an175otxhUVYJ2t9funkG56wMemTdgOy4CqttyQmQSP7zn0nSuM2B/ITIs1/EQj31e2xTXCIeC65uGWzzrqny1ncz2vPwpJjJdH6NyfuiSkY4jPXMUYoTvWKRSmPXFsa7Kl/Yz1Z5v5Fk/H7rEegvdCoTcxzrO+5S52+vud3qt46SgabcvjnqzXtPGjhn127CsEGH83GtMDFIu8RT1Jyb60LfQ7ql+dHhw1H+k19PPRwePoiqKFRqoY+cB7dbFplIBuko8JTVOYBJDhhPLVLSYWKaomJKliq8dlwXoTSBvRO66MdcuMoGXGv1++zMd9UZjNupqQ6lp9cVxtw3TpNlkELm8d6YfHrTOD3aEG3+IhHDkeSgU7vzwB7uvDnDz2sDjH5/o51SS+ELvHVeANm7vtVrt09P1ovdz0BMfXoGB8Z31q1N81mJhSicecZD8mZ8qG5pxdAeQTg5TWc+EWzPwJsTOIF9IZq3WrCt1bW3ZnCbfQEKnCfJyerpLTDe5LE2upWrIXt+wP/QQ/CEqFiT2iTVDUaSmMrCjfaIk/XYbxfHQldkHq1zYTqUYxlW40tuOaVteqvHNvA3KXGT21jAwQyRXNRYrFuZ3YaQr0qW9TDbnJZkX84xfDM72/oFFSYW5XgDdq4nS5k0a8rX8c08iioNMc5HlkGKzuhjGVbjS/k3b0l+1nuf0XGR2Jhvhte/JxaZzUZyrsaWNTLTO8zsZlm22+zA0WEyjMKuLYVyFK+3ftC2v5Z/f04H/F05+p8JJtOlkdhBniNJqlhVQVjfCffFMhhoDrWYhTXw79CaQNyI341jW6R7TY5mqzo5l0pL6whIgrfaGE94c3rJDeBpp+eE7AbMqxOQkuKRr7PzILSsZrM2ExISN4aqm6/CO52TM1RVXhKgYwrRujiLRhw3rfwH+ufaTDF9eHUpFcPPVoQVq0/ds/uXSFL2jmddunfX6Xxf0TDBy5MQBHGTICULfFDBybWFoBDjfhiiWtY5iF0jnHnNLKmTPswsPDdcVVFRDdUVu2M2mKPgjwpMxSS1QZlNdeYFapPiV+Zy9IER4WaW9f84u5pY8Tcycnbmd7+nn/dj+Vr+9d0avZ/0v3VZyOKhFiqLEg5KN9jxAd6FDogHKCa3ApAIkRj9AbhD8O3LMHzAI/TsPbH8M30fDAIN/i8LosWs83IPlX195zw1Z4agCssYQmDhNasqvk/BqSqmuprTGElRJE7VZ4pyetCaJExgmRUE2Ad+Lvzjhkgpvy/JO4ARo+7Le0JriN6rp8qfj3+oDA6PdEh0e9sZF3q74RDNh9uTk7xPo+oTibUOUmnowIjqdewR5BJe5bThn+ODbsTgY3BOEwTZorAV3E93P4FJNevpGu8F6QO9fofDKS2iUUhq7XzqdpP4pwdoMODdCz/Gusxzoee59lBORC1GWxC5Q6nkD5IQBcjEGTNexnBxNzuZJfFVKfxuQ/maA5d/+3sEhlPcNa7JmWQiboRPQJYubVnYdol+H/igoi1wG0F9x7NbWVhTPksYhNyCy/7z7D3B1YhJIIAAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/3d4d0bccb21c/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"/small/3d4d0bccb21c/out.txt\", $s);'",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4721  write(3</small/3d4d0bccb21c/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "PHP Notice:  file_put_contents(): Write of 271808 bytes failed with errno=28 No space left on device in Command line code on line 1\nPHP Warning:  file_put_contents(): Only 8192 of 280000 bytes written, possibly out of free disk space in Command line code on line 1\n",
+   "stderr_bytes": 265,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAMdoK2sC/+1ZbVPaShj93l/xDNM7l1TIG2+h1d5RRK8jAx20VzvqZEKy0bQhyc0uiLb973c3RNgAiRUh0w9XRxLMs+ecPfvssvtQbagKAJogc4yKBWngeNLAwHeFElwV4ptC2WSvwV0A5RD+fIthD64L14UPYPshFN869L38Aeh1F2qyHN3u7AhAA8U9wEHoeMQuXhdcpyCK4k0J5EnDti1FNuymrcogvQMNxkaI4Z0kMKw31UiUHyCPSkLElFyrPBxhtzzR6nq9KgYGYcJ6ev+w1+18+dHTO/v94/bRSadN71udXvuy3WJQZQXa3V67ew7Frg94ZN6B7bgIqG7LCZFJ/PBBSNK5zoD9hciwXMdDIvZFbVtcIxxKrm8abv6s6/JVdlPbi+rHmMh0fYyK2aErRjqO9MxRiBG+Z5H13KzPj3VdvqSfifZiLcv6xdAV1ltoLBHyEOu46FPmbq970Om1TnlBs25fnvTmvaaNHTPqt2FZIcL4qdeYGKRYECnqd0z0oW+hvTP95OjwpP+DXs+OTw5/yA1ZLtFAHTuPaK8qN+sloKvET17jFIYbMswtU9FigmRVkZFdk186LkvQ20DeitxNY25cJIeXGP1++5iOeq02H/VGrV7RqsvjbhumSbPJIGpx/1w/OmxdHO5Kd/4QSeHI81Ao3fvhN3ZfnpjOuKmN1Y/0c4onvtR7pyWgjdv7rVb77Gyz6P0MdO7DKzAwvrd+dYrPWyxNae6RAPzP4lTZ0oyjO4BkcqDqZibchoG3IXYO+Uwya5VmtV7VNpbNSfItJHSSICunZ7vEZJOrwvRaKIfs9RX7Qw/BH3LdAm6fWLFryKw1Bna0T1SU326jOBm6KvtgVXPbqeTDuA5XctsxaysqFbGZtUFZiEzfGgZmiNSyxmLl3PzOjXRNuqSXfHNRUUU5y/jl4HTvH1mUkpvrOdC9mChp3rShWMk+93BRAqSaiyyH5JvV+TCuw5X0b9aW/jaqWU4vRKZnshHe+p6abzrnxbkeW9JIrnWW33xYutnu49BgMbXcrM6HcR2upH+ztqKWfX5PBv5fOPmdCifRppPZQZwhSqpZVUBZ3wj3+TOZglBdUQz59dDbQN6K3JRjWad7So9ljcb8WKasqC+sANIqrzjhLeCtOoQnkVYfvjmYdSGmJ8EVXWPnR2FVyWBjJnATNoYrm64jOp6TMlfXXBGiYgjTuj0Krg9b1v8M/FPthw9fXR1KRAiL1aElatP3bPH50hS9o5nXbp33+l+W9EwxMuTEAQKkyAlC35Qwcm1paAQ424YolrWOYpdIFx4LKypkT7MLDw3XlSpW1ZIHpjlQFVPyR0QkE8IvUDXbbK69QC1T/Mp8Tl8QIry00t4/55cLS54mp87OzM739It+bH+r394/p9fz/uduix8OalG9Xo8HJR3taYDuQ4dEA5QRWoJpBUiOfoDcIfh35JjfYBD69x7Y/gS+joYBBn+Mwuixazw+gOXfXntPDVnhqASqxhCYOE1pqi+T8GJKpdpIaI0lNBRN1uaJc/apNU2cwDApCrIJ+F78xYnAKxwX1d3ACdD7q2pNa1ZuqKar744/1gcGRnsFOjzsjYu8PfknzYT5k09/f4KuTyjee4hSUw9GRKdzjyCP4KLwHi4YPvh2LA4GDwRhsA0aa8H9VPcTuFJRft7QbrAe0PsXKLz2OI1KQmP3c6fD658RbMyACyP0HO82zYGe5z5EORG5EGVJ7AKlXjRA5QxQ8zFgto5l5Cg/m6fxZSX5bUDymwGWfwf7h0dQPDCs6ZplIWyGTkCXLGFW2XWIfhv6o6AoCylAf8WxOzs7UTxLGofcgcz+8+Y/w9oN3UggAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:23:03Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"out.txt\", $s);'",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"out.txt\", $s);'",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"out.txt\", $s);'",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"out.txt\", $s);'",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r '$s = \"\"; for ($i = 0; $i < 5000; $i++) $s .= sprintf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i); file_put_contents(\"out.txt\", $s);'",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "php app.php   (app.php saves out.txt with file_put_contents)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "php -> /usr/bin/php83",
+ "promise": "file_put_contents writes the data to the file.",
+ "promise_url": "https://www.php.net/manual/en/function.file-put-contents.php",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:23:03Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "php",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "PHP 8.3.36 (cli) (built: Oct 22 2026 08:02:29) (NTS)"
+}

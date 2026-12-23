@@ -41,7 +41,7 @@ The site shows each command the way a person would write it, for example `lua ap
 
 ## 7. Raw records edited after the run
 
-Three raw records were edited after their runs, for metadata only: two xsltproc records got an https link to the manual instead of an http one, and one case was renamed to fit the id pattern (`redirect--read-only-dir`). Each has an `edited_after_run` field that says what changed. No result was changed.
+Some raw records were edited after their runs, for metadata only: the xsltproc and GraphicsMagick records got an https link to the manual instead of an http one, and one case was renamed to fit the id pattern (`redirect--read-only-dir`). Each has an `edited_after_run` field that says what changed. No result was changed.
 
 ## 8. The sweep is harsher than real life
 
