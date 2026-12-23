@@ -1,0 +1,75 @@
+name: repeat
+
+# Repeats tests in public, on GitHub's machines.
+# Every week: a small sample on three systems. On request: any cases, or all.
+# When a result differs from the published data, it opens an issue in this repository.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: "Case ids separated by spaces, or 'all'"
+        default: "sample"
+      envs:
+        description: "Systems, separated by spaces"
+        default: "ubuntu debian alpine"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      envs: ${{ steps.p.outputs.envs }}
+    steps:
+      - id: p
+        env:
+          ENVS: ${{ github.event.inputs.envs || 'ubuntu debian alpine' }}
+        run: |
+          envs="$ENVS"
+          echo "envs=$(printf '%s\n' $envs | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  repeat:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ fromJson(needs.plan.outputs.envs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the cases
+        env:
+          SAIDOK_RUNNER: github-actions
+          CASES: ${{ github.event.inputs.cases || 'sample' }}
+        run: |
+          if [ "$CASES" = "all" ]; then
+            ./break all --env "${{ matrix.env }}"
+          else
+            if [ "$CASES" = "sample" ]; then CASES="$(cat tools/weekly-sample.txt)"; fi
+            ./break run $CASES --env "${{ matrix.env }}"
+          fi
+      - name: Keep the raw records
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ matrix.env }}
+          path: data/raw/${{ matrix.env }}
+      - name: Compare with the published data
+        id: cmp
+        run: |
+          set +e
+          python3 tools/compare_results.py "${{ matrix.env }}" > changes.md
+          echo "changed=$?" >> "$GITHUB_OUTPUT"
+          cat changes.md
+      - name: Open an issue when a result changed
+        if: steps.cmp.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Result changed on ${{ matrix.env }} ($(date -u +%Y-%m-%d))" \
+            --body-file changes.md

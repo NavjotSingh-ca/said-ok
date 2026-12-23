@@ -41,7 +41,8 @@ class Cure:
 class Case:
     def __init__(self, id, tool, family, command, promise, promise_url, fault,
                  checker, setup, version, cures=(), time_limit=60, notes="",
-                 out="out"):
+                 out="out", programs=None):
+        self._programs = programs
         self.id = id
         self.tool = tool
         self.family = family
@@ -56,6 +57,10 @@ class Case:
         self.time_limit = time_limit
         self.notes = notes
         self.out = out
+
+    def programs(self):
+        """The programs this case runs, so the record can say which file each one is."""
+        return self._programs or [self.tool.split()[0]]
 
     @property
     def repeats(self):
@@ -197,7 +202,8 @@ CASES = [
     Case("curl-pipe-tar--http-404", "curl", "downloads",
          "curl -sL {url} | tar -xzf -",
          "The archive at the address is downloaded and unpacked into this folder.", CURL + "#-L",
-         F.HttpStatus(404), C.TreeEquals(), serve_targz, "curl --version | head -1; tar --version | head -1"),
+         F.HttpStatus(404), C.TreeEquals(), serve_targz, "curl --version | head -1; tar --version | head -1",
+         programs=['curl', 'tar']),
     Case("wget-O--http-404", "wget", "downloads",
          "wget -q -O {out} {url}",
          "wget -O writes the downloaded document to the named file.", WGET + "#Download-Options",
@@ -274,7 +280,8 @@ CASES = [
          "printf writes the formatted lines to standard output.",
          "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
          F.DevFull(), C.OutputEquals(), expect(TEXT), "bash --version | head -1",
-         out="out.txt"),
+         out="out.txt",
+         programs=['bash']),
 
     # ---------------- shell: pipes, loops, find -exec, xargs
     Case("pipe-cat-gzip--step-fails", "bash pipe", "shell",
@@ -285,7 +292,8 @@ CASES = [
          C.OutputEquals(decode=C.gunzip), setup_gzip_text, "bash --version | head -1",
          cures=[Cure("set -o pipefail; cat data.txt | gzip > data.txt.gz", "set -o pipefail"),
                 Cure("gzip -c data.txt > data.txt.gz", "no pipe: gzip -c reads the file itself")],
-         out="data.txt.gz"),
+         out="data.txt.gz",
+         programs=['bash', 'cat', 'gzip']),
     Case("pipe-cat-sort--step-fails", "bash pipe", "shell",
          "cat data.txt | sort > sorted.txt",
          "The pipeline writes the sorted lines of data.txt to sorted.txt.", BASH_PIPE,
@@ -294,26 +302,30 @@ CASES = [
          C.OutputEquals(), setup_sorted, "bash --version | head -1",
          cures=[Cure("set -o pipefail; cat data.txt | sort > sorted.txt", "set -o pipefail"),
                 Cure("sort data.txt > sorted.txt", "no pipe: sort reads the file itself")],
-         out="sorted.txt"),
+         out="sorted.txt",
+         programs=['bash', 'cat', 'sort']),
     Case("find-exec-semicolon--step-fails", "find", "shell",
          "find logs -name '*.log' -exec gzip {} \\;",
          "Every .log file under logs is compressed with gzip.", FIND + "#Single-File",
          F.StepFails("gzip", "logs/app2.log.gz already exists from an earlier day", logs_with_old_archive),
          C.AllGzipped(), setup_logs, "find --version | head -1; gzip --version | head -1",
-         cures=[Cure("find logs -name '*.log' -exec gzip {} +", "end -exec with + instead of \\;")]),
+         cures=[Cure("find logs -name '*.log' -exec gzip {} +", "end -exec with + instead of \\;")],
+         programs=['find', 'gzip']),
     Case("for-loop-gzip--step-fails", "bash for loop", "shell",
          "for f in logs/*.log; do gzip \"$f\"; done",
          "Every .log file in logs is compressed with gzip.", BASH_LOOP,
          F.StepFails("gzip", "logs/app2.log.gz already exists from an earlier day", logs_with_old_archive),
          C.AllGzipped(), setup_logs, "bash --version | head -1; gzip --version | head -1",
          cures=[Cure("set -e; for f in logs/*.log; do gzip \"$f\"; done", "set -e before the loop"),
-                Cure("for f in logs/*.log; do gzip \"$f\" || exit 1; done", "add || exit 1 inside the loop")]),
+                Cure("for f in logs/*.log; do gzip \"$f\" || exit 1; done", "add || exit 1 inside the loop")],
+         programs=['bash', 'gzip']),
     Case("xargs-gzip--step-fails", "xargs", "shell",
          "find logs -name '*.log' | xargs gzip",
          "Every .log file under logs is compressed with gzip.",
          "https://www.gnu.org/software/findutils/manual/html_node/find_html/Invoking-xargs.html",
          F.StepFails("gzip", "logs/app2.log.gz already exists from an earlier day", logs_with_old_archive),
-         C.AllGzipped(), setup_logs, "xargs --version | head -1; gzip --version | head -1"),
+         C.AllGzipped(), setup_logs, "xargs --version | head -1; gzip --version | head -1",
+         programs=['find', 'xargs', 'gzip']),
 ]
 
 BY_ID = {c.id: c for c in CASES}

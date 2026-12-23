@@ -1,0 +1,27 @@
+name: check
+
+# On every push: the breaker's own tests, the data against its schema and the
+# raw records, and one real case run in a container to show the breaker works.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests and data checks
+        run: python3 -m unittest discover -s tests -v
+      - name: The data is built from the raw records, not edited by hand
+        run: |
+          python3 tools/build_data.py > /dev/null
+          git diff --exit-code -- data/commands.json data/commands.csv
+      - name: One real case, from a clean image
+        env:
+          SAIDOK_RUNNER: github-actions
+        run: ./break run curl-o--http-404 --repeats 5

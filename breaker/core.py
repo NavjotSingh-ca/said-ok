@@ -249,6 +249,7 @@ def environment():
         "bash": sh("bash --version | head -1"),
         "strace": sh("strace -V | head -1"),
         "python": sh("python3 --version"),
+        "busybox": sh("command -v busybox >/dev/null && busybox 2>&1 | head -1 || echo none"),
         "uid": os.getuid(),
         "user": sh("id -un"),
         "locale": os.environ.get("LANG", "") or os.environ.get("LC_ALL", "") or "unset (C)",
