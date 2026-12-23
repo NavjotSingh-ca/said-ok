@@ -287,13 +287,7 @@ class DiskFullDir(F.DiskFull):
         ctx.vars["out"] = os.path.join(base, os.path.basename(ctx.vars["out"]))
         filler = os.path.join(F.SMALL_DISK, ctx.token + ".fill")
         ctx.filler = filler
-        with open(filler, "wb") as f:
-            try:
-                while True:
-                    f.write(b"\0" * 65536)
-                    f.flush()
-            except OSError:
-                pass
+        F.fill_disk(filler)
         size = os.path.getsize(filler)
         os.truncate(filler, max(0, size - self.free))
         st = os.statvfs(F.SMALL_DISK)

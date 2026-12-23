@@ -57,6 +57,25 @@ def targets(ctx):
     return marked or ctx.plans
 
 
+
+def fill_disk(filler):
+    """Write zeros to `filler` until the disk it is on is full."""
+    # Unbuffered, so no half-written buffer is flushed again (and fails) when the file is closed.
+    # On macOS a write that fills the disk can leave such a buffer behind.
+    fd = os.open(filler, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+    try:
+        while True:
+            try:
+                if os.write(fd, b"\0" * 65536) == 0:
+                    break
+            except OSError:
+                try:
+                    os.write(fd, b"\0" * 512)      # fill the last part smaller than one chunk
+                except OSError:
+                    break
+    finally:
+        os.close(fd)
+
 class DevFull(Fault):
     id = "dev-full"
     description = "The output goes to /dev/full, where every write fails with 'no space left on device'."
@@ -96,14 +115,7 @@ class DiskFull(Fault):
         # fill the disk, then give back exactly `free` bytes
         filler = os.path.join(SMALL_DISK, ctx.token + ".fill")
         ctx.filler = filler
-        with open(filler, "wb") as f:
-            chunk = b"\0" * 65536
-            try:
-                while True:
-                    f.write(chunk)
-                    f.flush()
-            except OSError:
-                pass
+        fill_disk(filler)
         if self.free:
             size = os.path.getsize(filler)
             os.truncate(filler, max(0, size - self.free))
