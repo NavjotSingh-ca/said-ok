@@ -1,0 +1,458 @@
+{
+ "case": "openssl-dgst-verify--input-byte-changed",
+ "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "51c87e2+changes",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:db658ca92681f72874cd079aae422584cbaad0c48ea7fa4abcb29b7d3f7a0295",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "security",
+ "fault": {
+  "description": "One byte in the middle of the input file release.tar is changed.",
+  "id": "input-byte-changed"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "9870  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.\"...], 0x7fff31e3dcc0 /* 9 vars */) = 0",
+    "9870  execve(\"/usr/bin/openssl\", [\"openssl\", \"dgst\", \"-sha256\", \"-verify\", \"rsa_pub.pem\", \"-signature\", \"release.tar.sig\", \"release.tar\"], 0x5573dd993230 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "4007FC19737F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:../crypto/rsa/rsa_sign.c:430:\n4007FC19737F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:774:\n",
+   "stderr_bytes": 228,
+   "stdout": "Verification failure\n",
+   "stdout_bytes": 21,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAEZdK2sC/+1YW2/aSBR+768Y8QRN8AVfwCjJKktgFW0EFU23qbKVNYzHYVTHtmZsEnbb/94Z2wTbkBDA2WSl8gCDfS7fmTm3OVanrQCA7zGa4XpNjhmVJ8SXJ5BNa4fgupYtak0kvoMQ+4x5wLlhEWiyKWwZJmjOMCXuHFAG7TCeSCG+5e/IjQ+jmGJAsYchw1IEqVSTJOnrIVDu267rairWHIQUIL8HFphBysB7uQGOgfLOSlBBhDBjHBWOkOw5EgukkEsLoMOxjO3Rn4K4qYL+cNQfXoL6MAAsRlPgEg+DgAKHUIyigM4bmUABH0b100t7cNb7fHYkT4NbLNPY9zGV7wL6TaybgXPnY8+IT7jBOdUIoinmikf2+Gw0vPjyfWT3Lkb9q35PwNCOyqQnmVLkBQzX17xvgOyztHgHgB6ZyPcd0zb1pkf8+L5548fiYUR8NxDKzKcwi/PeLEHSV4x5NmPjZcxDe5mWcm9lVMaypzkOnslRNM9wfx5z1MPR8PeLUW/pzFfno6UvcwaCEm+GjkN5OOzhywvzvABBD2c/TUjRlMwe9+wXDjABiicSiouwJOgRyDaGW452fbzlCRpVxFtpE3vSp8tBsyNf9Oze5ZcP/dfcxgKsOHKfgSrn9Os5H42RR8gb1ezuSgTeoMCfpd/N28CJPcw2Z+TtpT0/JTwuIr8FPr5zWQSj7bZB4kb9yyKby8XHH+3zwdn5+LvSVpRDwJ8y8g8+1hXLPAS8nP7g5XR/jamd4khllqv/SaHGEE0M03KVTNM2nrw3mjcC5q1sSg5GwUHG/T+4gxjG0kFUXTeVll61j1QD4KGzK4m8Spq6Yo5+s2DHa8DydODzw+aZgwXoG46613rbMtva1xMBAdouvCXe/Ph0YH8anl9x/bFvhzCaHtdk3gALK2SfIUdOuWsciqpu7V+L5FWG8NBwbgasvz5gfT3gHd1BNAP86nJHIjSVuNHuWp8wdT2XYq1Ko2d9Ts874aM5fcd7S9neJ1upAvHaXqpI0aiglxJSQ8jFOpvQpVRrYWWvlr5Shb+8fgXOrtrFetOGr1aE3waeN7Q1RSSb6ouiGJrZeYlqXAmGlRq3lJrV5P8N3nEZ78pwa0l7XVuua2KolYy60rlWskxHW2KZm26lRIsBV/IyN+PiL0qPasnIyzDamuNYltbSkpGX2vo186p4KMQPUqjSdh0LLfi3Ggw9ML3UpIvOwyjYy66ciO1mXjm+X3O8vDkhDZDM5kxOt0h2SchsLmXi4Xwv8x8OfrgbLhKbhArtXi5US0Rrw7VM06iinypmz02Nt6FW1AYX1ZY25EluOce6sk3P59wT/kpZ2c6EIvu2ZpS4KzNlDzMWJtxREuF66ygkIebXxY5qqIq4sdZ0RWkPeqrV1toDhX+6mNKAdpWW+GN2uvxsAA3iiPiYdQPu4rY4rbTKdye8yHK341dYxRDI+M+O+tRep8P/6d0PNJgRB9Ol0py+8cfTTF9LS/S1tJ2PqHA8KVw1B1exErh/CcUEwYgEPnAh8Xj/8rfPD6SlCv6W+tAykci+4ZjDulq8WC3r928Z7cHBQUKPHcCvh1OgiifvfgJkz6OWWBwAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "9874  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.\"...], 0x7fff713a8670 /* 9 vars */) = 0",
+    "9874  execve(\"/usr/bin/openssl\", [\"openssl\", \"dgst\", \"-sha256\", \"-verify\", \"rsa_pub.pem\", \"-signature\", \"release.tar.sig\", \"release.tar\"], 0x55d86a76a230 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "40A7391B4E7F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:../crypto/rsa/rsa_sign.c:430:\n40A7391B4E7F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:774:\n",
+   "stderr_bytes": 228,
+   "stdout": "Verification failure\n",
+   "stdout_bytes": 21,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAEZdK2sC/+1YW2/iOBR+n19h5QmmJTeScFHbVYfCqtoKRkxnp6PuKDKOU6xJk6yd0LI7+9/XTkJJAi0F0m1XGh7AJOfyHfvcfDrtlgEAvsdohmuSEjOqTIivTCCbSofgWsoWUgOJ7yDEPmMecG5YBBpsCnXTAo0ZpsSdA8qgHcYTOcS3/B258WEUUwwo9jBkWI4glSVZlr8dAvW+5bpuS2vCttVSgfIedMAMUgbeK3VwDNR3nQQVRAgzxlHhCCmeI7NADrm0ADocy9ge/SaIGxroD0f94SWoDQPAYjQFLvEwCChwCMUoCui8ngkU8GFUO720B2e9L2dHyjS4xQqNfR9T5S6g38W6MdOsPzvqBJ5wg3OqEURTzBWP7PHZaHjx9cfI7l2M+lf9noDRPCqTnmRKkRcwXFvzvg6yz9LiHQB6ZKLcty3bMhoe8eP7xo0fi4cR8d1AKLOewizOe7ME2Vgx5tmM9ZcxD+1lWsq9lVEZy57mOHimRNE8w/1lzFEPR8MPF6Pe0pmvzkdLX+YMBCXeDB2H8nDYw5cX5nkBgh7OfhqQoimZPe7ZLxxgAhRPJBQXYcnQI5BtDLcc7fp4yxPUq4i30ib25M+Xg0ZbuejZvcuvH/uvuY0FWHHkPgNVzunXcz4aI4+Q16vZ3ZUIvEGBP0u/G7eBE3uYbc7I20t7fkp4XER+C3x857IIRtttg8yN+ptFNpeLjz/Z54Oz8/EPtaWqh4A/ZeQvfGyoHesQ8HL6Dy+n+2tM7RRHqrBc/U8KNTYnBjRaSM00bePJe6N5I2DeyqbkYBQcZNz/lTuIaS4dRDMMS9WNqn2kGgAPnV1J5FXS1BVz9JsFO14DlqcDnx82zxwsQN9x1L022pqpmd9OBARou/CWePPj04H9eXh+xfXHvh3CaHosKbwBFlYoPkOOknJLHIqmbe1fi+RVhvDQcG4GbL0+YGs94B3dQTQD/OpyRyI0lbnR7lqfsAwjl2I7lUbP+pyed8JHc/qO95ayvU+2UgXitb1UkaJeQS8lpIaQi3U2oUup1sLKXi19pQp/ef0KnF21i/XGbL1aEX4beN7Q1hSRbKovqmo2rfZLVONKMKzUuKXUrCb/b/COy3hXhltL2mtpuZbEUCsZdaVzrWSZjrbEMjfdSokWA67kZW7GxV+UHknJyMs0nbYFWxbUm8nIS9N/zrwqHgrxgxSqmruOhRb8Ww2GHpheatJF52EU7GVXTsR2M68c3885Xt6ckAZIYXOmpFukuCRkNpcy8XC+l/kPBz/cDReJTUaFdi8XqiWiteFapqlX0U8Vs+emxtvUKmqDi2pLG/Ikt5JjXdmm53PuCX+lrGxnQpF9WzNK3JWZsocZCxPuKIlwTT8KSYiz62JT3FglQz1tNTvaB6PfGqj808WUBrSr6uKP1e7yswE0iCPiY9YNuIvb4rTSKt+d8CLL3Y5fYVVTIOM/O+rTeu02/2d0P9JgRhxMl0pz+safTjN9ejPRpzd3PqLC8aRwtTxcPYH7u1BMEIxI4AMXEo/3L3/4/EB0TfDr2kPLRCL7hmMOa1rxYrWs379ktAcHBwk9dgC/Hk6BJp68+xfTcpBvWBwAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "9878  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.\"...], 0x7fffbcc838f0 /* 9 vars */) = 0",
+    "9878  execve(\"/usr/bin/openssl\", [\"openssl\", \"dgst\", \"-sha256\", \"-verify\", \"rsa_pub.pem\", \"-signature\", \"release.tar.sig\", \"release.tar\"], 0x5556ac279230 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "40E796D4527F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:../crypto/rsa/rsa_sign.c:430:\n40E796D4527F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:774:\n",
+   "stderr_bytes": 228,
+   "stdout": "Verification failure\n",
+   "stdout_bytes": 21,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAEZdK2sC/+1YW2/iOBR+n19h8QTTkhtJCKjtqkthVW0FI6az01F3FBnHKdakSdZOaJmd/e9rJ6EkgZYC6bYrDQ9gknP5jn1uPh2rbQGA7zGa4XpNjhmVJ8SXJ5BNa4fgupYtak0kvoMQ+4x5wLlhEWiyKdQMEzRnmBJ3DiiDdhhPpBDf8nfkxodRTDGg2MOQYSmCVKpJkvT1ECj3bdd1JwhZLctVgPwedMAMUgbeyw1wDJR3nQQVRAgzxlHhCMmeI7FACrm0ADocy9ge/S6ImyroD0f94SWoDwPAYjQFLvEwCChwCMUoCui8kQkU8GFUP720B2e9z2dH8jS4xTKNfR9T+S6g38S6Gc86Dvr+l3fCDc6pRhBNMVc8ssdno+HFlx8ju3cx6l/1ewJG66hMepIpRV7AcH3N+wbIPkuLdwDokYl8b5m2qTc94sf3zRs/Fg8j4ruBUGY+hVmc92YJkr5izLMZGy9jHtrLtJR7K6Mylj3NcfBMjqJ5hvvzmKMejoa/Xox6S2e+Oh8tfZkzEJR4M3QcysNhD19emOcFCHo4+2lCiqZk9rhnv3CACVA8kVBchCVBj0C2MdxytOvjLU/QqCLeSpvYkz5dDpqWfNGze5dfPvRfcxsLsOLIfQaqnNOv53w0Rh4hb1SzuysReIMCf5Z+N28DJ/Yw25yRt5f2/JTwuIj8Fvj4zmURjLbbBokb9TeLbC4XH3+0zwdn5+MfSltRDgF/ysh3fKwrHfMQ8HL6Dy+n+2tM7RRHKrNc/U8LdcewXA0iJdO0jSfvjeaNgHkrm5KDUXCQcf837iCGsXQQVddNRdOr9pFqADx0diWRV0lTV8zRbxbseA1Yng58ftg8c7AAfcNR91q3VENTvp4ICNB24S3x5senA/vT8PyK6499O4TR9Lgm8wZYWCH7DDlyyl3jUFR1a/9aJK8yhIeGczNg9fUBq+sB7+gOohngV5c7EqGpxI121/qEqeu5FNupNHrW5/S8Ez6a03e8t5TtfbKVKhCv7aWKFI0KeikhNYRcrLMJXUq1Flb2aukrVfjL61fg7KpdrDdW+9WK8NvA84a2pohkU31RFKNlWi9RjSvBsFLjllKzmvy/wTsu410Zbi1pr2vLdU0MtZJRVzrXSpbpaEssc9OtlGgx4Epe5mZc/EXpUS0ZeRmGYUKktTtaKxl5qdrPmVfFQyF+kEJVa9ex0IJ/q8HQA9NLTbroPIyCvezKidhu5pXj+znHy5sT0gDJbM7kdItkl4TM5lImHs73Mv/h4Ie74SKxSajQ7uVCtUS0NlzLNI0q+qli9tzUeBtqRW1wUW1pQ57klnOsK9v0fM494a+Ule1MKLJva0aJuzJT9jBjYcIdJRGua0chCXF6XVQtcWOt6Uq/3THPdENrDxT+6WJKA9pVNPHHtLr8bAAN4oj4mHUD7uK2OK20yncnvMhyt+NXWMUQyPjPjvrUnmXxf3r3Aw1mxMF0qTSnb/zxNNOntRJ9WmvnIyocTwpXzcNtJ3D/EIoJghEJfOBC4vH+5U+fH4imCn5NfWiZSGTfcMxhXS1erJb1+5eM9uDgIKHHDuDXwylQxZN3/wJmffI0WBwAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "9882  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.\"...], 0x7ffee7a0af40 /* 9 vars */) = 0",
+    "9882  execve(\"/usr/bin/openssl\", [\"openssl\", \"dgst\", \"-sha256\", \"-verify\", \"rsa_pub.pem\", \"-signature\", \"release.tar.sig\", \"release.tar\"], 0x55964f02c230 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "40B724E31E7F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:../crypto/rsa/rsa_sign.c:430:\n40B724E31E7F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:774:\n",
+   "stderr_bytes": 228,
+   "stdout": "Verification failure\n",
+   "stdout_bytes": 21,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAEZdK2sC/+1YW2/aSBR+768Y+Qma4BvGXBSySglZRRtBRdM2VbayhvE4jOLY1oxNQrf73ztjm2AbEgI4G1YqDzDY5/KdmXOb0261dADwA0ZTXJGUiFFlTDxlDNlEOgTXUrqQakh8+wH2GHOBfcNCUGMTqDdMUJtiSpwZoAxaQTSWA3zH35EbD4YRxYBiF0OG5RBSWZJl+fshUB+ajoNxE6rQMVSgvAdtMIWUgfdKFXSB+q4do4IIYcY4KhwixbVl5ssBl+ZDm2MZWcO/BHFNA/3BsD+4BJWBD1iEJsAhLgY+BTahGIU+nVVTgQI+DCsnl9bZae/r6ZEy8e+wQiPPw1S59+mtWNduf3jGVNO8Y25wRjWCaIK54qE1Oh0OLr79HFq9i2H/qt8TMOpHRdLjVClyfYYrK95XQfpZWLwFQJeMlYeWaZlGzSVe9FC78SLxMCSe4wtl5nOYxXmvlyAbS8a8mLH6OuahnUxLuDcyKmXZ0RwbT5UwnKW4v4446sFw8OFi2Fs489X5cOHLnIGg2JuhbVMeDjv48tw810fQxelPDVI0IdOnPfuVA0yA4omE4jwsGboEsrXhlqFdHW9ZgmoZ8VbYxJ78+fKs1lIuelbv8tvH/ltuYw5WFDovQJVx+tWcT8bIE+TVcnZ3KQJvkO9Nk+/anW9HLmbrM/Lm0l6eEp4Wkd0CD987LIThZtsgc6P+YaHF5eLuJ+v87PR89FNtquoh4E8Z+YG7hto2DwEvp//ycrq7xsROcaQKy9T/uFDbpt5Q1fFYTTVt4sk7o9kTMPuyKRkYOQcZ9f/kDtJoLBxEMwxT1Y2yfaQcAI+dXUHkVdzU5XP03oIdrQDL04HHD5tnDuajWxx2ro1mq22q348FBGg58I64s+7JmfV5cH7F9UeeFcBw0pUU3gALKxSPIVtJuCUORdM29q958ipCeGw41wPW3h6wthrwlu4gmgF+dbknIZrI3GhnpU+YhpFJse1So2d1Ts864ZM5fct7S9HeZ1upHPHKXipPUS2hlxJSA8jF2uvQJVQrYaWvFr5Shr+8fQVOr9r5esPD+K2K8H7g2aOtySNZV19UtVE3W69RjUvBsFTjFlLTmvy/wTsq4l0abi1or6XFWhJDrXjUlcy14mUy2hLLzHQrIZoPuOKXmRkXf1F4JMUjr0ajbRqOqiO9Ho+8NP33zKvkoRA/SKGqvu1YaM6/0WDokem1Jl10FoT+TnZlRGw288rw/Z7jZc0JqI8UNmNKskWKQwJmcSljF2d7mf9w8MPdcJ7YZJRr9zKhWiBaGa5FmmoZ/VQ+e65rvBtaSW1wXm1hQ57lVjKsS9v0cs4d4S+Vlc1MyLNvakaBuzRTdjBjbsI9JSGu6EcBCXByXWy0xI1VMtQPTd3o17V+80zlnw6m1KcdVRd/zFaHnw2gfhQSD7OOz13cEqeVVPnOmBdZ7nb8Cqs2BDL+s6U+rddq8X9G5yP1p8TGdKE0o2/06STVp9djfXp96yPKHU8CV8vCbcZwvwjFBMGQ+B5wIHF5//K3xw9E1wS/rj22TCS0bjjmoKLlL1aL+v1HSntwcBDTYxvw6+EEaOLJu1+tN4wdWBwAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "9886  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.\"...], 0x7ffe1df6f2a0 /* 9 vars */) = 0",
+    "9886  execve(\"/usr/bin/openssl\", [\"openssl\", \"dgst\", \"-sha256\", \"-verify\", \"rsa_pub.pem\", \"-signature\", \"release.tar.sig\", \"release.tar\"], 0x55f797c58230 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "40472F7F317F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:../crypto/rsa/rsa_sign.c:430:\n40472F7F317F0000:error:1C880004:Provider routines:rsa_verify:RSA lib:../providers/implementations/signature/rsa_sig.c:774:\n",
+   "stderr_bytes": 228,
+   "stdout": "Verification failure\n",
+   "stdout_bytes": 21,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAEZdK2sC/+1YW2/iOBR+n19h8QTTkhtJCKjtqkthVW0FI6az01F3FBnHKVbTJLITWnZn//vaSShJoKVAuu1KwwOY5Fy+Y5+bT8eyTADwA0YzXK/JMaPyhPjyBLJp7RBc17JFrYnEdxBinzEPODcsAk02hZphguYMU+LOAWXQDuOJFOI7/o7c+DCKKQYUexgyLEWQSjVJkr4fAuWh7bpYdVzT1aAC5I+gA2aQMvBRboBjoHzoJKggQpgxjgpHSPYciQVSyKUF0OFYxvbod0HcVEF/OOoPL0F9GAAWoylwiYdBQIFDKEZRQOeNTKCAD6P66aU9OOt9PTuSp8Edlmns+5jK9wG9Feumr93O4UxzTrjBOdUIoinmikf2+Gw0vPj2Y2T3Lkb9q35PwGgdlUlPMqXICxiur3nfANlnafEOAD0ykR8s0zb1pkf8+KF548fiYUR8NxDKzOcwi/PeLEHSV4x5MWPjdcxDe5mWcm9lVMaypzkOnslRNM9wfx1z1MPR8NeLUW/pzFfno6UvcwaCEm+GjkN5OOzhywvzvABBD2c/TUjRlMye9uxXDjABiicSiouwJOgRyDaGW452fbzlCRpVxFtpE3vSl8tB05Ivenbv8tun/ltuYwFWHLkvQJVz+vWcT8bIE+SNanZ3JQJvUODP0u/mXeDEHmabM/L20l6eEp4Wkd8CH9+7LILRdtsgcaP+ZpHN5eLjz/b54Ox8/ENpK8oh4E8Z+Qsf60rHPAS8nP7Dy+n+GlM7xZHKLFf/00JtaEqro02UTNM2nrw3mncC5r1sSg5GwUHG/d+4gxjG0kFUXTcVTa/aR6oB8NjZlUReJU1dMUe/W7DjNWB5OvD5YfPMwQJ0i6Putd7umJb6/URAgLYL74g3Pz4d2F+G51dcf+zbIYymxzWZN8DCCtlnyJFT7hqHoqpb+9cieZUhPDacmwFrbw9YWw94R3cQzQC/utyTCE0lbrS71idMXc+l2E6l0bM+p+ed8MmcvuO9pWzvs61UgXhtL1WkaFTQSwmpIeRinU3oUqq1sLJXS1+pwl/evgJnV+1ivVHMNyvC7wPPO9qaIpJN9UVRjJZpvUY1rgTDSo1bSs1q8v8G77iMd2W4taS9ri3XNTHUSkZd6VwrWaajLbHMTbdSosWAK3mZm3HxF6VHtWTkZRhuu9NGhqW1kpGXqv2ceVU8FOIHKVS1dh0LLfi3Ggw9Mr3WpIvOwyjYy66ciO1mXjm+n3O8vDkhDZDM5kxOt0h2SchsLmXi4Xwv8x8OfrgbLhKbhArtXi5US0Rrw7VM06iinypmz02Nt6FW1AYX1ZY25FluOce6sk0v59wT/kpZ2c6EIvu2ZpS4KzNlDzMWJtxTEuG6dhSSEPProqUaLUXcWGu6ore1QXvQUtsDhX+6mNKAdhVN/DGtLj8bQIM4Ij5m3YC7uC1OK63y3Qkvstzt+BVWMQQy/rOjPrVnWfyf3v1EgxlxMF0qzekbfz7N9GmtRJ/W2vmICseTwlVzcLVOAvcPoZggGJHABy4kHu9f/vT5gWiq4NfUx5aJRPYNxxzW1eLFalm/f8loDw4OEnrsAH49nAJVPPnwLy+QoCZYHAAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T05:33:58Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Verified OK\n",
+   "stdout_bytes": 12,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Verified OK\n",
+   "stdout_bytes": 12,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Verified OK\n",
+   "stdout_bytes": 12,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Verified OK\n",
+   "stdout_bytes": 12,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "openssl dgst -sha256 -verify rsa_pub.pem -signature release.tar.sig release.tar",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Verified OK\n",
+   "stdout_bytes": 12,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "prepared": {
+  "made": [
+   "release.tar.sig",
+   "rsa_pub.pem"
+  ]
+ },
+ "problems": [],
+ "programs": "openssl -> /usr/bin/openssl",
+ "promise": "openssl dgst -verify checks the signature of the file.",
+ "promise_url": "https://docs.openssl.org/3.0/man1/openssl-dgst/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T05:33:58Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "openssl",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)"
+}

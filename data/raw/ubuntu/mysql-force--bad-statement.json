@@ -1,0 +1,461 @@
+{
+ "case": "mysql-force--bad-statement",
+ "command": "mysql --force {db} < schema.sql",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "mysql {db} < schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 1500 rows, orders has 500 rows",
+      "done": true
+     },
+     "command": "mysql run_6dca4a6664f3 < schema.sql",
+     "duration_s": 0.276,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+      "done": false
+     },
+     "command": "mysql run_a4d04588ec7b < schema.sql",
+     "duration_s": 0.124,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+      "1169  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_a4d04588ec7b < schema.sql\"], 0x7ffe906f8f60 /* 11 vars */) = 0",
+      "1170  openat(AT_FDCWD</home/runner/work/run-25h155f0>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-25h155f0/schema.sql>"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+     "stderr_bytes": 153,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "leave out --force, so mysql stops and fails at the first error",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "0785364",
+  "busybox": "none",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:9ddefbe24675ddb04b8b4ed701e815e5020d2292c0bdf77195b9915420ff5a3d",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_7137fe9fbb74 < schema.sql",
+   "duration_s": 0.261,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1144  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_7137fe9fbb74 < schema.sql\"], 0x7ffc73540190 /* 11 vars */) = 0",
+    "1145  openat(AT_FDCWD</home/runner/work/run-f1qdsnhu>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-f1qdsnhu/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_fc4eced12e44 < schema.sql",
+   "duration_s": 0.263,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1149  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_fc4eced12e44 < schema.sql\"], 0x7ffc8b12a470 /* 11 vars */) = 0",
+    "1150  openat(AT_FDCWD</home/runner/work/run-1sxm02ph>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-1sxm02ph/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_2a2ce02e9d24 < schema.sql",
+   "duration_s": 0.294,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1154  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_2a2ce02e9d24 < schema.sql\"], 0x7fff2c6e1730 /* 11 vars */) = 0",
+    "1155  openat(AT_FDCWD</home/runner/work/run-a8dgowqx>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-a8dgowqx/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_4c0a689c641d < schema.sql",
+   "duration_s": 0.276,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1159  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_4c0a689c641d < schema.sql\"], 0x7fff16d74e70 /* 11 vars */) = 0",
+    "1160  openat(AT_FDCWD</home/runner/work/run-x1_86gql>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-x1_86gql/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "mysql --force run_06e379ee6ca1 < schema.sql",
+   "duration_s": 0.257,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "1164  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql --force run_06e379ee6ca1 < schema.sql\"], 0x7ffcdcc54aa0 /* 11 vars */) = 0",
+    "1165  openat(AT_FDCWD</home/runner/work/run-fn825ayc>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-fn825ayc/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T04:51:15Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_df7caafe822e < schema.sql",
+   "duration_s": 0.255,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_c6edd71dfff6 < schema.sql",
+   "duration_s": 0.262,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_b2a3fb468e21 < schema.sql",
+   "duration_s": 0.272,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_da9d964f8a9d < schema.sql",
+   "duration_s": 0.267,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql --force run_81d48833f907 < schema.sql",
+   "duration_s": 0.271,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "mysql -> /usr/bin/mariadb",
+ "promise": "mysql --force reads the SQL statements and runs them, going on after an error.",
+ "promise_url": "https://mariadb.com/kb/en/mariadb-command-line-client/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T04:51:10Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mysql",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "mysql  Ver 15.1 Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64) using  EditLine wrapper"
+}
