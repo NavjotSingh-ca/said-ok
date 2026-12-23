@@ -1,0 +1,48 @@
+name: site-check
+
+# Looks at the site in a real browser: pictures at phone and desktop size, the
+# search box, and an accessibility check (axe-core). The site is served from
+# this machine (127.0.0.1); nothing outside is visited. The pictures and the
+# report go to the branch site-check.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/**", "tools/build_site.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Browser
+        run: |
+          mkdir -p /tmp/look && cd /tmp/look
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.49.1 axe-core@4.10.2 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+      - name: Serve the site and look at it
+        run: |
+          set -eu
+          (cd docs && python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 2
+          mkdir -p shots
+          cp tools/site_look.mjs /tmp/look/
+          node /tmp/look/site_look.mjs http://127.0.0.1:8765/ "$PWD/shots"
+      - name: Keep the pictures on the branch site-check
+        run: |
+          set -eu
+          git config user.name "said-ok site-check"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tmp="$(mktemp -d)"; cp -r shots "$tmp/"
+          git checkout --orphan site-check
+          git rm -rqf --cached .
+          git clean -fdxq -e .git
+          cp -r "$tmp/shots" .
+          git add shots
+          git commit -qm "Site pictures and accessibility report, run $GITHUB_RUN_ID"
+          git push -f origin site-check
