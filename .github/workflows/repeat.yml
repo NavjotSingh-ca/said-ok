@@ -16,7 +16,7 @@ on:
         default: "ubuntu debian alpine"
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
@@ -58,6 +58,25 @@ jobs:
         with:
           name: raw-${{ matrix.env }}
           path: data/raw/${{ matrix.env }}
+      - name: Keep the raw records on the branch results-${{ matrix.env }}
+        run: |
+          set -eu
+          git config user.name "said-ok repeat"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tmp="$(mktemp -d)"
+          cp -r "data/raw/${{ matrix.env }}" "$tmp/raw"
+          git checkout --orphan "results-${{ matrix.env }}"
+          git rm -rq --cached .
+          git clean -fdxq -e .git
+          mkdir -p "data/raw"
+          cp -r "$tmp/raw" "data/raw/${{ matrix.env }}"
+          printf 'Raw records from GitHub Actions run %s on %s.\n' "$GITHUB_RUN_ID" "${{ matrix.env }}" > README.md
+          git add data README.md
+          git commit -qm "Raw records: ${{ matrix.env }}, run $GITHUB_RUN_ID"
+          git push -f origin "results-${{ matrix.env }}"
+          git checkout -q main
+          mkdir -p "data/raw/${{ matrix.env }}"
+          cp -rT "$tmp/raw" "data/raw/${{ matrix.env }}"
       - name: Compare with the published data
         id: cmp
         run: |
