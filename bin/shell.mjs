@@ -69,8 +69,8 @@ export function tokenize(src) {
 export function parse(src) {
   const toks = tokenize(src);
   const commands = [];   // { argv, redirects, joinBefore, inPipe, pipeIndex, loop }
-  let cur = null, join = null, pipeId = 0, pipePos = 0, loopDepth = 0, loopKind = null;
-  const start = () => { cur = { argv: [], redirects: [], joinBefore: join, pipe: pipeId, pipePos, loop: loopDepth > 0 ? loopKind : null }; };
+  let cur = null, join = null, pipeId = 0, pipePos = 0, loopDepth = 0, loopKind = null, inHeader = false;
+  const start = () => { cur = { argv: [], redirects: [], joinBefore: join, pipe: pipeId, pipePos, loop: loopDepth > 0 && !inHeader ? loopKind : null, header: inHeader }; };
   start();
   const finish = () => { if (cur.argv.length || cur.redirects.length) commands.push(cur); };
   for (let k = 0; k < toks.length; k++) {
@@ -78,10 +78,11 @@ export function parse(src) {
     if (tk.t === "w") {
       // loop keywords at the start of a command
       if (!cur.argv.length && !tk.q && (tk.v === "for" || tk.v === "while" || tk.v === "until")) {
-        loopDepth++; loopKind = tk.v; cur.loop = tk.v; cur.argv.push(tk.v); continue;
+        loopDepth++; loopKind = tk.v; cur.loop = tk.v; cur.argv.push(tk.v); inHeader = true; continue;
       }
       if (!cur.argv.length && !tk.q && tk.v === "done") { loopDepth = Math.max(0, loopDepth - 1); cur.argv.push("done"); cur.loop = null; continue; }
-      if (!cur.argv.length && !tk.q && (tk.v === "do" || tk.v === "then" || tk.v === "else" || tk.v === "{" || tk.v === "}")) continue;
+      if (!cur.argv.length && !tk.q && tk.v === "do") { inHeader = false; cur.header = false; if (loopDepth > 0) cur.loop = loopKind; continue; }
+      if (!cur.argv.length && !tk.q && (tk.v === "then" || tk.v === "else" || tk.v === "{" || tk.v === "}")) continue;
       cur.argv.push(tk.v);
     } else if (tk.t === "r") {
       const target = toks[k + 1] && toks[k + 1].t === "w" ? toks[++k].v : "";

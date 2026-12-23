@@ -28,7 +28,9 @@ export function data() {
 
 function results(ids) {
   const { byId } = data();
-  return ids.flatMap((id) => byId.get(id) || []).filter((e) => e.status === "ok");
+  const order = { ubuntu: 0, debian: 1, alpine: 2, macos: 3 };
+  return ids.flatMap((id) => byId.get(id) || []).filter((e) => e.status === "ok")
+    .sort((a, b) => (order[a.env] ?? 9) - (order[b.env] ?? 9));
 }
 
 const FAULT_SHORT = {

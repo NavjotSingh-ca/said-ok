@@ -36,6 +36,7 @@ class Ctx:
         self.fault_on = False
         self.expected = None
         self.cache = CACHE
+        self.env = dict(getattr(case, "env", None) or {})
 
     def path(self, var):
         p = self.vars[var]
@@ -55,7 +56,7 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             case.fault.apply(ctx)
         command = ctx.render(command_template or case.command)
-        run = core.run_traced(command, ctx.dir, inject=ctx.inject, time_limit=case.time_limit,
+        run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
                               shell=case.shell)
         done, detail = case.checker(ctx, run)
         result = {k: v for k, v in run.items() if not k.startswith("_")}
@@ -84,6 +85,8 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         return result
     finally:
         case.fault.cleanup(ctx)
+        if getattr(case, "teardown", None):
+            case.teardown(ctx)
         core.remove_run_dir(ctx.dir, WORKROOT)
 
 

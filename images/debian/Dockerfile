@@ -7,12 +7,14 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
 # Layer 2: more tools for stage 3 (languages, databases, archives, media, test runners).
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       make gcc g++ libc6-dev golang-go rustc cargo default-jdk-headless ruby php-cli perl \
-      python3-pip python3-venv python3-pytest npm \
+      python3-pip python3-venv python3-pytest python3-psycopg2 python3-pymysql python3-redis npm \
       postgresql postgresql-client mariadb-server mariadb-client redis-server redis-tools \
       p7zip-full lz4 pigz aria2 parallel moreutils miller csvkit \
       gnupg openssl xxd bsdextrautils file sudo \
       ffmpeg imagemagick pandoc poppler-utils \
     && rm -rf /var/lib/apt/lists/*
+# Layer 3: JavaScript test runners, pinned.
+RUN npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2
 RUN useradd -m -u 1000 runner \
     && printf 'runner ALL=(root) NOPASSWD: /usr/bin/apt-get\n' > /etc/sudoers.d/runner-apt \
     && chmod 0440 /etc/sudoers.d/runner-apt

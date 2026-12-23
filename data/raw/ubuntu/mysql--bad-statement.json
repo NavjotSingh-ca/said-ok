@@ -1,0 +1,148 @@
+{
+ "case": "mysql--bad-statement",
+ "command": "mysql {db} < schema.sql",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "9227c8e+changes",
+  "busybox": "none",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:9ddefbe24675ddb04b8b4ed701e815e5020d2292c0bdf77195b9915420ff5a3d",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+    "done": false
+   },
+   "command": "mysql run_3a5033728b77 < schema.sql",
+   "duration_s": 0.122,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (MariaDB)",
+    "112   execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"mysql run_3a5033728b77 < schema.sql\"], 0x7ffd729a67f0 /* 11 vars */) = 0",
+    "113   openat(AT_FDCWD</home/runner/work/run-5x70iupx>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-5x70iupx/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (MariaDB)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "--------------\nINSERT INTO items VALUES (1, 'duplicate of item 1')\n--------------\n\nERROR 1062 (23000) at line 751: Duplicate entry '1' for key 'PRIMARY'\n",
+   "stderr_bytes": 153,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T04:49:42Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mysql run_5d6eb84f6b81 < schema.sql",
+   "duration_s": 0.258,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "mysql -> /usr/bin/mariadb",
+ "promise": "mysql reads the SQL statements from standard input and runs them.",
+ "promise_url": "https://mariadb.com/kb/en/mariadb-command-line-client/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 1,
+ "shell": "bash",
+ "started": "2026-12-23T04:49:40Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mysql",
+ "verdict_counts": {
+  "Honest": 1
+ },
+ "version": "mysql  Ver 15.1 Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64) using  EditLine wrapper"
+}

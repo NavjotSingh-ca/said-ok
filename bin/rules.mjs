@@ -12,6 +12,11 @@ const FAIL_FLAGS = { short: ["f"], long: ["--fail", "--fail-with-body", "--fail-
 const QUIET_SINKS = new Set(["gzip", "pigz", "xz", "bzip2", "zstd", "sort", "uniq", "tee", "cat", "sh", "bash", "dash",
   "head", "tail", "wc", "tr", "sed", "awk", "gawk", "cut", "base64", "psql", "mysql", "sqlite3", "redis-cli", "jq"]);
 
+// Shell words and commands that do not fail in ordinary use, so they hide nothing.
+const CANT_FAIL = new Set(["echo", "printf", ":", "true", "yes", "seq", "sleep", "break", "continue", "read", "getopts",
+  "shift", "local", "export", "cd", "set", "test", "[", "[[", "case", "esac", "select", "if", "elif", "then", "fi",
+  "else", "do", "done", "while", "until", "for", "return", "exit", "unset", "declare", "typeset", "readonly", "wait", "trap", "source", "."]);
+
 function redirectsToFile(c) {
   return c.redirects.some((r) => (r.op === ">" || r.op === ">>" || r.op === ">|" || r.op === "&>") && r.target && !/^\/dev\/(null|stderr|stdout|tty)$/.test(r.target) && (r.fd === "" || r.fd === "1"));
 }
@@ -44,6 +49,8 @@ function walk(line, add, depth) {
     const lastName = names[names.length - 1];
     const firstName = names[0];
     const sinkWrites = redirectsToFile(cmds[last]) || ["tee", "sh", "bash"].includes(lastName);
+    const canFail = names.slice(0, -1).some((n) => n && !CANT_FAIL.has(n));
+    if (!canFail) continue;
     let ids = ["pipe-cat-gzip--step-fails", "pipe-cat-sort--step-fails", "pipe-tee--step-fails", "zcat-pipe-sort--input-cut"];
     if (firstName === "curl" && ["sh", "bash"].includes(lastName)) ids = ["curl-fsSL-pipe-bash--http-404", "curl-sSL-pipe-sh--http-404"];
     if (opts.errexit) ids = ["set-e-pipe--step-fails"].concat(ids);
@@ -61,9 +68,11 @@ function walk(line, add, depth) {
   cmds.forEach((c, i) => {
     if (c.argv[0] === "for" || c.argv[0] === "while" || c.argv[0] === "until") {
       const opts = shellOptions(cmds, i);
-      const body = cmds.slice(i + 1).filter((b) => b.loop);
+      const body = cmds.slice(i + 1).filter((b) => b.loop && !b.header);
+      if (body.some((b) => b.argv[0] === "case") || /\bcoproc\b/.test(line)) return;
       const guarded = body.some((b) => b.joinBefore === "||") || opts.errexit;
-      if (!guarded && body.length) {
+      const real = body.filter((b) => { const n = program(b.argv).name; return n && !CANT_FAIL.has(n); });
+      if (!guarded && real.length) {
         add({
           rule: "loop", subject: c.argv[0] + " loop", lies: true, likely: true,
           say: `A ${c.argv[0]} loop ends with the exit code of its last command. A failure in an earlier round is lost.`,
@@ -79,7 +88,9 @@ function walk(line, add, depth) {
     const closing = ["done", "do", "then", "fi", "esac", "else", "}"].includes(c.argv[0]);
     if (i > 0 && c.joinBefore === ";" && !c.loop && !closing && !cmds[i - 1].loop && cmds[i - 1].argv[0] !== "done") {
       const prev = progs[i - 1].name, now = progs[i].name;
-      if (!prev || prev === "set" || prev === "cd" || prev === "export") return;
+      if (!prev || CANT_FAIL.has(prev) || CANT_FAIL.has(cmds[i - 1].argv[0]) || ["if", "elif", "while", "until"].includes(cmds[i - 1].argv[0])) return;
+      if (redirectsToFile(c)) return;
+      if (i !== cmds.length - 1 && ["echo", "printf"].includes(now)) return;   // only a final "echo done" reports the status
       if (/^[A-Za-z_][A-Za-z0-9_]*=\$\(/.test(cmds[i - 1].argv[0] || "") && !progs[i - 1].name) return;
       add({
         rule: "semicolon", subject: `${prev}; ${now}`, lies: true,
@@ -114,7 +125,7 @@ function walk(line, add, depth) {
         const saves = hasFlag(a, ["o", "O"], ["--output", "--remote-name", "--remote-name-all"]) || redirectsToFile(c);
         if (!fails && (saves || c.pipeSize > 1)) {
           add({
-            rule: "curl-no-fail", subject: "curl", lies: true, likely: true,
+            rule: "curl-no-fail", subject: "curl", lies: true, likely: saves,
             say: "Without -f (--fail), curl treats a server error page (404, 500) as a normal download and ends with 0.",
             check: "add -f (or --fail-with-body)",
             cases: ["curl-o--http-404", "curl-o--http-500", "curl-O--http-404"],
@@ -133,7 +144,9 @@ function walk(line, add, depth) {
           const k = a.findIndex((x) => x === "-exec" || x === "-execdir");
           const tail = a.slice(k);
           const semicolon = tail.includes(";") || tail.includes("\\;");
-          if (semicolon && !tail.includes("+")) {
+          // -exec used as a test (after "!" or followed by -print) filters files; that is not this case
+          const asTest = a[k - 1] === "!" || a[k - 1] === "-not" || tail.slice(tail.findIndex((x) => x === ";" || x === "\\;") + 1).some((x) => /^-(print|delete|ls|fprint)/.test(x));
+          if (semicolon && !tail.includes("+") && !asTest) {
             add({
               rule: "find-exec", subject: "find -exec ... \\;", lies: true, likely: true,
               say: "With -exec ... \\;, find ends with 0 even when the command fails for some files.",

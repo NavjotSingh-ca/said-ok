@@ -1,0 +1,217 @@
+{
+ "case": "psql-stdin--bad-statement",
+ "command": "psql -q < schema.sql",
+ "cures": [
+  {
+   "caught": 1,
+   "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 60 rows, orders has 30 rows",
+      "done": true
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+     "duration_s": 0.124,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has 29 of 60 rows, orders has None of 30 rows",
+      "done": false
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+     "duration_s": 0.104,
+     "exit_agrees": true,
+     "exit_code": 3,
+     "fault_evidence": [
+      "arranged: schema.sql line 31 inserts a second row with id 1 (PostgreSQL)",
+      "149   execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q -v ON_ERROR_STOP=1 < schema.sql\"], 0x7ffe337d6b10 /* 12 vars */) = 0",
+      "150   openat(AT_FDCWD</home/runner/work/run-ktmxgu9k>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-ktmxgu9k/schema.sql>"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 31 inserts a second row with id 1 (PostgreSQL)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+     "stderr_bytes": 106,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 3,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 1,
+   "kind": "safer form",
+   "label": "add -v ON_ERROR_STOP=1",
+   "not_a_test": 0,
+   "under_fault": 1,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "9227c8e+changes",
+  "busybox": "none",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:9ddefbe24675ddb04b8b4ed701e815e5020d2292c0bdf77195b9915420ff5a3d",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 59 of 60 rows, orders has 30 of 30 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.119,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 31 inserts a second row with id 1 (PostgreSQL)",
+    "140   execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7ffc660e1bc0 /* 12 vars */) = 0",
+    "141   openat(AT_FDCWD</home/runner/work/run-wrso03pd>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-wrso03pd/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 31 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T04:47:57Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 60 rows, orders has 30 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 60 of 60 rows, orders has 29 of 30 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.127,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "psql -> /usr/share/postgresql-common/pg_wrapper",
+ "promise": "psql reads the commands from standard input and runs them.",
+ "promise_url": "https://www.postgresql.org/docs/current/app-psql.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 1,
+ "shell": "bash",
+ "started": "2026-12-23T04:47:56Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "psql",
+ "verdict_counts": {
+  "Quiet lie": 1
+ },
+ "version": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)\npg_dump (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)"
+}

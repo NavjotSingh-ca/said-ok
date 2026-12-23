@@ -38,6 +38,10 @@ def ensure_image(env, build_args):
     tag = IMAGES[env]
     if docker("image", "inspect", tag, capture_output=True).returncode != 0:
         print("building %s ..." % tag, file=sys.stderr)
+        # The Dockerfile may copy a proxy certificate; on normal machines there is none.
+        placeholder = os.path.join(ROOT, "images", env, "proxy-ca.crt")
+        if not os.path.exists(placeholder):
+            open(placeholder, "w").close()
         cmd = ["build", "-t", tag]
         for a in build_args:
             cmd += ["--build-arg", a]
