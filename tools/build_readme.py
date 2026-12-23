@@ -16,6 +16,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIES = ("Silent lie", "Quiet lie")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from build_data import shown  # noqa: E402
 
 
 def load():
@@ -67,7 +69,9 @@ def sweep_table(doc):
     d = sweep_doc()
     if not d:
         return "(the sweep has not run yet)"
-    main_lies = {(e["tool"], e["env"]) for e in doc["entries"] if e["result"] in LIES}
+    main_lies = {(e["id"], e["env"]) for e in doc["entries"] if e["result"] in LIES}
+    sys.path.insert(0, os.path.join(ROOT, "breaker"))
+    import registry  # noqa: E402  (to say which shell ran a command)
     rows = ["| Command | Said 0 when this one call failed | Also lies in the main tests |", "| --- | --- | --- |"]
     for c in d["commands"]:
         if not c["lying_points"]:
@@ -78,8 +82,12 @@ def sweep_table(doc):
                 k = "%s (%s)" % (CALL_WORDS.get(p["call"], p["call"]), p["errno"])
                 if k not in kinds:
                     kinds.append(k)
-        rows.append("| `%s` | %s | %s |" % (md(c["command"].replace("{out}", "out.txt")), ", ".join(kinds),
-                                           "yes" if (c["tool"], c["env"]) in main_lies else "no"))
+        case = registry.BY_ID.get(c["id"])
+        text = shown({"command": c["command"]})
+        if case is not None and case.shell != "bash":
+            text += "   (run by %s)" % case.shell
+        rows.append("| `%s` | %s | %s |" % (md(text), ", ".join(kinds),
+                                           "yes" if (c["id"], c["env"]) in main_lies else "no"))
     return "\n".join(rows)
 
 
@@ -105,8 +113,8 @@ def numbers(doc):
     entries = doc["entries"]
     lies = [e for e in entries if e["result"] in LIES]
     return {
-        "cases": s["cases"], "commands": s["commands"], "tools": s["tools"],
-        "runs": s["runs"], "lying_cases": s["lying_cases"], "honest_cases": s["honest_cases"],
+        "cases": "{:,}".format(s["cases"]), "commands": s["commands"], "tools": s["tools"],
+        "runs": "{:,}".format(s["runs"]), "lying_cases": s["lying_cases"], "honest_cases": s["honest_cases"],
         "lying_commands": s["lying_commands"],
         # A lying command counts as cured when, on some system where it lied, a check caught it with no false alarm.
         "lying_commands_cured": len({(e["tool"], e["command"]) for e in lies if any(c.get("works") for c in e["cures"])}),
@@ -163,8 +171,12 @@ def honest_table(doc):
     rows = ["| Command | What broke | Result |", "| --- | --- | --- |"]
     lying_keys = set(grouped(doc, True))
     for key, es in grouped(doc, False).items():
-        res = "; ".join("%s: %s in %d of %d runs" % (SYS.get(x["env"], x["env"]), x["result"].lower(),
-                                                       x["counts"].get(x["result"], 0), x["runs"]) for x in es)
+        res = "; ".join(
+            ("%s: %s in %d of %d runs" % (SYS.get(x["env"], x["env"]), x["result"].lower(),
+                                          x["counts"].get(x["result"], 0), x["runs"]))
+            if x["result"] != "Not a test" else
+            ("%s: not a test (the fault could not be made to happen there)" % SYS.get(x["env"], x["env"]))
+            for x in es)
         if key in lying_keys:
             res += " (said 0 on another system, see above)"
         rows.append("| `%s` | %s | %s |" % (md(key[0]), md(es[0]["fault_description"].rstrip(".")), res))

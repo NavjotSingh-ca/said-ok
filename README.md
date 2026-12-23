@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->80<!--/--> of <!--n:commands-->302<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->302<!--/--> commands use <!--n:tools-->175<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->7000<!--/--> runs with a fault.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->80<!--/--> of <!--n:commands-->302<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->302<!--/--> commands use <!--n:tools-->175<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->7,000<!--/--> runs with a fault.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 
@@ -569,7 +569,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `mkdir -p dest/a/b/c` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `rm -rf dest/old` | The output folder exists but is read-only for this user | Ubuntu: honest in 5 of 5 runs |
 | `sort data.txt -o sorted.txt` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
-| `touch dest/new.txt` | The output folder exists but is read-only for this user | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; Alpine: not a test in 5 of 0 runs |
+| `touch dest/new.txt` | The output folder exists but is read-only for this user | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; Alpine: not a test (the fault could not be made to happen there) |
 | `sed -i 's/fox/cat/' data.txt` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `gzip -c data.txt > dest/data.txt.gz` | The output folder exists but is read-only for this user | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -594,20 +594,20 @@ The tests above use one realistic fault each. The sweep asks a wider question: i
 | `cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
 | `set -e; cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
 | `./app > out.txt   (a Go program that prints with fmt.Printf)` | a write (ENOSPC), a write (EIO) | yes |
-| `cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
+| `cat data.txt \| gzip > data.txt.gz   (run by sh)` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
 | `find logs -name '*.log' -exec gzip {} \;` | opening a file (EACCES), a read (EIO), a write (ENOSPC), a write (EIO) | yes |
 | `make   (the recipe is: cat data.txt \| gzip > data.txt.gz)` | a write (ENOSPC), a write (EIO) | yes |
 | `node app.js > out.txt   (app.js prints with console.log)` | a write (ENOSPC), a write (EIO) | yes |
-| `pg_dump {db} \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
+| `pg_dump mydb \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
 | `x=$(cat data.txt); printf '%s\n' "$x" > copy.txt` | a read (EIO), opening a file (EACCES) | yes |
 | `cp data.txt copy.txt; echo copied` | a copy (EIO), opening a file (EACCES) | yes |
-| `perl -pe 's/fox/cat/' data.txt > out.txt` | a read (EIO), opening a file (EACCES) | yes |
+| `perl -pe 's/fox/cat/' data.txt > out.txt` | a read (EIO), opening a file (EACCES) | no |
 | `zip -qr out.txt src` | opening a file (EACCES), a read (EIO) | no |
 | `printf '...\\n' $(seq 0 4999) > out.txt` | a read (EIO) | no |
-| `mysqldump {db} \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
-| `parallel gzip ::: logs/*.log` | a write (ENOSPC), a write (EIO) | yes |
+| `mysqldump mydb \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
+| `parallel gzip ::: logs/*.log` | a write (ENOSPC), a write (EIO) | no |
 | `ruby app.rb > out.txt   (app.rb prints with puts)` | a write (ENOSPC), a write (EIO) | no |
-| `sqlite3 app.db < schema.sql` | a read (EIO) | yes |
+| `sqlite3 app.db < schema.sql` | a read (EIO) | no |
 | `while read -r f; do gzip "$f"; done < list.txt` | a read (EIO) | yes |
 <!--/table-->
 

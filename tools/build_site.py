@@ -12,6 +12,10 @@ import html
 import json
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_data import shown as shown_cmd  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/NavjotSingh-ca/said-ok"
@@ -71,7 +75,7 @@ def lie_entry(key, es):
     c = best_cure(lying)
     cure_html = ('<p class="cure"><b>Check that works:</b> %s<br><code>%s</code><br>Caught %d of %d faulty runs, '
                  'false alarms in %d of %d good runs.</p>' % (
-                     e(c["label"]), e(c["command"].replace("{out}", "out.txt").replace("{url}", "URL").replace("{db}", "mydb")),
+                     e(c["label"]), e(shown_cmd({"command": c["command"]})),
                      c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"])) if c else \
         '<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p>'
     failed = [cu for y in lying for cu in y["cures"] if not cu["works"]]
@@ -212,7 +216,7 @@ def sweep_rows():
                 if k not in kinds:
                     kinds.append(k)
         rows.append("<tr data-search=\"%s\"><td><code>%s</code></td><td>%s</td></tr>" % (
-            e(c["command"].lower()), e(c["command"].replace("{out}", "out.txt")), e(", ".join(kinds))))
+            e(shown_cmd({"command": c["command"]}).lower()), e(shown_cmd({"command": c["command"]})), e(", ".join(kinds))))
     return "\n".join(rows)
 
 
@@ -311,7 +315,7 @@ def build():
         c = best_cure([y for y in es if y["result"] in LIES])
         sy = ", ".join("%s %d/%d" % (SYS.get(y["env"], y["env"]), y["lies"], y["runs"]) for y in es if y["result"] in LIES)
         lines.append("- `%s` when %s: said 0 (%s). Check: %s" % (shown, FAULT_SHORT.get(fault, fault), sy,
-                     ("%s, `%s`" % (c["label"], c["command"].replace("{out}", "out.txt").replace("{url}", "URL").replace("{db}", "mydb"))) if c else "none found"))
+                     ("%s, `%s`" % (c["label"], shown_cmd({"command": c["command"]}))) if c else "none found"))
     lines += ["", "## Links", "",
               "- [Data, JSON](%s/blob/main/data/commands.json): one entry per command, fault and system" % REPO,
               "- [Method](%s/blob/main/METHOD.md): what each verdict means and the rules a result must pass" % REPO,
