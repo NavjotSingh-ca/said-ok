@@ -44,14 +44,22 @@ def lo_setup(ctx):
 
 
 def tess_setup(ctx):
-    # The page to read is drawn here with ImageMagick, not with the tested program.
-    import shutil
-    tool = ["convert"] if shutil.which("convert") else ["magick"]
-    subprocess.run(tool + ["-size", "1400x500", "xc:white", "-fill", "black", "-pointsize", "40",
-                    "-annotate", "+40+80", "Said OK tests commands under faults.",
-                    "-annotate", "+40+180", "The quick brown fox jumps over the lazy dog.",
-                    "-annotate", "+40+280", "Every run is repeated five times.",
-                    os.path.join(ctx.dir, "scan.png")], check=True, capture_output=True)   # ImageMagick needs a font (font-dejavu on Alpine)
+    # The page to read is drawn here with Ghostscript's own built-in fonts (no font package
+    # needed), not with the tested program.
+    ps = os.path.join(ctx.dir, "page.ps")
+    write(ps, b"""%!PS
+<< /PageSize [1400 500] >> setpagedevice
+1 setgray 0 0 1400 500 rectfill 0 setgray
+/Helvetica findfont 40 scalefont setfont
+40 420 moveto (Said OK tests commands under faults.) show
+40 320 moveto (The quick brown fox jumps over the lazy dog.) show
+40 220 moveto (Every run is repeated five times.) show
+showpage
+""")
+    r = subprocess.run(["gs", "-q", "-dSAFER", "-dBATCH", "-dNOPAUSE", "-sDEVICE=pnggray", "-r72",
+                        "-o", os.path.join(ctx.dir, "scan.png"), ps], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("gs could not draw the page: " + r.stderr[-500:])
 
 
 def all_cases():
