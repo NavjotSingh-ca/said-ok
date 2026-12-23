@@ -6,7 +6,7 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findings } from "./rules.mjs";
+import { findings, sameForm } from "./rules.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENV_NAMES = { ubuntu: "Ubuntu", debian: "Debian", alpine: "Alpine", macos: "macOS" };
@@ -33,6 +33,12 @@ function results(ids) {
     .sort((a, b) => (order[a.env] ?? 9) - (order[b.env] ?? 9));
 }
 
+const flat = (t) => t.replace(/\{\w+\}/g, "X").replace(/\s+/g, " ").trim();
+function exactCases(line) {
+  const want = flat(line);
+  return [...new Set(data().doc.entries.filter((e) => e.status === "ok" && LIES.has(e.result) && (flat(e.command) === want || flat(e.shown) === want)).map((e) => e.id))];
+}
+
 const FAULT_SHORT = {
   "dev-full": "output to /dev/full", "disk-full": "disk full", "disk-full-middle": "disk fills up",
   "read-only-dir": "read-only folder", "http-404": "server error 404", "http-500": "server error 500",
@@ -57,14 +63,21 @@ function bestCure(entries) {
 
 // The answer for one command line, as data.
 export function lookup(line) {
-  const out = { command: line, known: [], unknown: [] };
-  const words = new Set(line.split(/\s+/));
-  for (const f of findings(line)) {
+  const out = { command: line, known: [], unknown: [], other_form: [] };
+  const found = findings(line);
+  // The safety net: a line that was tested exactly as written always gets its own result.
+  const exact = exactCases(line);
+  if (exact.length && !found.some((f) => f.cases.some((id) => exact.includes(id)))) found.unshift({ rule: "exact", subject: "this exact command", lies: true, likely: false, cases: exact });
+  for (const f of found) {
     let rs = results(f.cases);
-    if (f.rule === "tested") {
-      // "openssl dgst" and "openssl base64" are different commands: prefer cases with the same subcommand.
-      const same = rs.filter((e) => { const w = (e.command || "").split(/\s+/)[1]; return w && !w.startsWith("-") && !w.startsWith("{") && words.has(w); });
-      if (same.length) rs = same;
+    if (f.rule === "tested" && f.cmd) {
+      // Only cases tested in the same form count. Otherwise say what was tested, and nothing more.
+      const fit = rs.filter((e) => sameForm(f.cmd, e));
+      if (!fit.length && rs.length) {
+        const name = f.subject.split(/\s/)[0];
+        if (!out.other_form.some((o) => o.name === name)) out.other_form.push({ name, tested: [...new Set(rs.map((e) => e.shown))].slice(0, 3) });
+      }
+      rs = fit;
     }
     if (!rs.length) continue;
     const lying = rs.filter((e) => LIES.has(e.result));
@@ -96,14 +109,17 @@ export function lookup(line) {
   }
   // When something on the line can lie, an "honest under other faults" line for the same program only confuses.
   const lyingNames = new Set(out.known.filter((k) => k.lies).flatMap((k) => k.subject.split(" | ").map((x) => x.split(/\s/)[0])));
-  out.known = out.known.filter((k) => k.lies || k.rule !== "tested" || !lyingNames.has(k.subject.split(/\s/)[0]));
+  const whole = out.known.some((k) => k.lies && ["exact", "wait", "local-subst"].includes(k.rule));
+  out.known = out.known.filter((k) => k.lies || k.rule !== "tested" || (!whole && !lyingNames.has(k.subject.split(/\s/)[0])));
   const knownNames = new Set(out.known.flatMap((k) => k.subject.split(" | ").map((x) => x.split(/\s/)[0])));
   for (const n of lyingNames) knownNames.add(n);
+  out.other_form = out.other_form.filter((o) => !knownNames.has(o.name));
+  for (const o of out.other_form) knownNames.add(o.name);
   for (const name of programsIn(line)) if (!knownNames.has(name) && !SHELL_WORDS.has(name)) out.unknown.push(name);
   return out;
 }
 
-const SHELL_WORDS = new Set(["for", "while", "until", "do", "done", "if", "then", "fi", "set", "cd", "export", "echo", "true", ":", "[", "test", "in", "else", "local"]);
+const SHELL_WORDS = new Set(["for", "while", "until", "do", "done", "if", "then", "fi", "set", "cd", "export", "echo", "true", ":", "[", "test", "in", "else", "local", "wait", "return", ".", "source", "exit"]);
 
 import { parse, program } from "./shell.mjs";
 function programsIn(line) {
@@ -138,6 +154,7 @@ export function render(ans) {
       if (k.say) lines.push(`  note: ${k.say}`);
     }
   }
+  for (const o of ans.other_form) lines.push(`${o.name}: not tested in this form. Tested: ${o.tested.join("; ")}.`);
   for (const u of ans.unknown) lines.push(`${u}: not tested.`);
   if (!lines.length) lines.push("not tested.");
   return lines.join("\n");

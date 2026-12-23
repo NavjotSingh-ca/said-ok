@@ -21,7 +21,8 @@ This file is the memory of the project. If everything else is lost, this file an
 ## Now
 
 - macOS: run again with the fixed small disk (16 MiB, Spotlight off, checked empty before each case).
-- Waiting for the owner: GitHub Pages must be switched on (Settings, Pages, Deploy from a branch, main, /docs). Tools here cannot change repository settings.
+- GitHub Pages is switched on (2026-12-23).
+- 2026-12-23: another Claude checked 40 results on a real disk and fixed the lookup. See the last part of AUDIT.md. Pull before you go on.
 
 ## Next
 

@@ -7,7 +7,7 @@ We tried to break our own work the way a careful critic would. Each point says w
 **strace.** Every traced run goes through strace, which slows each system call and stops the program at each one. A program that behaves differently when slow, or that checks for a tracer, could give another result.
 What we did: good runs and fault runs use the same trace settings, so they differ only by the fault. We also repeat some lies with no strace and no breaker code at all, in a plain container: `tools/confirm_without_strace.sh`. On 2026-12-23 it gave exit 0 for openssl dgst, Miller, xmllint, Lua, R, BusyBox awk and BusyBox grep writing to `/dev/full`, and exit 1 for GNU cat, the same as the traced runs. **Open:** only 7 commands are confirmed this way so far.
 
-**/dev/full is not a real disk.** Every write to `/dev/full` fails at once. A real full disk can accept part of a write, and some file systems (ext4 with delayed allocation, network file systems) report the error only at `close` or `fsync`. What we did: most commands are also tested on a small disk (tmpfs) that fills up part way through. **Open:** no test on ext4, XFS, NFS or a quota; tmpfs reports ENOSPC at write time, which is the easy case for a program. A program that ignores errors from `close` would pass our disk tests and could still lose data on a real disk.
+**/dev/full is not a real disk.** Every write to `/dev/full` fails at once. A real full disk can accept part of a write, and some file systems (ext4 with delayed allocation, network file systems) report the error only at `close` or `fsync`. What we did: most commands are also tested on a small disk (tmpfs) that fills up part way through. On 2026-12-23 we also repeated 40 commands on a real, nearly full ext4 disk, with a separate script and without strace (`tools/real_disk.py`, results in `data/real-disk.json`): the 10 lies lied and the 30 honest commands were honest, 5 of 5 times each. **Open:** no test on XFS, NFS or a quota; tmpfs and ext4 report ENOSPC at write time, which is the easy case for a program. A program that ignores errors from `close` would pass our disk tests and could still lose data on a real disk.
 
 **Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Windows and other kernels are not tested. macOS is tested only for the faults whose proof needs no strace (server errors, cut connections, a step that fails because its input is missing, a RAM disk that fills up), and only on GitHub's macOS machines, without a container. There the proof for a full disk is weaker: the disk was nearly full before the run and full after it, not a recorded failed call.
 
@@ -74,3 +74,14 @@ We looked at the site in a real browser on GitHub's machines (`.github/workflows
 - A lie that does not repeat on the newest release of the tool: we would mark it "fixed in version X".
 - A lie that strace causes: the plain repeat would end with an error. So far none.
 - A checker that is wrong: a good run that fails, or a damaged result that passes. Both stop a case from being published.
+
+## A second check by another Claude (2026-12-23)
+
+The Claude that looks after the owner's other projects tried to prove this project wrong, with its own scripts. It is the same model family as the builder, so this is a second look and not an independent review by a person.
+
+**The results held.** 40 of 40 commands gave the same answer on a real ext4 disk, without strace and without the breaker (`tools/real_disk.py`).
+
+**The lookup had real faults, now fixed:**
+
+- It showed results for another form of a command. `unzip a.zip` got the warning for `unzip -p`, `openssl version` got the one for `openssl dgst`, and `wget -q URL` got one about unpacking with tar. A result now counts only for the same form. Otherwise the answer is "not tested in this form", with what was tested.
+- It called one published lie honest: `gzip -c data.txt > data.txt.gz & wait` was answered with "ended with an error as it should". It also did not know some others, such as `seq ... | factor > out.txt`. A test now looks up every published lie by its own command and fails if one is missed.

@@ -191,3 +191,31 @@ test("the tool works when run through a link, as npm and npx run it", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("a result counts only for the same form of a command", () => {
+  const lies = (c) => lookup(c).known.filter((k) => k.lies).map((k) => k.rule);
+  assert.deepEqual(lies("unzip a.zip"), []);
+  assert.deepEqual(lies("unzip -p a.zip > x"), ["tested"]);
+  assert.deepEqual(lies("openssl version"), []);
+  assert.deepEqual(lies("openssl dgst -sha256 f > s"), ["tested"]);
+  assert.deepEqual(lies("sqlite3 a.db 'select 1'"), []);
+  assert.match(render(lookup("openssl version")), /not tested in this form/);
+  assert.ok(!/tar/.test(render(lookup("wget -q https://example.com/a"))));
+  assert.ok(!lies("strings a | grep x").includes("tested"));
+});
+
+test("a job in the background followed by wait is not called honest", () => {
+  const out = render(lookup("gzip -c data.txt > data.txt.gz & wait"));
+  assert.match(out, /can say OK when it failed/);
+  assert.ok(!/as it should/.test(out));
+  assert.ok(!lookup("gzip -c a > b & wait $!").known.some((k) => k.rule === "wait"));
+});
+
+test("every published lie is found when its own command is looked up", () => {
+  const missed = new Set();
+  for (const e of data().doc.entries) {
+    if (e.status !== "ok" || !/lie/.test(e.result)) continue;
+    if (!lookup(e.command).known.some((k) => k.lies)) missed.add(e.command);
+  }
+  assert.deepEqual([...missed], []);
+});

@@ -22,6 +22,44 @@ function redirectsToFile(c) {
   return c.redirects.some((r) => (r.op === ">" || r.op === ">>" || r.op === ">|" || r.op === "&>") && r.target && !/^\/dev\/(null|stderr|stdout|tty)$/.test(r.target) && (r.fd === "" || r.fd === "1"));
 }
 
+// The part of a command that makes it a different job: "openssl dgst" and "openssl version",
+// "unzip -p" and "unzip", "tar -c" and "tar -x". A result for one says nothing about the other.
+const SUBCOMMANDS = new Set(["openssl", "git", "npm", "pnpm", "yarn", "pip", "pip3", "cargo", "go", "uv", "7z", "apt", "apt-get"]);
+
+function modeOf(name, args) {
+  if (SUBCOMMANDS.has(name)) {
+    for (let i = 0; i < args.length; i++) {
+      if (name === "git" && (args[i] === "-C" || args[i] === "-c")) { i++; continue; }
+      if (!args[i].startsWith("-")) return args[i];
+    }
+    return "";
+  }
+  if (name === "sqlite3") return args.some((x) => /^\.dump/.test(x)) ? "dump" : "";
+  if (name === "unzip") return hasFlag(args, ["p"], []) ? "p" : "";
+  if (name === "tar") {
+    const first = args[0] || "";
+    const letters = args.filter((x) => /^-[A-Za-z]/.test(x)).join("") + (/^[a-zA-Z]+$/.test(first) ? first : "") + args.filter((x) => x.startsWith("--")).map((x) => ({ "--create": "c", "--extract": "x", "--get": "x", "--list": "t" })[x] || "").join("");
+    return ["c", "x", "t"].find((m) => letters.includes(m)) || "";
+  }
+  return null;
+}
+
+const OUTPUT_FAULTS = new Set(["dev-full", "disk-full", "disk-full-middle", "file-size-limit", "read-only-dir"]);
+
+/** Was this case tested in the same form as command c? If not, its result must not be shown for c. */
+export function sameForm(c, entry) {
+  const tested = parse(entry.command || "");
+  const mine = program(c.argv);
+  const same = tested.filter((t) => program(t.argv).name.replace(/[\d.]+$/, "") === mine.name.replace(/[\d.]+$/, ""));
+  const t = same[0] || tested[tested.length - 1];
+  if (!t) return true;
+  if (tested.length > 1 && t.pipeSize > 1 && c.pipeSize < 2) return false;
+  // Tested while writing its output into a file: that says nothing when the output goes to the screen or a pipe.
+  if (OUTPUT_FAULTS.has(entry.fault) && redirectsToFile(t) && !redirectsToFile(c)) return false;
+  const mode = modeOf(mine.name, mine.args);
+  return mode === null || !same.length || mode === modeOf(mine.name, program(t.argv).args);
+}
+
 export function findings(line) {
   const out = [];
   const seen = new Set();
@@ -118,10 +156,34 @@ function walk(line, add, depth) {
     }
   });
 
+  // ---- `a & wait`: wait without a job number always ends with 0
+  cmds.forEach((c, i) => {
+    if (c.argv[0] !== "wait" || c.argv.length > 1) return;
+    const started = cmds.slice(0, i).map((x, k) => ({ name: progs[k].name, bg: cmds[k + 1] && cmds[k + 1].joinBefore === "&" })).filter((x) => x.bg && x.name && !CANT_FAIL.has(x.name));
+    if (started.length) add({
+      rule: "wait", subject: `${started.map((x) => x.name).join(", ")} & wait`, lies: true, likely: false,
+      say: "wait without a process id always ends with 0, also when the background job failed.",
+      check: "wait for each job by its process id: wait $!",
+      cases: ["background-wait--step-fails"],
+    });
+  });
+
+  // ---- local x=$(cmd): the status is local's, not cmd's
+  cmds.forEach((c) => {
+    if (["local", "declare", "typeset", "export", "readonly"].includes(c.argv[0]) && c.argv.some((x) => /^[A-Za-z_][A-Za-z0-9_]*=.*\$\(/.test(x))) add({
+      rule: "local-subst", subject: `${c.argv[0]} x=$( )`, lies: true, likely: false,
+      say: `${c.argv[0]} x=$(cmd) ends with the exit code of ${c.argv[0]}, so a failure of cmd is hidden.`,
+      check: "declare first, then assign on its own line",
+      cases: ["local-assignment--step-fails"],
+    });
+  });
+
   // ---- single programs
+  const addAny = add;
   cmds.forEach((c, i) => {
     const p = progs[i];
     const a = p.args;
+    const add = (f) => addAny({ ...f, cmd: c });
     switch (p.name) {
       case "curl": {
         const fails = hasFlag(a, FAIL_FLAGS.short, FAIL_FLAGS.long);
@@ -163,7 +225,7 @@ function walk(line, add, depth) {
         add({ rule: "tested", subject: "xargs", lies: false, cases: ["xargs-gzip--step-fails"] });
         break;
       case "parallel":
-        add({ rule: "tested", subject: "parallel", lies: false, cases: ["parallel-gzip--step-fails"] });
+        add({ rule: "tested", subject: "parallel", lies: false, cases: ["parallel-gzip--step-fails", "parallel-k--dev-full", "parallel-k--disk-full-middle"] });
         break;
       case "make":
         add({
@@ -232,6 +294,10 @@ function walk(line, add, depth) {
         } else add({ rule: "tested", subject: "mysql", lies: false, cases: ["mysql--bad-statement"] });
         break;
       case "sqlite3":
+        if (!redirectsToFile(c) && !c.redirects.some((r) => r.op === "<") && !a.some((x) => /^\.dump/.test(x))) {
+          add({ rule: "tested", subject: "sqlite3", lies: false, cases: SIMPLE.sqlite3 || [] });
+          break;
+        }
         add({
           rule: "sqlite3", subject: "sqlite3", lies: true, likely: false,
           say: "If the database file does not exist, sqlite3 creates a new empty one and says OK. And when the disk fills while writing a dump, it says nothing and ends with 0.",
@@ -359,6 +425,7 @@ const SIMPLE = {
   bzip2: ["bzip2-c--dev-full", "bzip2-c--disk-full-middle"],
   pigz: ["pigz-c--dev-full", "pigz-c--disk-full-middle"],
   unzip: ["unzip--disk-full-middle", "unzip--input-cut", "unzip--input-byte-changed"],
+  factor: ["factor--dev-full", "factor--disk-full-middle"],
   zip: ["zip-r--disk-full-middle"],
   "7z": ["7z-x--disk-full-middle"],
   aria2c: ["aria2c--http-404", "aria2c--http-cut"],
@@ -388,6 +455,7 @@ export const ALL_CASE_IDS = () => {
     "pg_dump-f--disk-full-middle", "mysqldump--disk-full-middle", "pip-install--http-404", "pip-install--http-500",
     "pip-install--http-cut", "npm-install--http-404", "npm-install--http-500", "npm-install--http-cut", "pytest--tests-not-found",
     "jest--tests-not-found", "vitest-run--tests-not-found", "mocha--tests-not-found", "node-test--tests-not-found",
-    "pg_dump-pipe-gzip--step-fails", "mysqldump-pipe-gzip--step-fails"]) ids.add(id);
+    "pg_dump-pipe-gzip--step-fails", "mysqldump-pipe-gzip--step-fails",
+    "background-wait--step-fails", "local-assignment--step-fails", "parallel-k--dev-full", "parallel-k--disk-full-middle"]) ids.add(id);
   return [...ids];
 };
