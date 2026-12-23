@@ -109,13 +109,27 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         core.remove_run_dir(ctx.dir, WORKROOT)
 
 
+
+def tool_version(case):
+    """The tool's own version line. macOS's own tools have no version option and print their
+    usage; then say so, with the system version, and where the program is."""
+    import re
+    import platform
+    v = core.sh("{ %s; } 2>&1" % case.version)
+    if platform.system() == "Darwin" and re.search(r"illegal option|unrecognized option|invalid option|^usage:", v, re.I | re.M):
+        prog = (case.programs() or [""])[0]
+        path = core.sh("command -v %s" % prog).strip() if prog else ""
+        return "macOS %s's own %s (%s), which has no version option" % (platform.mac_ver()[0], prog, path)
+    return v
+
+
 def run_case(case, server, repeats=None):
     n = repeats or case.repeats
     record = {
         "case": case.id, "tool": case.tool, "family": case.family,
         "command": case.command, "out": case.out, "label": case.label, "promise": case.promise, "promise_url": case.promise_url,
         "fault": case.fault.describe(), "repeats": n, "time_limit_s": case.time_limit,
-        "version": core.sh("{ %s; } 2>&1" % case.version), "notes": case.notes,
+        "version": tool_version(case), "notes": case.notes,
         "programs": core.sh("for p in %s; do printf '%%s -> %%s\\n' \"$p\" \"$(readlink -f \"$(command -v $p)\")\"; done" % " ".join(case.programs())),
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "status": "ok", "problems": [],

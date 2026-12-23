@@ -25,15 +25,16 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-      - name: A small disk (RAM disk, 16 MiB, FAT)
+      - name: A small disk (RAM disk, 32 MiB, APFS, the file system macOS itself uses)
         run: |
           set -eu
-          dev="$(hdiutil attach -nomount ram://32768 | awk '{print $1}')"
-          # FAT, not HFS+: on a small HFS+ disk, once a file had filled it, new files could not be
-          # created even after that file was deleted, so every full-disk case broke (runs 51269710252
-          # and 51377277911). FAT has no such catalog to grow.
-          diskutil erasevolume MS-DOS SAIDOK "$dev"
-          df -h /Volumes/SAIDOK
+          dev="$(hdiutil attach -nomount ram://65536 | awk '{print $1}')"
+          # APFS. On a FAT disk (run 51433920081) some writes failed only when the file was closed,
+          # which may not happen on the disks Macs really use; so those results were not published.
+          # The earlier HFS+ failures were our own disk filler's fault, fixed since.
+          diskutil erasevolume APFS SAIDOK "$dev"
+          sudo mdutil -i off /Volumes/SAIDOK || true
+          df -k /Volumes/SAIDOK
           ls -la /Volumes/SAIDOK
       - name: Run the cases
         env:

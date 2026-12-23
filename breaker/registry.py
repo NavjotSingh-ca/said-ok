@@ -45,7 +45,12 @@ CAT_CURE_FOR = ["comm--disk-full-middle", "factor--dev-full", "factor--disk-full
                 "awk-NR--dev-full", "awk-NR--disk-full-middle", "grep-l--dev-full", "grep-l--disk-full",
                 "grep-n--dev-full", "grep-n--disk-full-middle", "hexdump-C--dev-full", "hexdump-C--disk-full-middle",
                 "id--dev-full", "id--disk-full", "ls-R--dev-full", "ls-R--disk-full",
-                "uname-a--dev-full", "uname-a--disk-full", "wc-w--dev-full", "wc-w--disk-full"]
+                "uname-a--dev-full", "uname-a--disk-full", "wc-w--dev-full", "wc-w--disk-full",
+                # macOS's own tools that said 0 on a full disk (FAT run, not published)
+                "column-t--disk-full-middle", "fmt--disk-full-middle", "printenv--disk-full-middle",
+                "rev--disk-full-middle", "seq--disk-full-middle", "tail--disk-full-middle",
+                "tail-c--disk-full-middle", "tail-n-plus--disk-full-middle",
+                "md5sum-many--disk-full-middle", "sha256sum-many--disk-full-middle"]
 for _i in CAT_CURE_FOR:
     _c = BY_ID[_i]
     if not _c.cures and _c.command.endswith(" > {out}"):
