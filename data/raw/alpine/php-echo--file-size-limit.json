@@ -1,0 +1,402 @@
+{
+ "case": "php-echo--file-size-limit",
+ "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "2b4d605",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:c4bdbfa9cac1633e66924522309bca7c51041f8f781553a1658a5b43322ff1d6",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "A file size limit of 16 KiB is set (ulimit -f 16), smaller than the output.",
+  "id": "file-size-limit"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.129,
+   "exit_agrees": true,
+   "exit_code": 153,
+   "fault_evidence": [
+    "4405  write(1</home/runner/work/run-mohsd4w4/out.txt>, \"jumps over the lazy dog\\n\", 24) = -1 EFBIG (File too large)",
+    "4405  +++ killed by SIGXFSZ (core dumped) +++"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "bash: line 1:  4405 File size limit exceeded(core dumped) php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt\n",
+   "stderr_bytes": 178,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 153,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.135,
+   "exit_agrees": true,
+   "exit_code": 153,
+   "fault_evidence": [
+    "4410  write(1</home/runner/work/run-vxlrcrdy/out.txt>, \"jumps over the lazy dog\\n\", 24) = -1 EFBIG (File too large)",
+    "4410  +++ killed by SIGXFSZ (core dumped) +++"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "bash: line 1:  4410 File size limit exceeded(core dumped) php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt\n",
+   "stderr_bytes": 178,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 153,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.135,
+   "exit_agrees": true,
+   "exit_code": 153,
+   "fault_evidence": [
+    "4415  write(1</home/runner/work/run-gwgt1sji/out.txt>, \"jumps over the lazy dog\\n\", 24) = -1 EFBIG (File too large)",
+    "4415  +++ killed by SIGXFSZ (core dumped) +++"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "bash: line 1:  4415 File size limit exceeded(core dumped) php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt\n",
+   "stderr_bytes": 178,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 153,
+   "strace_gz_b64": "H4sIAPj3K2sC/8WcfW/ayBaH/7+fYoR2tdAE43P8Spv0qktIblRuWJFU7d62QsQeEm8NZm2TpGn73dcmLtjhpQ0X+KXa4MDMOTPH4wd7pGd1nXQh5J10bmS5VLv0hrXLXnRd2hfvS9lBqeqkv8e+N/BiUe0LMl+I0fVIVEPxWz8IRfkXTxwK9YVIXg+EoaqTw729ihiF3jDulz+UfG8oS4qifNwX6p3V7/fp0nDJ7aui9kzY4qYXRuJZrZKG+Zc+GVIwksNkQDJ2ar5bHYwjv3pnm11TV0a9OB1Wu9s5ap+1/vza7rZedU6ax6etZnLcaLWb75qNNFSVRPOs3Ty7EOWzQERj51r0PV+KZMiuF0onDsLPlWI637tM/wtlz02HrESBYm8r1zgKa37g9PzdZ103n3awtL/CL7NEjh9Esry66YIznbUcOuMwktFt2tLcWel3l3XdfMV6FvorxqrSP266oPSuvKnF8edsHG87Seaz9tnvrXbjdX5A02m/O23PZp109pzJvHuuG8oo+j7rKO7F5ZKSRP0Sxd1B4MrD8+7p8dFp52vyen5yevRVtVR1P2nYjbx7eairdXNfJJT4lh/jQ5jcKYtykHqAiakahlt31Keel7nQ24i8leFuOubGB5mLVzj7neZJctYNY3bWLcPUbH3+vPd7jpOspl7M5VcX3eOjxtujg9p1MJC1cDwcyrB2G4Sf0uPq1e1VTNFf3svkWyqf+F23/XpfJJ2brxqN5vn5ZqN3VkTPfXmNelF06/7sJT7rMXdJ5z6qiPzP40tlS1dc8o1fXByWsZkLbsOBtzHYWcgfLGZbq+umbm9sNReTb2FBFxMsXdPG9zUdjGMlvosn6/ltJ1vPjU7z1UXyetF5c9bIr+/kFJimma3tlYOpZYFfZtmmy/7neuUHOr2ZLc7tfenhtVQN099PuHEVv6qmK+JrKf4ee84ncRkGt0ORu53VqGdZrLlycjtLNHc/a+z2ftZ4fFN1N/A5/f7nbeWZu6HaTcZ1chXvjqZ9FdKU+tzqW95ywbnNGo6cUHLVTtuqO6v3zpKuma5Yy3x3hVhRVxV+vvHy2t+nrWhnVd9BuicnKhbvoaOiZY9nS0qca1URS4srXS/e7areTcZ1chXrN+2b/LP0VZV+1HL5Su6FV8GQd7ucd5VzvWzFQuZ6r6p3vtnyYvv3g17axthZqXeTcZ1cxfpN+yp2ts2wpNDFhstLvcWdFgOyv2Psan/HeOL+zqObzrQcsTeQxdEs2udZvxD+Dx8dnR6bbLpPfBpbGHobkbcy3CVPj62z18nTo2XNnh7p8TbI4kC2tu6D6Hy8RXsFxUgL9giKYdYN8fDAumBq6WNuJbezYSx6Fv+/ipC7YLNwVcf3FG/oLblW1yTCZM8mHev2UuTmsOXx/yD89y2qfPM5bs23qBQ2sRaldoJhX/nxDlpylKy8ZuOi3flzbjwPMVYMJ2tQEUuGMwoDpxZJv18b9EbR6jJM2qa9J23nkj76uPJ4Iy9pext6sSzTz+5+7IuHfQp18jO3U9EP7sRf48EoEsGNDCcf+737z8INrj6kADAmOzSGuYHkhEzOyOQaMrmOTG4gk5vI5BYyuY1MXgcmJyThCEk4QhKOkIQjJOEISThCEo6QhCMk4QhJOEYSjpGEYyThGEk4RhKOkYRjJOEYSThGEo6RhNOQhNOQhNOQhNOQhNOQhNOQhNOQhNOQhNOQhNOQhNORhNORhNORhNORhNORhNORhNORhNORhNORhNORhDOQhDOQhDOQhDOQhDOQhDOQhDOQhDOQhDOQhDOQhDORhDORhDORhDORhDORhDORhDORhDORhDORhDORhLOQhLOQhLOQhLOQhLOQhLOQhLOQhLOQhLOQhLOQhLORhLORhLORhLORhLORhLORhLORhLORhLORhLORhKsjCVdHEq6OJFwdSbg6knB1JOHqSMLVkYSrIwlXBxKOkE4DIZ0GQjoNhHQaCOk0ENJpIKTTQEingZBOAyGdBkI6DYR0GgjpNBDSaSCk00BIp4GQTgMhnQZCOg2EdBoI6TQQ0mkgpNNASKeBkE4DIZ0GQjoNhHQaCOk0ENJpIKTTQEingZBOAyGdBkI6DYR0GgjpNBDSaSCk00BIp4GQTgMhnQZCOg2EdBoI6TQQ0mkgpNNASKeBkE4DIZ0GQjoNhHQaCOk0ENJpIKTTQEingZBOAyGdBkI6DYR0GgjpNBDSaSCk00BIp4GQTgMhnQZCOg2EdBoI6TQQ0mkgpNNASKeBkE4DIZ0GQjoNhHQaCOk0ENJpIKTTQEingZBOAyGdBkI6DYR0GgjpNBDSaSCk00BIp4GQTgMhnQZCOg2EdBoI6TQQ0mkgpNNASKeBkE4DIZ0GQjoNhHQaGOk0MNJpYKTTwEingZFOAyOdBkY6DYx0GhjpNDDSaWCk08BIp4GRTgMjnQZGOg2MdBoY6TQw0mlgpNPASKeBkU4DI50GRjoNjHQaGOk0MNJpYKTTwEingZFOAyOdBkY6DYx0GhjpNDDSaWCk08BIp4GRTgMjnQZGOg2MdBoY6TQw0mlgpNPASKeBkU4DI50GRjoNjHQaGOk0MNJpYKTTwEingZFOAyOdBkY6DYx0GhjpNDDSaWCk08BIp4GRTgMjnQZGOg2MdBoY6TQw0mlgpNPASKeBkU4DI50GRjoNjHQaGOk0MNJpYKTTwEingZFOAyOdBkY6DYx0GhjpNDDSaWCk08BIp4GRTgMjnQZGOg2MdBoY6TQw0mlgpNPASKeB13YaNF47+argrKfBqySax7+fnojysedLEQdB0iq8kpUsZ7VaFeenJ++Oz/8nvkReN/KuhsFh9s6+SN5xAlcmb3TfnDc7kzdGnnuYdp78MU7+UL+lYbKAe3t74pPn+9IVl5+noctOEErhJsOVbiVtk7bWsynflPlg5I3k8/fJm2R8TGb2/osX3HQve5E8LCW/r5+LSZ3puUhmln7ky+Eh6d/2xazh2ZtWa/ah+u1jUoO0BKQ/IZlIZ5HLYfxUCuMJGUr5APngpcLcZsPfSOzJ2Y+8+2SReAMvFvLOkdKVbq4H69OcrG8i6bJqqRuZUXFJFZfFWqd+earR9UhUQ/FbPwhF+RcvncILkbweCCO58tPDvb2KGIXeMO6XPzwg4VfVdKdAKCmKkhsg1WcjpPpGhji55Jcvnuwyb/yndVS8zNN3Zpd5o3XUPXrz3z+aR4uvdEqmO/kjinvxOCpwYhx7A3n4/eP0mETtmVAVlUQkntWmkEiGI++8uHsVBuNRmQytIuZ/DsW/s7YpUNL2CVBuvfhapP8fpRQg/wCrkkOf1a8AAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.126,
+   "exit_agrees": true,
+   "exit_code": 153,
+   "fault_evidence": [
+    "4420  write(1</home/runner/work/run-c78kg8l3/out.txt>, \"jumps over the lazy dog\\n\", 24) = -1 EFBIG (File too large)",
+    "4420  +++ killed by SIGXFSZ (core dumped) +++"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "bash: line 1:  4420 File size limit exceeded(core dumped) php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt\n",
+   "stderr_bytes": 178,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 153,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 16384 bytes, expected 280000 (sha256 ff8e58b64486b850, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "ulimit -f 16; php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.127,
+   "exit_agrees": true,
+   "exit_code": 153,
+   "fault_evidence": [
+    "4425  write(1</home/runner/work/run-88qumv32/out.txt>, \"jumps over the lazy dog\\n\", 24) = -1 EFBIG (File too large)",
+    "4425  +++ killed by SIGXFSZ (core dumped) +++"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "bash: line 1:  4425 File size limit exceeded(core dumped) php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt\n",
+   "stderr_bytes": 178,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 153,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T16:34:00Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.352,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.344,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.307,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.341,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "php -r 'for ($i = 0; $i < 5000; $i++) printf(\"line %06d the quick brown fox jumps over the lazy dog\\n\", $i);' > out.txt",
+   "duration_s": 0.333,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "php app.php > out.txt   (app.php prints with printf)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "php -> /usr/bin/php83",
+ "promise": "printf writes each line to standard output.",
+ "promise_url": "https://www.php.net/manual/en/function.printf.php",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T16:33:58Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "php",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "PHP 8.3.36 (cli) (built: Oct 22 2026 08:02:29) (NTS)"
+}

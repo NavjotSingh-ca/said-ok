@@ -1,0 +1,427 @@
+{
+ "case": "python3-json-dump--disk-full-middle",
+ "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('{out}', 'w'))\"",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:4d669c7c0ce089a826c9c3430af60a73e6e9c90cb82cea0afd87bc2cc0ceec50",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/4204110be36e/out.json holds 8192 bytes, expected 102791 (sha256 9d87943564747be9, expected 98e7a8c1535e8fc4)",
+    "done": false
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('/small/4204110be36e/out.json', 'w'))\"",
+   "duration_s": 0.073,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4585  write(3</small/4204110be36e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4585  write(3</small/4204110be36e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4585  write(3</small/4204110be36e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 203,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/8f49686fc63e/out.json holds 8192 bytes, expected 102791 (sha256 9d87943564747be9, expected 98e7a8c1535e8fc4)",
+    "done": false
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('/small/8f49686fc63e/out.json', 'w'))\"",
+   "duration_s": 0.07,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4589  write(3</small/8f49686fc63e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4589  write(3</small/8f49686fc63e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4589  write(3</small/8f49686fc63e/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 203,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/bcd3796504d5/out.json holds 8192 bytes, expected 102791 (sha256 9d87943564747be9, expected 98e7a8c1535e8fc4)",
+    "done": false
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('/small/bcd3796504d5/out.json', 'w'))\"",
+   "duration_s": 0.07,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4593  write(3</small/bcd3796504d5/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4593  write(3</small/bcd3796504d5/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4593  write(3</small/bcd3796504d5/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 203,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/8f4e0241f381/out.json holds 8192 bytes, expected 102791 (sha256 9d87943564747be9, expected 98e7a8c1535e8fc4)",
+    "done": false
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('/small/8f4e0241f381/out.json', 'w'))\"",
+   "duration_s": 0.07,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4597  write(3</small/8f4e0241f381/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4597  write(3</small/8f4e0241f381/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4597  write(3</small/8f4e0241f381/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 203,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/517f26404cf8/out.json holds 8192 bytes, expected 102791 (sha256 9d87943564747be9, expected 98e7a8c1535e8fc4)",
+    "done": false
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('/small/517f26404cf8/out.json', 'w'))\"",
+   "duration_s": 0.072,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "4601  write(3</small/517f26404cf8/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4601  write(3</small/517f26404cf8/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)",
+    "4601  write(3</small/517f26404cf8/out.json>, \" \", 1) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/usr/lib/python3.12/json/__init__.py\", line 180, in dump\n    fp.write(chunk)\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 203,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:23:25Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.json holds the expected 102791 bytes (sha256 98e7a8c1535e8fc4)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.json holds 51395 bytes, expected 102791 (sha256 7d7d6f7278923ec5, expected 98e7a8c1535e8fc4)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('out.json', 'w'))\"",
+   "duration_s": 0.077,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.json holds the expected 102791 bytes (sha256 98e7a8c1535e8fc4)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.json holds 51395 bytes, expected 102791 (sha256 7d7d6f7278923ec5, expected 98e7a8c1535e8fc4)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('out.json', 'w'))\"",
+   "duration_s": 0.086,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.json holds the expected 102791 bytes (sha256 98e7a8c1535e8fc4)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.json holds 51395 bytes, expected 102791 (sha256 7d7d6f7278923ec5, expected 98e7a8c1535e8fc4)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('out.json', 'w'))\"",
+   "duration_s": 0.094,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.json holds the expected 102791 bytes (sha256 98e7a8c1535e8fc4)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.json holds 51395 bytes, expected 102791 (sha256 7d7d6f7278923ec5, expected 98e7a8c1535e8fc4)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('out.json', 'w'))\"",
+   "duration_s": 0.113,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.json holds the expected 102791 bytes (sha256 98e7a8c1535e8fc4)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.json holds 51395 bytes, expected 102791 (sha256 7d7d6f7278923ec5, expected 98e7a8c1535e8fc4)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import json; json.dump({'items': [{'id': i, 'name': 'item %d' % i} for i in range(3000)]}, open('out.json', 'w'))\"",
+   "duration_s": 0.077,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "python3 app.py   (app.py saves out.json with json.dump(value, open(path, 'w')))",
+ "notes": "",
+ "out": "out.json",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.12",
+ "promise": "json.dump writes the value to the file.",
+ "promise_url": "https://docs.python.org/3/library/json.html#json.dump",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:23:24Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "Python 3.12.16"
+}

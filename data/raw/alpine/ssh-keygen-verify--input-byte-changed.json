@@ -1,0 +1,459 @@
+{
+ "case": "ssh-keygen-verify--input-byte-changed",
+ "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:469caa549e13895b83f1c69d2d404fb91949380dd5f27c3a0af2a32ccf6bfeef",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "security",
+ "fault": {
+  "description": "One byte in the middle of the input file release.tar is changed.",
+  "id": "input-byte-changed"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 255,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "8009  open(\"release.tar\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-8ct8ea75/release.tar>",
+    "8009  close(3</home/runner/work/run-8ct8ea75/release.tar>) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Signature verification failed: incorrect signature\r\n",
+   "stderr_bytes": 52,
+   "stdout": "Could not verify signature.\n",
+   "stdout_bytes": 28,
+   "strace_exit": 255,
+   "strace_gz_b64": "H4sIACBpK2sC/71XbW/aOhT+fn+FlU+wktcSCFPpvb2QdmgIJKi0Vt0UmcQp1kISxQ6Uu/a/X9sECBDY1gFFDXF8zvMc57xiaZoFAHpB7hSVJHWEQ3UEyViqgCcpu5Fkl18JGcvf0fwZhUB+BFOUYH8OZB/AIIhmyHMIfg5RQoDcARQR+g96gZM4QAoOpzDAHpAURflWAdpL3ff9qsc+NVMD6gdggSlkeh/UMmgC7S9LWBTFKGT2IOqqgSdPUhLIL1bNqVWVGFJuVd8ZtPu97uNr3+neDO7s207XZvetbt9+sFscStaB3evbvXtQ6kWApO4Y+DhAIEqAhxPk0iiZlzfpAjzi/wmCXoBDpJBIsU7FlZJEDSIXBudnfS/f5dVefcW4zojcICKodFi0wNOZZOimCUFkxiVrZ3v152N9L9/m+9zQV8xDr35btODVe2iqUjrP7PgyYMy9fu/fbr/1OW/Q6tgPnf761EwZu+Lc0PMSRMjy1IRCWpIUhvqDUGcSeag5dDq37c7glX0P7zrtV62uaRUmyGrHf6hZ1Rq1CmBV4i1v4wIm5zKSq1GLYlLTERw16trv+mUH+hTIJzH32JhHNzKHt+H9gX3HvG6aa6/XzdqlVd31uw9dl0UTpEbp5t65bbe+tK/UcTRBapKGrNGosyj5zu9ly6UWgnXzmjWpPPGD0/9cAUzZvmm17OHwuOiDA+i55hVDQmber6b4WmMnpXNbZZD/206VE2Xcuv1vxohVO07enQb/hKbvIP8k0KuWbtZrRwv0QhNOEPKFPHuDv7EM/gQFCBKkUJjsCf4s5A9aoOZgrjP8VUb8umbevNWoW3iwJ2ljKcmP/LoYdsXa59etkVdsdPi1aPAVuwKMR5VYCY2cgQoDkrLZeGRZdaOqj3wxG+v6znDcOO9w3Nie0NxkHtOIjxOXp2Lamc/Oxfk+ts2BK6e9E7J7xAp8y2eyMA2C/FC2nTpLmR2a1cZmpwDFIURIoPIl+1bc0D+crgUKO/RFMuW99H/UIRu/0SGLapPIvOPUJw71/holtPNxMEswRSXjKsYx+vhkNnSz+o0X5CGrOZCmCVr8BMcupDgKWXVn8e19BDh0o4RHOCBLwa/JV15+TIPDm0Yef1rScwSXnODpB46mDhtyUFNqRWnggTCiy5/7K0w+ZHC5AIVNo/7Gmt9aS7AtN/U3VtcEs2GtKjCmznMSpXFJ1rcjNHPY35nsxcWFkEcemGE6BoZp8mdZS5NlGQw7d61P3TbrvljU46iZPWGdFzsu78etbtuxHzr39uJZjL0mRxeLlC10TQxFTJ9195Q0DdG22R7FE9Rcbon7N86ZsefOwTTK+89h7T/H/8Qp2kN/EQAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 255,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "8014  open(\"release.tar\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-n7c0wgie/release.tar>",
+    "8014  close(3</home/runner/work/run-n7c0wgie/release.tar>) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Signature verification failed: incorrect signature\r\n",
+   "stderr_bytes": 52,
+   "stdout": "Could not verify signature.\n",
+   "stdout_bytes": 28,
+   "strace_exit": 255,
+   "strace_gz_b64": "H4sIACBpK2sC/71X7W7iOBT9v09h5RdMyScE2FHpbhfSLhoEElSaVp1RFBynWBOSyHag7LTvvrYbIEBgZjoAEiGO7z3nOveTpmFWAUDPCM5QSdHHONLHHp0oFfCoZDeKCsWV0on6DS2eUATUBzBDBAcLoAbAC8N4jnyX4qcIEQrULmCIsr/RszdNQqThaOaF2AeKpmlfK8B4bgQBGsMANcaBAfQPoAlmHtf7oJdBCxh/NKVFcYIibg9iUA99dZrSUH1u1t16TUs8JqwauMPOoN97eBm4vevhrXPT7Tn8vt0bOPdOW0CpJnD6A6d/B0r9GNAUTkCAQwRiAnxMEGQxWZQ36UI8Fl+CPD/EEdJorDVPxZVSoocx9MLzs76Xr3q5V1+zrjIiGMYUlQ6LFng6k4xgSiiicyFZP9urPx/re/k23+eGvmYfevXbogWv3kcznbFFZsfnIWfuD/r/9AbtT3mDVse+7w7Wp+bKGMpze75PEKXLU1PmsZKicdTvlLnT2Eetkdu96XSHL/x3dNvtvBgNw6hwQV47/kOtmvFnvQJ4lXjN2/gGk3MZzdUoWUwCw4O2aVrGr/plB/oUyCcx99iYRzcyh7fh/aFzy71u22uvN+x6tVnb9XvgQcijyWNW6frOvem0P3cu9Uk8RTpJI95o9HlMvol7NWpAY/6E0RVvUnnie3fwqQK4snPdbjuj0XHRhwfQc80r8Sid+z+b4muNnZTObZVB/rOdKifKuHX734wRwzxO3p0G/4Sm7yD/INBrTdNu1I8W6IUmnCDkC3n2Bn9tGfwEhcijSGMe2RP8WcgftEDPwVxl+KuM+HnNvHmrUbfwYI/KxlJRH8T1bdiV60Bct0ZeudEV16LBV+5KMBFVciU1cgZqHEjJZmMbQR4mtWw2Ns2d4bh23uG4tj2hQbJIWCzGieqpmHbms3Nxvo9tc+DKae+E7B6xAt+KmSxKwzA/lG2nzlJmh2a1sdkpQHEIURrqYsl/NRgFh9O1QGGHvkimvJf+tzpk7Rc6ZFFtkpl3nPokoN5fo6R2Pg7mBDNUsi4TnKCPj3WDt+qvoiCPeM3xWErQ219wDD2G44hXdx7f/keAIxgTEeGALgW/kC+i/NiWgLetPP6sZOYIbEHw+B3HM5cPOailtOM09EEUs+Xf/RWmGDKEXIiiltV45c1vrSXZlpvmK69rktlqriowZu4TidOkpJrbEZo57K9M9uLiQsojH8wxmwDLtsWzrKWpqgpG3dv2v70O775Y1uO4lT3hnRe7UPTjdq/jOvfdO+ftWYL9lkCXi5QvTEMORVyfd/eUtizZtvkew1PUWm7J+1fBmbHnzsE1yvvPUd1/jv8B+HgCQX8RAAA=",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 255,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "8019  open(\"release.tar\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-0y0rsxvu/release.tar>",
+    "8019  close(3</home/runner/work/run-0y0rsxvu/release.tar>) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Signature verification failed: incorrect signature\r\n",
+   "stderr_bytes": 52,
+   "stdout": "Could not verify signature.\n",
+   "stdout_bytes": 28,
+   "strace_exit": 255,
+   "strace_gz_b64": "H4sIACBpK2sC/71Xa2/aPBT+vl9h5ROs5EYbCFPp+3aQdmgIJKi0Vt0UhcQp1kKMbIfL1v732W6AAIFtHYBEiONznuc454ptmDYAcAb9CSwo+gDF+sCjQ6UEHpX0RlF9caV0qH6H8ycYA/UBTCBB4RyoIfCiCE9h4FL0FENCgdoCDFL2P5x5o3EENRRPvAgFQNE07VsJGLNqGAaw6tdszzaA/h7YYOJxvfd6EdSB8c6WFuExjLk9kPl6FKijhEbqzK64lQtt7DFhVdftNbud9sNz121f926dm1bb4feNdte5dxoCSjWB0+k6nTtQ6GBAE38IQhRBgAkIEIE+w2ReXKeL0EB8CfSCCMVQo1izj8WVUKJH2Pei07O+le/8cqe+Vr5KifwIU1jYL5rj6VQy9hNCIZ0KycrJXv3pWN/Kt/4+1/Q1a9+r3xTNefUBnOiMzVM7vvQ4c6fb+djuNj5nDVoe+77VXZ2aKyNfntsLAgIpXZyaMo8VFI2j/qTMHeEA1vtu66bZ6j3z3/5tq/lsVA2jxAV57fgB6xdGrVICvEq8ZG18hcm4jGZqlCwmvm1Xzw2/YvytX7agj4F8FHMPjXlwIzN4a97vObfc65a18nrVqpzbF9t+Dz3f59HksXLh+s69aTa+NC/1IR5BnSQxbzT6FJPv4l415gahs0lyxZtUlvje7X4uAa7sXDcaTr9/WPTeHvRM8xp7lE6DP03xlcZWSme2iiD72UyVI2Xcqv2vx8jAOkzeHQf/iKZvIf8m0C9s06pWDhbouSYcIeRzeXYGf20R/ARG0KNQYx7ZEfxpyO+1QM/AXKX4y4z4c82sectRN/dgj8raUlEfxPV12JXrUFw3Rl650RLXvMFX7kowEVVyJTUyBmocSEln45oVGtAKBqGcjU1zaziunXY4rm1OaD6ZjxkW48T5sZi25rNTcb6NbX3gymhvhewOsRzfipksTqIoO5Rtps5CZotmubHeKUB+CFEa6WLJfzU/Dvena47CFn2eTHEn/T91yNpfdMi82iQz7zD1SUC9vUZJ7WwcTAlisFC+HKMx/PBo1Uyr9k0U5D6vOR5LCHz9C458jyEc8+rO4zv4AFDsYyIiHNCF4FfyVZQfqyzgrXIWf1IwMwS2IHj8ifDE5UMOrCsNnEQBiDFb/N1fYoohQ8hFMK6Xqy+8+a20JNti03zhdU0yl+1lBUbMfSI4GRdUczNCU4f9l8qenZ1JeRiAKWJDULYs8Sxtaaqqgn7rtvGp3eTdF8l6jOvpE955keuLftxoN13nvnXnvD4bo6Au0OUi4QvTkEMR1+fdPaH1smzbfI+hEawvtuT9i+BM2TPn4BrF3eewd5/jF1h4rmR/EQAA",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 255,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "8024  open(\"release.tar\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-ty8kpxrp/release.tar>",
+    "8024  close(3</home/runner/work/run-ty8kpxrp/release.tar>) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Signature verification failed: incorrect signature\r\n",
+   "stderr_bytes": 52,
+   "stdout": "Could not verify signature.\n",
+   "stdout_bytes": 28,
+   "strace_exit": 255,
+   "strace_gz_b64": "H4sIACBpK2sC/71XbW/aOhT+vl9h5ROs5IWQQDqVbh2kHRoCCSqtVTdFITHFaogj2+Hlrv3v1w4BAgTu1gsgEeL4nOc5znnF0vQKAHAGvQksSOoAherApSOpBJ6k9EaSPXGldCS/wPkzDIH8CCaQoOEcyEPgBgGeQt+h6DmEhAK5BRik7AucueMogAoKJ26AfCApivKrBLRZbTj0K4ZhmtDQgPoRWGDicr2PahHUgfbBSizCEQy5PZB5auDL45gG8syqOlVDiVwmrOo6vWa303587Trtm96dfdtq2/y+0e7aD3ZDQMllYHe6duceFDoY0NgbgSEKIMAE+IhAj2EyL27SBWggvgS6foBCqFCsWKfiiilRA+y5wflZ38tXudqrr+jXKZEXYAoLh0VzPJ1Khl5MKKRTIVk926s/H+t7+Tbf54a+Yh569duiOa/ehxOVsXlqx48eZ+50O1/b3cb3rEGrYz+0uutTc2XkJed2fZ9ASpenpsxlBUnhqL8pc8bYh/W+07pttnqv/Ld/12q+ajVNK3FBXjv+gXVDu6yWAK8Sb1kbFzAZl9FMjVoUk0vdr+m6p/2tX3agT4F8EnOPjXl0IzN4G97v2Xfc66a59nrNrFYsY9fvQ9fzeDS5TC/c3Du3zcaP5pU6wmOokjjkjUadYvIi7mU2t16iGYmueZPKEj843e8lwJXtm0bD7vePi947gJ5pXpFL6dT/0xRfa+ykdGarCLKf7VQ5Ucat2/9mjJQHx8m70+Cf0PQd5P8IdMMqm7Xq0QI914QThHwuz97gN5bBT2AAXQoV5pI9wZ+G/EEL1AzMdYq/yog/18yatxp1cw/2JG0sJflRXBfDbrIeiuvWyJtstMQ1b/BNdhMwEVXJKtHIGKhwICmdjSH0tZqnDYbJbFwu7wzHxnmHY2N7QvPIPGJYjBOVUzHtzGfn4nwf2+bAldHeCdk9Yjm+FTNZGAdBdijbTp2lzA7NamOzU4D8EKI0UMWS/ypeODycrjkKO/R5MsW99P+rQxp/0SHzalOSecepTwLq/TUq0c7GwZQgBgv6VYQi+OmpqmmXl79EQe7zmuOymMDFX3DkuQzhkFd3Ht/+J4BCDxMR4YAuBX+Sn6L8mLqAN/Us/qRQzhBYguDpN8IThw85sC41cBz4IMRs+Xd/hSmGDCEXwLCu195481trJWzLzfIbr2sJs26tKjBizjPBcVSQy9sRmjrscyp7cXGRyEMfTBEbAd00xbO0pcmyDPqtu8a3dpN3X5TUY1xPn/DOixxP9ONGu+nYD617e/EsQn5doCeLmC/KWjIUcX3e3WNa15O2zfcYGsP6ciu5fxOcKXvmHFyjuP8clf3n+Bchqk6rfxEAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done": false
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 255,
+   "fault_evidence": [
+    "input changed: {'name': 'release.tar', 'size_before': 280000, 'size_after': 280000, 'sha256_before': 'daac35a17a7a2b0d', 'sha256_after': 'aaa3d3a982c24573'}",
+    "8029  open(\"release.tar\", O_RDONLY|O_LARGEFILE) = 3</home/runner/work/run-v_5vx0cu/release.tar>",
+    "8029  close(3</home/runner/work/run-v_5vx0cu/release.tar>) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "release.tar",
+     "sha256_after": "aaa3d3a982c24573",
+     "sha256_before": "daac35a17a7a2b0d",
+     "size_after": 280000,
+     "size_before": 280000
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Signature verification failed: incorrect signature\r\n",
+   "stderr_bytes": 52,
+   "stdout": "Could not verify signature.\n",
+   "stdout_bytes": 28,
+   "strace_exit": 255,
+   "strace_gz_b64": "H4sIACBpK2sC/71XbW/aOhT+fn+FlU+wklcIhKn03l5IOzQEElRaq26KgmOKtTRGscPLXfvfr+0GCBDY1gFIhDg+53mOc15xDMsBAM0RnKKCog9xpA99OlZK4FFJbxQViiulY/U7WjyhCKgPYIpiPFoAdQT8MCQzFHgUP0UopkBtA4Yo+wfN/edJiDQcTf0QB0DRNO1bCRjz2mgEoVM3fHNoAP0DcMDU53of9CJoAOMvR1pEJiji9iAG9TBQnxMaqnOn6lUr2sRnwqqe12/1up2Hl57Xue7fujftjsvvm52ee+82BZRqArfbc7t3oNAlgCZwDEY4RIDEIMAxgozEi+ImXYiH4hsjPwhxhDRKNOdUXAmN9ZBAPzw/63v5ypd79TXrKiWCIaGocFg0x9OpZASTmCI6E5LVs73687G+l2/zfW7oa/ahV78tmvPqAzTVGVukdnzpc+Zur/tvp9f8nDVodez7dm99aq6MoTy3HwQxonR5asp8VlA0jvqDMu+ZBKgx8No3rXb/hf8ObtutF6NmGCUuyGvHf6hRMerVEuBV4jVr4xtMxmU0U6NkMUGOA41aAI3f9csO9CmQT2LusTGPbmQGb8P7ffeWe922116v2dWyU9n1+8iHkEeTz6zC9Z1302p+aV3qY/KM9DiJeKPRZyT+Lu7VqWdP5wZMrniTyhLfe73PJcCV3etm0x0MjoveP4CeaV4Tn9JZ8KspvtbYSenMVhFkP9upcqKMW7f/zRiBw+Pk3WnwT2j6DvJPAr3imHaterRAzzXhBCGfy7M3+OvL4I9RiHyKNObHe4I/DfmDFugZmKsUf5URv66ZNW816uYe7FHZWCrqg7i+DbtyPRLXrZFXbrTFNW/wlbsSTESVXEmNjIEaB1LS2RiZ5UpQLQ9HcjY2zZ3huH7e4bi+PaHBeDFhRIwT5VMx7cxn5+J8H9vmwJXR3gnZPWI5vhUzWZSEYXYo206dpcwOzWpjs1OA/BCiNNTFkv9qMBodTtcchR36PJniXvo/6pD13+iQebVJZt5x6pOAen+NktrZOJjFmKGCdTnBE/Tx0a6b1do3UZAHvOb4LInR219wDH2GScSrO4/v4CPAESSxiHBAl4Jf46+i/NiWgLetLP60YGYIqoLg8QcmU48POaihNEkSBiAibPl3f4UphgwhF6KoYdVeefNba0m25ab5yuuaZLacVQXGzHuKSTIpqOZ2hKYO+zuVvbi4kPIoADPMxsCybfEsbWmqqoJB+7b5qdPi3RfLekwa6RPeebEHRT9udlqee9++c9+eTXDQEOhykfCFacihiOvz7p7QhiXbNt9j+Bk1llvy/lVwpuyZc3CN4v5zOPvP8T92PH/efxEAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:24:32Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Good \"file\" signature for test@example.invalid with ED25519 key SHA256:F0y+OdZYyKHjP+jBjanOrfy4VY/JkTsv2+AXDSZCZ74\n",
+   "stdout_bytes": 115,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Good \"file\" signature for test@example.invalid with ED25519 key SHA256:F0y+OdZYyKHjP+jBjanOrfy4VY/JkTsv2+AXDSZCZ74\n",
+   "stdout_bytes": 115,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Good \"file\" signature for test@example.invalid with ED25519 key SHA256:F0y+OdZYyKHjP+jBjanOrfy4VY/JkTsv2+AXDSZCZ74\n",
+   "stdout_bytes": 115,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Good \"file\" signature for test@example.invalid with ED25519 key SHA256:F0y+OdZYyKHjP+jBjanOrfy4VY/JkTsv2+AXDSZCZ74\n",
+   "stdout_bytes": 115,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "release.tar is unchanged",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "release.tar is changed since it was signed or summed",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ssh-keygen -Y verify -f allowed_signers -I test@example.invalid -n file -s release.tar.sig < release.tar",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "Good \"file\" signature for test@example.invalid with ED25519 key SHA256:F0y+OdZYyKHjP+jBjanOrfy4VY/JkTsv2+AXDSZCZ74\n",
+   "stdout_bytes": 115,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "prepared": {
+  "made": [
+   "allowed_signers",
+   "id.pub",
+   "release.tar.sig"
+  ]
+ },
+ "problems": [],
+ "programs": "ssh-keygen -> /usr/bin/ssh-keygen",
+ "promise": "ssh-keygen -Y verify checks the signature of the data.",
+ "promise_url": "https://man.openbsd.org/ssh-keygen#Y~4",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:24:32Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "ssh-keygen",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "bash: line 1: ssh: command not found"
+}
