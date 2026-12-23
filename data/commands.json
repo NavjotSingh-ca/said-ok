@@ -13,8 +13,8 @@
   "lying_cases": 8,
   "honest_cases": 14,
   "lying_commands": 6,
-  "cures_tested": 12,
-  "cures_working": 11
+  "cures_tested": 14,
+  "cures_working": 13
  },
  "entries": [
   {
@@ -23,6 +23,7 @@
    "tool": "curl",
    "family": "downloads",
    "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
    "promise": "curl -o saves the content at the address into the named file.",
    "promise_url": "https://curl.se/docs/manpage.html#-o",
    "fault": "http-404",
@@ -94,6 +95,7 @@
    "tool": "curl",
    "family": "downloads",
    "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
    "promise": "curl -o saves the content at the address into the named file.",
    "promise_url": "https://curl.se/docs/manpage.html#-o",
    "fault": "http-500",
@@ -155,6 +157,7 @@
    "tool": "node",
    "family": "languages",
    "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}",
+   "shown": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
    "promise": "console.log prints each line to standard output.",
    "promise_url": "https://nodejs.org/api/console.html#consolelogdata-args",
    "fault": "dev-full",
@@ -182,6 +185,16 @@
      "false_alarms": 0,
      "good_runs": 5,
      "works": true
+    },
+    {
+     "label": "use process.stdout.write instead of console.log",
+     "kind": "safer form",
+     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
     }
    ],
    "versions": {
@@ -204,11 +217,11 @@
     "verdict": "Silent lie",
     "stderr": "",
     "checker": "0 of 280000 bytes reached /dev/full (it accepts none)",
-    "proof": "1208  write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+    "proof": "103   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
    },
    "repeat": "./break run node-console-log--dev-full --env ubuntu",
    "raw": "data/raw/ubuntu/node-console-log--dev-full.json",
-   "tested": "2026-12-23T04:18:07Z"
+   "tested": "2026-12-23T04:20:19Z"
   },
   {
    "id": "node-console-log--disk-full-middle",
@@ -216,6 +229,7 @@
    "tool": "node",
    "family": "languages",
    "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}",
+   "shown": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
    "promise": "console.log prints each line to standard output.",
    "promise_url": "https://nodejs.org/api/console.html#consolelogdata-args",
    "fault": "disk-full-middle",
@@ -243,6 +257,16 @@
      "false_alarms": 0,
      "good_runs": 5,
      "works": false
+    },
+    {
+     "label": "use process.stdout.write instead of console.log",
+     "kind": "safer form",
+     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}",
+     "caught": 5,
+     "under_fault": 5,
+     "false_alarms": 0,
+     "good_runs": 5,
+     "works": true
     }
    ],
    "versions": {
@@ -264,12 +288,12 @@
     "exit_code": 0,
     "verdict": "Silent lie",
     "stderr": "",
-    "checker": "/small/164754cee6b3/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "checker": "/small/eab3b2ecafd7/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
     "proof": "free bytes before run: 8192"
    },
    "repeat": "./break run node-console-log--disk-full-middle --env ubuntu",
    "raw": "data/raw/ubuntu/node-console-log--disk-full-middle.json",
-   "tested": "2026-12-23T04:18:15Z"
+   "tested": "2026-12-23T04:20:31Z"
   },
   {
    "id": "find-exec-semicolon--step-fails",
@@ -277,6 +301,7 @@
    "tool": "find",
    "family": "shell",
    "command": "find logs -name '*.log' -exec gzip {} \\;",
+   "shown": "find logs -name '*.log' -exec gzip {} \\;",
    "promise": "Every .log file under logs is compressed with gzip.",
    "promise_url": "https://www.gnu.org/software/findutils/manual/html_mono/find.html#Single-File",
    "fault": "step-fails",
@@ -338,6 +363,7 @@
    "tool": "bash for loop",
    "family": "shell",
    "command": "for f in logs/*.log; do gzip \"$f\"; done",
+   "shown": "for f in logs/*.log; do gzip \"$f\"; done",
    "promise": "Every .log file in logs is compressed with gzip.",
    "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
    "fault": "step-fails",
@@ -409,6 +435,7 @@
    "tool": "bash pipe",
    "family": "shell",
    "command": "cat data.txt | gzip > data.txt.gz",
+   "shown": "cat data.txt | gzip > data.txt.gz",
    "promise": "The pipeline compresses data.txt into data.txt.gz.",
    "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
    "fault": "step-fails",
@@ -480,6 +507,7 @@
    "tool": "bash pipe",
    "family": "shell",
    "command": "cat data.txt | sort > sorted.txt",
+   "shown": "cat data.txt | sort > sorted.txt",
    "promise": "The pipeline writes the sorted lines of data.txt to sorted.txt.",
    "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
    "fault": "step-fails",
@@ -551,6 +579,7 @@
    "tool": "bash",
    "family": "shell",
    "command": "printf 'line %06d the quick brown fox jumps over the lazy dog\\n' $(seq 0 4999) > {out}",
+   "shown": "printf 'line %06d the quick brown fox jumps over the lazy dog\\n' $(seq 0 4999) > out.txt",
    "promise": "printf writes the formatted lines to standard output.",
    "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
    "fault": "dev-full",
@@ -601,6 +630,7 @@
    "tool": "cp",
    "family": "archives",
    "command": "cp data.bin {out}",
+   "shown": "cp data.bin copy.bin",
    "promise": "cp copies the file to the destination.",
    "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/cp-invocation.html",
    "fault": "disk-full-middle",
@@ -651,6 +681,7 @@
    "tool": "curl",
    "family": "downloads",
    "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
    "promise": "curl -o saves the content at the address into the named file.",
    "promise_url": "https://curl.se/docs/manpage.html#-o",
    "fault": "disk-full-middle",
@@ -701,6 +732,7 @@
    "tool": "curl",
    "family": "downloads",
    "command": "curl -s -o {out} {url}",
+   "shown": "curl -s -o file.txt URL",
    "promise": "curl -o saves the content at the address into the named file.",
    "promise_url": "https://curl.se/docs/manpage.html#-o",
    "fault": "http-cut",
@@ -751,6 +783,7 @@
    "tool": "curl",
    "family": "downloads",
    "command": "curl -sL {url} | tar -xzf -",
+   "shown": "curl -sL URL | tar -xzf -",
    "promise": "The archive at the address is downloaded and unpacked into this folder.",
    "promise_url": "https://curl.se/docs/manpage.html#-L",
    "fault": "http-404",
@@ -801,6 +834,7 @@
    "tool": "gzip",
    "family": "archives",
    "command": "gzip -c data.txt > {out}",
+   "shown": "gzip -c data.txt > data.txt.gz",
    "promise": "gzip -c writes the compressed data to standard output.",
    "promise_url": "https://www.gnu.org/software/gzip/manual/gzip.html#Invoking-gzip",
    "fault": "dev-full",
@@ -851,6 +885,7 @@
    "tool": "gzip",
    "family": "archives",
    "command": "gzip -c data.txt > {out}",
+   "shown": "gzip -c data.txt > data.txt.gz",
    "promise": "gzip -c writes the compressed data to standard output.",
    "promise_url": "https://www.gnu.org/software/gzip/manual/gzip.html#Invoking-gzip",
    "fault": "disk-full-middle",
@@ -901,6 +936,7 @@
    "tool": "jq",
    "family": "data",
    "command": "jq . data.json > {out}",
+   "shown": "jq . data.json > pretty.json",
    "promise": "jq writes the result of the filter to standard output.",
    "promise_url": "https://jqlang.org/manual/",
    "fault": "dev-full",
@@ -951,6 +987,7 @@
    "tool": "python3",
    "family": "languages",
    "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}",
+   "shown": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
    "promise": "print writes each line to standard output.",
    "promise_url": "https://docs.python.org/3/library/functions.html#print",
    "fault": "dev-full",
@@ -1001,6 +1038,7 @@
    "tool": "python3",
    "family": "languages",
    "command": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > {out}",
+   "shown": "python3 -c \"for i in range(5000): print('line %06d the quick brown fox jumps over the lazy dog' % i)\" > out.txt",
    "promise": "print writes each line to standard output.",
    "promise_url": "https://docs.python.org/3/library/functions.html#print",
    "fault": "disk-full-middle",
@@ -1051,6 +1089,7 @@
    "tool": "sort",
    "family": "data",
    "command": "sort data.txt -o {out}",
+   "shown": "sort data.txt -o sorted.txt",
    "promise": "sort -o writes the sorted lines to the named file.",
    "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/sort-invocation.html",
    "fault": "disk-full-middle",
@@ -1101,6 +1140,7 @@
    "tool": "tar",
    "family": "archives",
    "command": "tar -czf {out} src",
+   "shown": "tar -czf src.tar.gz src",
    "promise": "tar -czf creates a gzip-compressed archive file holding the named files.",
    "promise_url": "https://www.gnu.org/software/tar/manual/html_node/Basic-tar-Operations.html",
    "fault": "disk-full-middle",
@@ -1151,6 +1191,7 @@
    "tool": "wget",
    "family": "downloads",
    "command": "wget -q -O {out} {url}",
+   "shown": "wget -q -O file.txt URL",
    "promise": "wget -O writes the downloaded document to the named file.",
    "promise_url": "https://www.gnu.org/software/wget/manual/wget.html#Download-Options",
    "fault": "http-404",
@@ -1201,6 +1242,7 @@
    "tool": "xargs",
    "family": "shell",
    "command": "find logs -name '*.log' | xargs gzip",
+   "shown": "find logs -name '*.log' | xargs gzip",
    "promise": "Every .log file under logs is compressed with gzip.",
    "promise_url": "https://www.gnu.org/software/findutils/manual/html_node/find_html/Invoking-xargs.html",
    "fault": "step-fails",

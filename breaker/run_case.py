@@ -88,7 +88,7 @@ def run_case(case, server, repeats=None):
     n = repeats or case.repeats
     record = {
         "case": case.id, "tool": case.tool, "family": case.family,
-        "command": case.command, "promise": case.promise, "promise_url": case.promise_url,
+        "command": case.command, "out": case.out, "label": case.label, "promise": case.promise, "promise_url": case.promise_url,
         "fault": case.fault.describe(), "repeats": n, "time_limit_s": case.time_limit,
         "version": core.sh("{ %s; } 2>&1" % case.version), "notes": case.notes,
         "programs": core.sh("for p in %s; do printf '%%s -> %%s\\n' \"$p\" \"$(readlink -f \"$(command -v $p)\")\"; done" % " ".join(case.programs())),

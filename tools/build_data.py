@@ -34,6 +34,16 @@ def first(lst, pred):
     return None
 
 
+def shown(rec):
+    """The command as a person would write it: placeholders filled with plain names."""
+    if rec.get("label"):
+        return rec["label"]
+    out = rec.get("out") or "out.txt"
+    if out == "out":
+        out = "out.txt"
+    return rec.get("command", "").replace("{out}", out).replace("{url}", "URL")
+
+
 def entry(env, rec, notes):
     counts = rec.get("verdict_counts", {})
     valid = sum(n for v, n in counts.items() if v != "Not a test")
@@ -49,6 +59,7 @@ def entry(env, rec, notes):
         "tool": rec.get("tool"),
         "family": rec.get("family"),
         "command": rec.get("command"),
+        "shown": shown(rec),
         "promise": rec.get("promise"),
         "promise_url": rec.get("promise_url"),
         "fault": rec.get("fault", {}).get("id"),
@@ -64,6 +75,7 @@ def entry(env, rec, notes):
         "documented": note.get("documented") if lies else None,
         "documented_where": note.get("where") if lies else None,
         "what_happened": note.get("what_happened"),
+        "short": note.get("short"),
         "cures": [{k: c[k] for k in ("label", "kind", "command", "caught", "under_fault",
                                       "false_alarms", "good_runs", "works")}
                   for c in rec.get("cures", [])],

@@ -41,8 +41,9 @@ class Cure:
 class Case:
     def __init__(self, id, tool, family, command, promise, promise_url, fault,
                  checker, setup, version, cures=(), time_limit=60, notes="",
-                 out="out", programs=None):
+                 out="out", programs=None, label=None):
         self._programs = programs
+        self.label = label
         self.id = id
         self.tool = tool
         self.family = family
@@ -195,7 +196,7 @@ CASES = [
          "curl -o saves the content at the address into the named file.", CURL + "#-o",
          F.HttpCut(), C.OutputEquals(), serve_file, "curl --version | head -1",
          out="file.txt"),
-    Case("curl-o--disk-full", "curl", "downloads",
+    Case("curl-o--disk-full-middle", "curl", "downloads",
          "curl -s -o {out} {url}",
          "curl -o saves the content at the address into the named file.", CURL + "#-o",
          F.DiskFull(8192), C.OutputEquals(), serve_file, "curl --version | head -1",
@@ -258,33 +259,38 @@ CASES = [
          NODE_PRINT,
          "console.log prints each line to standard output.", NODE,
          F.DevFull(), C.OutputEquals(), expect(TEXT), "node --version",
-         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check"),
-                Cure(NODE_WRITE, "use process.stdout.write instead of console.log")],
-         out="out.txt"),
+         cures=[Cure(NODE_WRITE, "use process.stdout.write instead of console.log"),
+                Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check")],
+         out="out.txt",
+         label='node app.js > out.txt   (app.js prints with console.log)'),
     Case("node-console-log--disk-full-middle", "node", "languages",
          NODE_PRINT,
          "console.log prints each line to standard output.", NODE,
          F.DiskFull(8192), C.OutputEquals(), expect(TEXT), "node --version",
-         cures=[Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check"),
-                Cure(NODE_WRITE, "use process.stdout.write instead of console.log")],
-         out="out.txt"),
+         cures=[Cure(NODE_WRITE, "use process.stdout.write instead of console.log"),
+                Cure(NODE_PRINT + " && test -s {out}", "check that the file is not empty", "check")],
+         out="out.txt",
+         label='node app.js > out.txt   (app.js prints with console.log)'),
     Case("python3-print--dev-full", "python3", "languages",
          PY_PRINT,
          "print writes each line to standard output.", PY,
          F.DevFull(), C.OutputEquals(), expect(TEXT), "python3 --version",
-         out="out.txt"),
+         out="out.txt",
+         label='python3 app.py > out.txt   (app.py prints with print)'),
     Case("python3-print--disk-full-middle", "python3", "languages",
          PY_PRINT,
          "print writes each line to standard output.", PY,
          F.DiskFull(8192), C.OutputEquals(), expect(TEXT), "python3 --version",
-         out="out.txt"),
+         out="out.txt",
+         label='python3 app.py > out.txt   (app.py prints with print)'),
     Case("bash-printf--dev-full", "bash", "shell",
          "printf 'line %06d the quick brown fox jumps over the lazy dog\\n' $(seq 0 4999) > {out}",
          "printf writes the formatted lines to standard output.",
          "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html",
          F.DevFull(), C.OutputEquals(), expect(TEXT), "bash --version | head -1",
          out="out.txt",
-         programs=['bash']),
+         programs=['bash'],
+         label="printf '...\\\\n' $(seq 0 4999) > out.txt"),
 
     # ---------------- shell: pipes, loops, find -exec, xargs
     Case("pipe-cat-gzip--step-fails", "bash pipe", "shell",
