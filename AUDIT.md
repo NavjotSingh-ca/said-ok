@@ -83,7 +83,7 @@ We looked at the site in a real browser on GitHub's machines (`.github/workflows
 
 - a C++ program that prints with `std::cout`: honest when the file size limit stops it, but a failed write with "no space left on device" or "input/output error" ends with 0 (6 of 8 points);
 - a Haskell program that prints with `printf`: honest on a full disk, but one failed write near the end ends with 0;
-- `zip` to standard output, `xxd -r -p` and `echo` with a binary file: a failed read of the input ends with 0;
+- `zip` to standard output and `xxd -r -p`: a failed read of the input ends with 0; so does `/bin/echo $(seq 30000)` when the shell's read of seq's output fails;
 - `git diff`: one refused open ended with 0 in 3 of 5 runs.
 
 So "honest" holds only under the faults we name; these are now in the sweep table in the README. The main tables did not change, because their fault is the realistic one.

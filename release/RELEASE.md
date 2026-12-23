@@ -60,6 +60,12 @@ No publishing step: anyone can add it from this repository.
 Listing it in another marketplace or directory means writing to someone else's project, so that is
 left as a draft in `drafts/` if you want it.
 
+`claude plugin validate .` passes (checked on every push in `.github/workflows/check.yml`, from a
+clean copy of the repository). It gives two warnings that matter only for Anthropic's plugin
+directory, not for installing from this repository: there is no icon, and the directory does not
+accept plugins with files in `bin/`. Before a directory submission, add a square icon and move the
+files out of `bin/`.
+
 ## What is not prepared
 
 - No Docker Hub image: the images are built from `images/*/Dockerfile` on each machine.

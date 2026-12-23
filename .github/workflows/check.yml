@@ -32,6 +32,19 @@ jobs:
           ./node_modules/.bin/said-ok "curl -s -o f.txt URL" | grep -q "can say OK"
           printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | ./node_modules/.bin/said-ok mcp | grep -q check_command
           echo '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"for f in *.log; do gzip \"$f\"; done"},"tool_response":{"stdout":"","stderr":""}}' | ./node_modules/.bin/said-ok hook | grep -q additionalContext
+      - name: Clean copy of the Claude Code plugin, validated and run the way plugin.json and hooks.json say
+        run: |
+          set -eu
+          d="$(mktemp -d)"
+          git archive HEAD | tar -x -C "$d"
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code > /dev/null
+          (cd "$d" && claude plugin validate .)
+          export CLAUDE_PLUGIN_ROOT="$d"
+          hook="$(python3 -c "import json; print(json.load(open('$d/hooks/hooks.json'))['hooks']['PostToolUse'][0]['hooks'][0]['command'])")"
+          echo '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"curl -s -o f.txt https://example.invalid/x"},"tool_response":{"stdout":"","stderr":""}}' | sh -c "$hook" | grep -q additionalContext
+          echo '{"hook_event_name":"PostToolUse","tool_name":"Bash","tool_input":{"command":"ls"},"tool_response":{"stdout":"","stderr":""}}' | sh -c "$hook" | wc -c | grep -qx 0
+          mcp="$(python3 -c 'import json, os; m = json.load(open(os.environ["CLAUDE_PLUGIN_ROOT"] + "/.claude-plugin/plugin.json"))["mcpServers"]["said-ok"]; print(" ".join([m["command"]] + [a.replace("$" + "{CLAUDE_PLUGIN_ROOT}", os.environ["CLAUDE_PLUGIN_ROOT"]) for a in m["args"]]))')"
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"1"}}}' '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"check_command","arguments":{"command":"curl -s -o f.txt URL"}}}' | $mcp | grep -q "can say OK"
       - name: The data is built from the raw records, not edited by hand
         run: |
           python3 tools/build_data.py > /dev/null
