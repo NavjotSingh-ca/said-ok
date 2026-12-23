@@ -12,17 +12,24 @@ This file is the memory of the project. If everything else is lost, this file an
 - 2026-12-23 First public repeat on GitHub Actions: Alpine (BusyBox) gave new lies: BusyBox awk and grep end with 0 when their output cannot be written. Checked by hand too.
 - 2026-12-23 Stage 4 (first version): lookup tool `bin/said-ok.mjs` (no dependencies), MCP server (same file, `mcp`), Claude Code plugin (`.claude-plugin/`, `skills/`, `hooks/`), site `docs/index.html` and `docs/llms.txt`, `AGENTS.md`. Hook measured on all 31,216 tldr-pages examples: speaks on 18. Lookup and hook tests in `tests/lookup.test.mjs`.
 
+- 2026-12-23 Stage 5: the sweep. One kind of system call at a time fails on each command's own data (strace --inject), for 68 commands, 5 runs per point. Results in data/sweep.json, kept apart from the main table. METHOD.md "The sweep" says how points are chosen.
+- 2026-12-23 Stage 6: toward 300 commands. More data tools, archives, media (ffmpeg, sox, ImageMagick, pdftotext, pandoc, qpdf), in-place edits, file operations, other shells (zsh, ksh, fish, BusyBox sh), more shell forms (wait, set -e with if, source, local), checksum and signature checks, git, more languages (Lua, Tcl, R, OCaml, Erlang, Elixir, C#, Fortran, Pascal, Ada, Haskell, Nim, Guile, Lisp, Prolog), package managers (pip -r, pip download, uv, npm ci, yarn, pnpm), formatters and build tools (black, ruff, prettier, tsc, esbuild), everyday forms of common commands. New lies were also repeated by hand without strace (tools/confirm_without_strace.sh). Draft reports for 9 makers are in drafts/ (not sent).
+- 2026-12-23 Stage 7: AUDIT.md, the attack on our own work.
+- 2026-12-23 Stage 8: 40 scripts by fresh AI agents, 20 with the lookup and 20 without, scored under faults (tools/agent_trial/, data/agent-trial.json).
+- 2026-12-23 Lookup bug found by a new test and fixed: a second `case "go":` made the go test rule unreachable.
+
 ## Now
 
-- Full repeats of the package-manager cases; then a full re-run of every Ubuntu case on the final image, so all Ubuntu results come from one image.
-- A public repeat on GitHub for Debian and Alpine with all cases.
+- The last stage 6 repeats on Ubuntu (pnpm retries for minutes, so its cases are slow).
+- Public repeats on GitHub for Debian and Alpine with all cases (the Alpine job is running again after a workflow fix).
 - Waiting for the owner: GitHub Pages must be switched on (Settings, Pages, Deploy from a branch, main, /docs). Tools here cannot change repository settings.
 
 ## Next
 
-- Stage 5: the systematic sweep (fail each system call in turn with strace --inject) for the most used commands.
-- Stage 6: more commands toward 300, macOS runners.
-- Stage 7: the attack (AUDIT.md).
+- Bring the Debian and Alpine records in from the results branches, and add notes for system-specific lies.
+- A full re-run of every Ubuntu case on the final image, so all Ubuntu results come from one image.
+- macOS: GitHub's macOS machines have no Docker and no strace, so only the HTTP faults (proof from our own server) and a small disk made with hdiutil can be tested there. Not started.
+- Stage 9: polish (site checked in a browser, clean install of every tool), then prepare the release for the owner's button.
 
 ## Decisions and why
 

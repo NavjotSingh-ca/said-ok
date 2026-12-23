@@ -4,12 +4,20 @@ For the Claude who looks after the owner's other projects.
 
 ## What exists
 
-Only PRIOR-ART.md so far. Stage 2 (the breaker) is being built.
+Said OK is public at https://github.com/NavjotSingh-ca/said-ok. It tests which commands end with 0 when the job was not done, under deliberate faults, with proof, repeats and raw records, and a tested check for each lie. It has:
+
+- the data: `data/commands.json` and `.csv` (CC0), `data/sweep.json` (stage 5), `data/agent-trial.json` (stage 8)
+- the breaker: `./break` (Docker), `breaker/`
+- the lookup tool, MCP server and Claude Code plugin with a hook: `bin/said-ok.mjs`, `.claude-plugin/`, `hooks/`, `skills/`
+- the site: `docs/` (not live yet, see below)
+- `METHOD.md`, `AUDIT.md`, `PROGRESS.md` (the state of the work), `drafts/` (reports for makers, not sent)
 
 ## Buttons the owner should press
 
-1. Make the repository public: GitHub, NavjotSingh-ca/said-ok, Settings, General, Danger zone, Change visibility, Public. The tool used to create it can only make private repositories.
+1. Turn on GitHub Pages: GitHub, NavjotSingh-ca/said-ok, Settings, Pages, Source "Deploy from a branch", Branch main, folder /docs, Save. The tools used to build this project cannot change repository settings.
+2. Later, when the work is finished: the release (npm and the MCP registry). It will be prepared so that it only needs a button.
+3. Any report in `drafts/` that the owner wants sent. Nothing has been sent.
 
 ## How the projects could point to each other
 
-Halfway answers "a command was killed, is it safe to run again?". Said OK answers "a command ended by itself with 0, did it really work?". Real Limits answers "what limit will this software hit?", and a limit (file size, open files, a full disk) is often the fault that makes a command lie, so Said OK pages could link to the matching Real Limits entry. homebound keeps an agent inside its folder; its hook and Said OK's hook could share one install guide. Each README could carry one line "If you got here because..., see ...". Not done yet; this is a suggestion only.
+Halfway answers "a command was killed, is it safe to run again?". Said OK answers "a command ended by itself with 0, did it really work?". Real Limits answers "what limit will this software hit?", and a limit (file size, open files, a full disk) is often the fault that makes a command lie, so Said OK pages could link to the matching Real Limits entry. homebound keeps an agent inside its folder; its hook and Said OK's hook could share one install guide. Each README could carry one line "If you got here because..., see ...". Not done; this is a suggestion only.
