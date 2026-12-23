@@ -152,7 +152,7 @@ def all_cases():
     cases[2].teardown = build_teardown
     for c in cases:
         c.time_limit = 120
-    cases = cases + service_cases()
+    cases = cases + service_cases() + k8s_cases()
     for c in cases:
         c.on_host = True          # runs only on a fresh GitHub machine (host.yml), never in our containers
     return cases
@@ -225,4 +225,94 @@ def service_cases():
              programs=["systemctl"], label="sudo systemctl start myservice")
     c.teardown = unit_teardown
     c.time_limit = 60
+    return [c]
+
+
+# ---- kubectl apply (needs a cluster: a kind cluster on the GitHub machine, made by host.yml)
+
+KUBECTL = "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_apply/"
+
+
+def write_deployment(ctx, program):
+    text = """apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: %(n)s
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: %(n)s}
+  template:
+    metadata:
+      labels: {app: %(n)s}
+    spec:
+      containers:
+      - name: app
+        image: %(img)s
+        imagePullPolicy: Never
+        command: ["sh", "-c", "%(prog)s"]
+""" % {"n": ctx.vars["name"], "img": IMAGE, "prog": program}
+    write(os.path.join(ctx.dir, "app.yaml"), text.encode())
+
+
+def k8s_setup(ctx):
+    ctx.vars["name"] = "saidok-" + ctx.token
+    write_deployment(ctx, "sleep 300")
+
+
+def k8s_teardown(ctx):
+    sh("kubectl", "delete", "deployment", ctx.vars.get("name", "none"), "--wait=false")
+
+
+class PodDied(F.Fault):
+    needs_trace = False
+    id = "program-dies"
+    description = "The program in the container ends at once with exit code 3."
+
+    def apply(self, ctx):
+        write_deployment(ctx, "exit 3")
+
+    def proof(self, ctx, run):
+        import time
+        code = ""
+        for _ in range(30):
+            r = sh("kubectl", "get", "pods", "-l", "app=" + ctx.vars["name"], "-o",
+                   "jsonpath={.items[0].status.containerStatuses[0].lastState.terminated.exitCode}"
+                   "{.items[0].status.containerStatuses[0].state.terminated.exitCode}")
+            code = r.stdout.strip()
+            if code:
+                break
+            time.sleep(1)
+        return code.startswith("3"), ["Kubernetes reports that the container of %s ended with %s" % (ctx.vars["name"], code or "nothing yet")]
+
+
+class DeploymentAvailable:
+    def __call__(self, ctx, run):
+        import time
+        avail = ""
+        for _ in range(30):
+            r = sh("kubectl", "get", "deployment", ctx.vars["name"], "-o", "jsonpath={.status.availableReplicas}")
+            avail = r.stdout.strip()
+            if avail == "1":
+                time.sleep(3)      # still running a moment later?
+                r = sh("kubectl", "get", "deployment", ctx.vars["name"], "-o", "jsonpath={.status.availableReplicas}")
+                if r.stdout.strip() == "1":
+                    return True, "1 of 1 replicas available"
+            time.sleep(1)
+        return False, "available replicas: %s" % (avail or "0")
+
+    def damage(self, ctx):
+        sh("kubectl", "scale", "deployment", ctx.vars["name"], "--replicas=0")
+
+
+def k8s_cases():
+    c = Case("kubectl-apply--program-dies", "kubectl", "containers", "kubectl apply -f app.yaml",
+             "kubectl apply creates or updates the resources in the file.", KUBECTL,
+             PodDied(), DeploymentAvailable(), k8s_setup, "kubectl version --client | head -1",
+             cures=[Cure("kubectl apply -f app.yaml && kubectl rollout status deployment/{name} --timeout=60s",
+                         "wait for the rollout with kubectl rollout status")],
+             programs=["kubectl"], label="kubectl apply -f app.yaml")
+    c.teardown = k8s_teardown
+    c.time_limit = 120
+    c.on_host = True
     return [c]

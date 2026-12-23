@@ -21,6 +21,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: The one image the cases use
         run: docker pull alpine:3.21
+      - name: A small Kubernetes cluster on this machine (kind), with that image loaded
+        run: |
+          set -eu
+          if ! command -v kind > /dev/null; then
+            curl -fsSLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.29.0/kind-linux-amd64
+            chmod +x /tmp/kind && sudo mv /tmp/kind /usr/local/bin/kind
+          fi
+          kind version
+          kubectl version --client
+          kind create cluster --name saidok --wait 180s
+          kind load docker-image alpine:3.21 --name saidok
+          kubectl get nodes
       - name: Run the cases
         env:
           SAIDOK_NO_STRACE: "1"
