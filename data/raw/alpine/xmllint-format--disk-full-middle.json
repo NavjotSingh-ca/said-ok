@@ -1,0 +1,482 @@
+{
+ "case": "xmllint-format--disk-full-middle",
+ "command": "xmllint --format data.xml > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; xmllint --format data.xml | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "output holds 2000 of 2000 items",
+      "done": true
+     },
+     "command": "set -o pipefail; xmllint --format data.xml | cat > out.xml",
+     "duration_s": 0.018,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "output is not a whole XML document: ParseError",
+      "done": false
+     },
+     "command": "set -o pipefail; xmllint --format data.xml | cat > /small/26bf6c53c970/out.xml",
+     "duration_s": 0.011,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "2944  write(1</small/26bf6c53c970/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:12aaa558d22d0537c6803d5859d7953fdc209d2c5f32933cc75886461e6d2027",
+  "kernel": "Linux 7.0.0-1021-aws",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done": false
+   },
+   "command": "xmllint --format data.xml > /small/6f03c076b0ad/out.xml",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2918  write(1</small/6f03c076b0ad/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: write()\nI/O error : No space left on device\n",
+   "stderr_bytes": 81,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5oK2sC/+1YbW/iOBD+fr/CyifYQuK8hwqoeiHtoUWwgq7aVbuK0sRso8sLGwfodtv/fnYSQsLbQa/w6Sq1ceyZeZ4ZjzPjCg1eBQA9I3uGKgz36Abco4WfmBq4Z7IBU7fp32ff89wgBvX6OIx8KwaOFVssmQVtwGHf8jxOGUPRhqryCC2HC6cxXWW+1wB8VsdjZEm8ICMRAu4T0MDMijD4xFVBC8A/hIRFOEEB4YBim/Ocuj/FXv1ZU0xFYidWTJkMzGFn0O99ex2YvcvhtXHV7RlkrPcGxp2hU1N1Hhj9gdG/AZV+CPDUfgJj10MgjIDjRsiOw+hXtQznuY/0N0KWQ/xDLA5Z7VhYUxxxXmhb3ulR34snNrfqs0I7A7K9EKPKbtENO51JBvY0wgjPqaRystCfDvW9eOV4lvRZeVfoV0U3hN5BMy6Of2U8bocEuT/o/9kb6J+LhHK377qDpddE2bUTvy3HiRDGC69xbMUVhiVWf+PY9EMHtUZm96rTHb6S5+i623mFKoQ1Imhi9wW1JNhQaoBl2bcix9RMYctw4buUfkykhiAiUYCH7sua6WNYPgrdj7b54SQL9kq7PzSuya7L8nLXVVkRNWl938eWbZNssmKhcnljXnX0206Tewp9xEXTIEARNw+jv+m4/lOdq/a44bdJYSoC35mDzzVAlI1LXTdGo4+1PtxhvVC8JhbGc2ffI77UWDvShaUqKP6sHpUjnbis5JcTROA/5tAdwfixSJfN/ktyK1DQtA/L7XX4I6T4OsjWTNfyTN/R8tHMvx1mma8Pjcsb8rwZfu3rxZNANkhRlOwUbLfWzmDzU7FDtEgz72nXvbtnlmNm0c/S8aKlXTStoqiMeRE+jpOmlefXulbttF2rtto6Ea4CrfLCsXDW2qbTIL4Hq9wD5bosL7KNtSTaLrlhbzPBFyrFnyzSJ4A7GKgcuVSRFbOLwJb4FqSqYGtwvRffooLyyeJ7GsT3YJXjl+uSa5S8K9BlwWIep7Us/7ptqmGKJC1rmKaqDXmlhuV+FcxsciVzYGfV4RY2yu5Ie6sVWf13XfHkuPPIjVGF31nMSD1qXtD/r8xQhN0waD0wPAsfmIv2Q9Ak6j4mAwCSIXAdskwWkykyGVg+aicrsMkxZCNrQIJQoBzo8zAaKQ5Hza1CquomTFVtcslbSTGnATMaB0Zj3WKJCi8Lm7iQ6RKZMgu+cSAJXpY3o8ibXF4hqOSqKQtRK/aloy96+nGZWOR27aFxDMIgu2xXiyxnFaE5cSfo/F6Cogi/E173v91wZpJ7CmoxXW4AyOGkEx4KWtIbOe/5av9rr7dcg2+k00mz4gAAFEXks3deBNH2AtEOANkSiPNso6okn5YQorgXvij+H8Y0jKXoCfv5Jkh5a+3G5o8onE4qsHwxXV5QLzLZs7OzRB45YO7GTwDSmey6Uq/Xwah7rf/V65CK5JLa8yMIW9kMqUauadMapfc6pnHXvTHSuQk5TNR28jIlLzxMLrhEn5S5KW6lL9PY9VFrsZCM3yhihr23D+o2H/4BcVz3XDsXAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done": false
+   },
+   "command": "xmllint --format data.xml > /small/b458453009dd/out.xml",
+   "duration_s": 0.017,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2923  write(1</small/b458453009dd/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: write()\nI/O error : No space left on device\n",
+   "stderr_bytes": 81,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5oK2sC/+1YbW/iOBD+fr/CyifYQuK8Eiqg6oW0ixbBCVi1q3YVhcS00YYExQm03fa/nx1CSHhb6AGfrlIbx56Z55nxODOuUBUEANALsqaowHBDx+OGJn5mSuCBSQZM2aJ/X8au63ghKJdHfjA2Q2CbocmSWdAAHB6brssNJVmVZBHCqm1zfhTSVeZnCcCXymiELIGXIW9CwH0BKpiaAQZfuCKoA/iXELPwJ8gjHFBoca5dHkfYLb+oiqFI7MQMKZOu0Wt2O+0f712jfd271W9abZ2MtXZXv9c1aqrMA73T1TsDUOj4AEfWMxg5LgJ+AGwnQFboB6/FPJzrDOlvgEyb+IdY7LPqqbAiHHCub5nu+VE/iyfWtuqzQiMBslwfo8Ju0Q07nUh6VhRghGdUUjlb6M+H+lm8fDxz+qy8K/SrohtCb6MpF4avCY+7HkHudDt/t7vatyyh1O37VnfpNVF2rNhv07YDhPHCaxyaYYFhidXfODTGvo3qfaN102z13smzf9tqvsMKhCUiaGDnDdUlWFVKgGXZjyzHuZnMluHMdyn5mMhitSJX4aH7smb6FJZPQvfYNo9OMmMvt/s9/Zbsuiwvd70iK6Iqre/7yLQskk1mKBSuB8ZNU7tr1rhnf4y4IPI8FHAzP/hFx+VfoyfhVZBxgxSmLPC90f1WAkRZv9Y0vd8/rvXeDuuZ4jUxMZ7Z+x7xpcbakc4sFUH2Z/WonOjEJSU/nyCSepxDdwLjpyKdN/uH5FagoKpHy+11+BOk+DrI1kwX00zf0fLRzL/rJZmv9fTrAXkOet87WvYkkA1SFCU5BdutNRLY9FTsEM3STHvade8emOWYWfSzdLxoaRdNqyjJlsirw1HctPL8WtcqnrdrFVdbJ8JVoFVeOBXOWtt0HsTPYOV7oFSX5UW2upZE2yU37G0i+Eal+LNF+gxwBwPlIzdXZMXkIrAlvhmpItgaXPdtbFJB+WzxPQ/iZ7Dy8Ut1yTVK3hXovGA2j+e1LP26baphiiQta5haqVTllRqW+pUxs8mVxIGdVYdb2Mi7I+2tlmX133XFs+POAidEBX5nMSP1qHZF/78yRQF2fK/+yPAsfGSuGo9ejaiPMRkAEA+BY5NlshhPkUnPHKNGvAJrHEM2sgQkCAXKgT4PozHH4ai5VchKZRNmpVLj4recYkoDJjQOjMa6xRwVXhY2cSHTOTJ5Fnz1QBK8LG9GkTe5vEJQSVXnLESVz/Sl/X+0+cdlYpLbtYtGIfC95LJdzLKcFoTaxJmgyweJ4Co/Ca+H344/Ncg9BdWZFtcF5HDSCRd5demDnPd0tfO93V6uwQ/S6cyz4gAAFATks3eZBVH3AlEPANkSiMtko4okn5YQorgXvij+H8Z5GHPRE/bzTZDS1toJjafAjyYFmL+YLi+oV4nsxcVFLI9sMHPCZwDpTHJdKZfLoN+61b62m6QiOaT2PHl+PZkh1cgxLFqjtHbT0O9bA30+NyGHidqOXyLywsP4gkv0SZmLcH3+EoXOGNUXC/H4gyIm2Hv7IGzz4V9qgX/XOxcAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done": false
+   },
+   "command": "xmllint --format data.xml > /small/15b2c222c33d/out.xml",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2928  write(1</small/15b2c222c33d/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: write()\nI/O error : No space left on device\n",
+   "stderr_bytes": 81,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5oK2sC/+1Y227iSBB9369o+Qkm4PuNCIiyxsmgQbACRskqGVnGbibe9QW5bUgyyb9vt22MzW0hG3jaSInb3VV1TlVXu6rDN3gFAPgMrTmsUMzE8ZmJiZ6oGnigsgFVt8jfZ891HT8C9fo0CD0zArYZmTSeBW3AIM90XYaTJrzF87wlCDYTxBFZpX7UAPusTKdQFHhZsSwWMF+ACuZmiMAXpgpagP2NT1gEM+hjDjCyGNeuezFy68+qbMgiPTMjwmRgDDuDfu/Pt4HRux7e6jfdno7HWm+g3+saMVXngN4f6P0xqPQDgGLrCUwdF4IgBLYTQisKwpdqGc51JuQ3hKaN/YM0Cmj1VFgxChk3sEz3/KgfxROaO/Vpvp0BWW6AYGW/6JadziR9Kw4RRAsiKZ8t9OdD/SheOZ4lfVraF/p10S2ht+GciaKXjMfdECP3B/3fewPtW5FQ7vZ9d7DyGis7VuK3adshRGjpNYrMqELR2OovFBleYMPWyOjedLrDN/wc3XY7b6zCsjUsaCDnFbZEtiHXAE3T70WOqZnClqHCdyn9mEzwV4aHEnvsvmyYPoXlk9D9bJufTrJgr7T7Q/0W77okrXZdkWRBFTf3fWpaFs4mM+Ir12PjpqPddZrMU+BBJox9H4bMIgj/JuN6MP8rEl5evTYuTEXge2PwrQawsn6tafpo9LnWh3usF4rXzERoYR96xFcaG0e6sFQFxZ/1o3KiE5eV/HKC2OLnHLoTGD8V6bLZf0lumeVV9dNyexP+BCm+CbIz09U80/e0fCTz74ZZ5mtD/XqMn+Ph975WPAl4g2RZzk7BbmvtDDY/FXtEizTznnbTuwdqNaaW/SwZL1vaZdNqcsJEtITJNGlaOW6ja1XP27Wq660T5sqTKs+fCmejbToP4kewyj1QrktzAt3YSKLdklv2NhN8JVLc2SJ9BrijgcqRSxVpIbsI7IhvQaoKdgbXffVMIiidLb7nQfwIVjl+uS6+Rkn7Al0WLOZxWsvyr9u2GiaL4qqGqYrSkNZqWO5Xwcw2VzIH9lYdZmmj7I54sFqR1X/XFc6OuwidCFa4vcUM16PmFfn/yhyGyAn81iPF0ewjddV+9JtY3UN4AEAyBI6Nl/FiMoUnfdOD7WSFbTIU3sgaEFmWJxzI8zgaKQ5DzK1DKso2TEVpMslbSTGnwWY0jozGpsUSFU7it3HB0yUyZRZc40gSnCRtR5G2ubxGUM5VUxaCyhX60tEfWvpxmZn4du3CaQQCP7tsV4ss5xW+OXNm8PJBZAVB+IF5PfxygrmB7ymwRXWZAcCHk0y40G+J7/i856v9773eao19x51OmhVHAMAwxJ+9yyKIehCIegTIjkBcZhtVxfm0ghCEg/AF4f8wpmEsRY8/zDdezFtrJzJ+hkE8q7Dli+nqgnqVyV5cXCTy0AYLJ3oCLJnJriv1eh2Murfa114HVyQH156fftDKZnA1cgyL1Cit1zH0++5YT+dm+DAR28lLjF84NrngYn1c5mLUSl/iyPFga7mQjN8JYoZ9sA/KLh/+AXwx2aM7FwAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done": false
+   },
+   "command": "xmllint --format data.xml > /small/4e69325a783c/out.xml",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2933  write(1</small/4e69325a783c/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: write()\nI/O error : No space left on device\n",
+   "stderr_bytes": 81,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5oK2sC/+1YbXOiSBD+fr9iik+6URjeMaWmckhy1lp6pW4lV8kWhTBuqENwGdAkm/z3m0FE8O00F/10qUoYZrr7ebqnh+6JUBMFANAzsmeoxHAj1+dGFn5iKuCBSQdM1aZ/nyee5/oRqFbHQTixIuBYkcWSWdAEHJ5YnsdJSCHmZEvVRJsL4oiuMt8rAD6r4/FYGY8sHgkQcF+ABmZWiMEXrgwaAP4mJCyCKfIJBxTZnOdUJzH2qs+aYioSO7UiyqRn9lu9buevt57Zue7fGjftjkHGeqdn3Bs6NVXlgdHtGd0hKHUDgGP7CYxdD4EgBI4bIjsKwpdyEc5zR/Q3RJZD/EMsDljtVFgxDjkvsC3v/KgfxRPrO/VZoZkC2V6AUWm/6JadTiV9Ow4xwnMqqZwt9OdD/SheMZ4FfVbeF/p10S2hd9CMi6KXlMddnyB3e93fOz39a55Q5vZ9u7fymii7duK35TghwnjpNY6sqMSwxOovHJmTwEGNgdm+abX7b+Q5uG233qAKYYUImth9RQ0J1pQKYFn2Pc9xYSa3ZTj3XUo+Jo4INdnieXjsvmyYPoXlk9D9bJufTjJnr7D7feOW7Losr3ZdlRVRkzb3fWzZNskmKxJK10PzpqXftercUzBBXBj7Pgq5eRD+TcdVya29CLOfYpMUpjzwvdn7WgFE2bjWdWMw+Fzr/T3Wc8VramE8dw494iuNjSOdWyqD/M/6UTnRiUtLfjFBIPycQ3cC46ciXTT7L8mtQEHTPi23N+FPkOKbIDszXcwyfU/LRzP/rp9mvt43rofkOex/6+r5k0A2SFGU9BTsttZMYbNTsUc0TzPraTe9e2BWY2bZz9LxsqVdNq2OKowUiEbjpGnl+Y2uVTxv1yqut06Eq0CrvHAqnI226TyIH8Eq9kCZLsuLbG0jiXZLbtnbVPCVSvFni/QZ4I4GKkZuociK6UVgR3xzUmWwM7je68SigvLZ4nsexI9gFeOX6ZJrlLwv0EXBfB4valn2ddtWwxRJWtUwTVVr8loNy/zKmdnmSurA3qrDLW0U3ZEOVsuz+u+64tlx56EboRK/t5iRelS/ov9fmaEQu4HfeGR4Fj4yV81Hv07UJ5gMAEiGwHXIMllMpsikb01QM1mBdY4hG1kBEoQC5UCfx9FY4HDU3Dqkqm7DVNU6l7wVFDMaMKVxZDQ2LRao8LKwjQuZLpApsuBrR5LgZXk7irzN5TWCSqa6YCFq+dvW4E998XGZWuR27aFxBAI/vWyX8yxnJaE+dafo8kGCoiR8J7wefrnBzCT3FNRg2lwPkMNJJzzkN6R3ct6z1e63Tme1Bt9Jp7PIiiMAUBiSz95lHkQ7CEQ7AmRHIC7TjSqTfFpBiOJB+KL4fxgXYSxETzjMN0HKWms3Mn+EQTwtweLFdHVBvUplLy4uEnnkgLkbPQFIZ9LrSrVaBYP2rf5Hp0Uqkktqzw8/aKQzpBq5pk1rlN5pmcZ9e2gs5qbkMFHbyUtMXniYXHCJPilzMW4sXuLInaDGciEZv1PEFPtgH4RdPvwDgGMm7zsXAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done": false
+   },
+   "command": "xmllint --format data.xml > /small/e0349024cc53/out.xml",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "2938  write(1</small/e0349024cc53/out.xml>, \"155\\\">\\n    <name>item 155</name>\\n  </item>\\n  <item id=\\\"156\\\">\\n    \"..., 3810) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "I/O error : No space left on device: write()\nI/O error : No space left on device\n",
+   "stderr_bytes": 81,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5oK2sC/+1YbW/iOBD+fr/CyifYQuK8hwqoeiHtoUVwAlbtqV1FITHb6EKC4gTYbvvfzw4hJLwd9AqfrlIbx56Z55nxODOuUBNVANAC2TNUYriR63MjC78wFfDEpAOmatO/i4nnuX4EqtVxEE6sCDhWZLFkFjQBhyeW53EIilINCpJtyyIXxBFdZb5XAFyo47EzkixLlkYQcF+ABmZWiMEXrgwaAP4mJCyCKfIJBxTZnOdUJzH2qgtNMRWJnVoRZdIz+61et/PXW8/s3Pbvjbt2xyBjvdMzHg2dmqrywOj2jO4QlLoBwLH9Asauh0AQAscNkR0F4c9yEc5zR/Q3RJZD/EMsDljtXFgxDjkvsC3v8qgfxRPre/VZoZkC2V6AUemw6I6dTiV9Ow4xwnMqqVws9JdD/SheMZ4FfVY+FPpN0R2hd9CMi6KfKY+HPkHu9rq/d3r61zyhzO3Hdm/tNVF27cRvy3FChPHKaxxZUYlhidVfODIngYMaA7N912r338hzcN9uvUEVwgoRNLH7ihoSrCkVwLLse57j0kxuy3Duu5R8TMaO4AgKr8BT92XL9Dksn4XuZ9v8dJI5e4Xd7xv3ZNdleb3rqqyImrS972PLtkk2WZFQuh2ady39oVXnXoIJ4sLY91HIzYPwbzquIoufygsnbJLClAd+NHtfK4AoG7e6bgwGn2u9f8B6rnhNLYznzrFHfK2xdaRzS2WQ/9k8Kmc6cWnJLyYIlD/n0J3B+LlIF83+S3IrUNC0T8vtbfgzpPg2yN5M17JMP9Dy0cx/6KeZr/eN2yF5Dvvfunr+JJANUhQlPQX7rTVT2OxUHBDN08x62m3vnpj1mFn1s3S8amlXTasD0UhynNE4aVp5fqtr1S7btWqbrRPhKtAqL5wLZ6ttugziR7CKPVCmy/IiW9tKov2SO/Y2FXylUvzFIn0BuJOBipFbKrJiehHYE9+cVBnsDa73OrGooHyx+F4G8SNYxfhluuQaJR8KdFEwn8fLWpZ93XbVMEWS1jVMU9WavFHDMr9yZna5kjpwsOpwKxtFd6Sj1fKs/ruueHHceehGqMQfLGakHtVv6P9XZijEbuA3nhmehc/MTfPZrxP1CSYDAJIhcB2yTBaTKTLpWxPUTFZgnWPIRlaABKFAOdDnaTSWOBw1twmpqrswVbXOJW8FxYwGTGmcGI1tiwUqvCzs4kKmC2SKLPjaiSR4Wd6NIu9yeYOgkqkuWYgan+tLB3/qy4/L1CK3aw+NIxD46WW7nGc5Kwn1qTtF108Swa19J7yefrnBzCT3FNRg2lwPkMNJJzzkN6R3ct6z1e63Tme9Bt9Jp7PMihMAUBiSz951HkQ7CkQ7AWRPIK7TjSqTfFpDiOJR+KL4fxiXYSxETzjON0HKWms3Mn+EQTwtweLFdH1BvUllr66uEnnkgLkbvQBIZ9LrSrVaBYP2vf5Hp0Uqkktqzw8/aKQzpBq5pk1rlN5pmcZje2gs56bkMFHbyUtMXniYXHCJPilzMW4sX+LInaDGaiEZv1PEFPtoH9R9PvwDw6KpfzsXAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:22:07Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "output holds 2000 of 2000 items",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xmllint --format data.xml > out.xml",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "output holds 2000 of 2000 items",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xmllint --format data.xml > out.xml",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "output holds 2000 of 2000 items",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xmllint --format data.xml > out.xml",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "output holds 2000 of 2000 items",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xmllint --format data.xml > out.xml",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "output holds 2000 of 2000 items",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "output is not a whole XML document: ParseError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "xmllint --format data.xml > out.xml",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.xml",
+ "problems": [],
+ "programs": "xmllint -> /usr/bin/xmllint",
+ "promise": "xmllint --format writes the XML document, indented.",
+ "promise_url": "https://gnome.pages.gitlab.gnome.org/libxml2/xmllint.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:06Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "xmllint",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "xmllint: using libxml version 21309"
+}
