@@ -10,8 +10,11 @@ export const PROGRAMS = {
   "rscript-cat--disk-full-middle"
  ],
  "aria2c": [
+  "aria2c--http-403",
   "aria2c--http-404",
-  "aria2c--http-cut"
+  "aria2c--http-429",
+  "aria2c--http-cut",
+  "aria2c--http-login-page"
  ],
  "awk": [
   "awk--dev-full",
@@ -90,11 +93,17 @@ export const PROGRAMS = {
  ],
  "curl": [
   "curl-o--disk-full-middle",
+  "curl-o--http-403",
   "curl-o--http-404",
+  "curl-o--http-429",
   "curl-o--http-500",
   "curl-o--http-cut",
   "curl-o--http-cut-no-length",
-  "curl-remote-name--http-404"
+  "curl-o--http-login-page",
+  "curl-remote-name--http-403",
+  "curl-remote-name--http-404",
+  "curl-remote-name--http-429",
+  "curl-remote-name--http-login-page"
  ],
  "cut": [
   "cut--dev-full",
@@ -242,7 +251,8 @@ export const PROGRAMS = {
  ],
  "java": [
   "java-printf--dev-full",
-  "java-printf--disk-full-middle"
+  "java-printf--disk-full-middle",
+  "java-printf--file-size-limit"
  ],
  "jest": [
   "jest--tests-not-found"
@@ -253,6 +263,7 @@ export const PROGRAMS = {
  ],
  "jq": [
   "jq--dev-full",
+  "jq--file-size-limit",
   "jq--input-byte-changed",
   "jq--input-cut",
   "jq-c--dev-full",
@@ -376,7 +387,8 @@ export const PROGRAMS = {
  ],
  "paste": [
   "paste--dev-full",
-  "paste--disk-full-middle"
+  "paste--disk-full-middle",
+  "paste-many--open-files-limit"
  ],
  "pdftotext": [
   "pdftotext--dev-full",
@@ -392,7 +404,8 @@ export const PROGRAMS = {
   "perl-print--dev-full",
   "perl-print--disk-full-middle",
   "perl-printf--dev-full",
-  "perl-printf--disk-full-middle"
+  "perl-printf--disk-full-middle",
+  "perl-printf--file-size-limit"
  ],
  "pg_dump": [
   "pg_dump--disk-full-middle",
@@ -436,6 +449,7 @@ export const PROGRAMS = {
   "python3-m-json-tool-compact--disk-full-middle",
   "python3-print--dev-full",
   "python3-print--disk-full-middle",
+  "python3-print--file-size-limit",
   "python3-write-no-close--disk-full-middle",
   "python3-write-with--disk-full-middle"
  ],
@@ -450,6 +464,7 @@ export const PROGRAMS = {
   "python3-m-json-tool-compact--disk-full-middle",
   "python3-print--dev-full",
   "python3-print--disk-full-middle",
+  "python3-print--file-size-limit",
   "python3-write-no-close--disk-full-middle",
   "python3-write-with--disk-full-middle"
  ],
@@ -518,6 +533,7 @@ export const PROGRAMS = {
  "sort": [
   "sort-V--dev-full",
   "sort-V--disk-full-middle",
+  "sort-m-many--open-files-limit",
   "sort-n--dev-full",
   "sort-n--disk-full-middle",
   "sort-o--disk-full-middle",
@@ -578,6 +594,7 @@ export const PROGRAMS = {
  "tar": [
   "tar-c-stdout--dev-full",
   "tar-c-stdout--disk-full-middle",
+  "tar-c-stdout--file-size-limit",
   "tar-cf-bzip2--disk-full-middle",
   "tar-cf-xz--disk-full-middle",
   "tar-czf--disk-full-middle",
@@ -660,9 +677,12 @@ export const PROGRAMS = {
   "wc-w--disk-full"
  ],
  "wget": [
+  "wget-O--http-403",
   "wget-O--http-404",
+  "wget-O--http-429",
   "wget-O--http-cut",
-  "wget-O--http-cut-no-length"
+  "wget-O--http-cut-no-length",
+  "wget-O--http-login-page"
  ],
  "xmllint": [
   "xmllint-format--dev-full",

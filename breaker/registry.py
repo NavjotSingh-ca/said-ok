@@ -22,6 +22,15 @@ for _c in CASES:
         raise SystemExit("duplicate case id: %s" % _c.id)
     BY_ID[_c.id] = _c
 
+# Stage 10: the same commands under faults that were not tried yet (cases_ten.py).
+import cases_ten as _ten  # noqa: E402
+
+for _c in _ten.all_cases(BY_ID):
+    if _c.id.lower() in {i.lower() for i in BY_ID}:
+        raise SystemExit("duplicate case id: %s" % _c.id)
+    BY_ID[_c.id] = _c
+    CASES.append(_c)
+
 # These lie on Alpine, where BusyBox provides them, and had no check of their own.
 # The same safer form as elsewhere: pipe through cat, which reports write errors
 # (BusyBox cat too: it ended with 1 on a full disk in our plain repeats).

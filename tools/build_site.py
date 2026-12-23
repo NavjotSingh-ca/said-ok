@@ -19,12 +19,15 @@ from build_data import shown as shown_cmd  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/NavjotSingh-ca/said-ok"
-SYS = {"ubuntu": "Ubuntu 24.04", "debian": "Debian 12", "alpine": "Alpine 3.21", "macos": "macOS"}
+SYS = {"ubuntu": "Ubuntu 24.04", "debian": "Debian 12", "alpine": "Alpine 3.21", "macos": "macOS 26"}
 LIES = ("Silent lie", "Quiet lie")
-FAULT_ORDER = ["http-404", "http-500", "step-fails", "bad-statement", "db-missing", "tests-not-found", "test-renamed",
+FAULT_ORDER = ["http-404", "http-403", "http-429", "http-500", "step-fails", "bad-statement", "db-missing", "tests-not-found", "test-renamed",
                "input-cut", "input-byte-changed", "http-cut", "dev-full", "disk-full", "disk-full-middle",
-               "read-only-dir", "http-cut-no-length"]
+               "read-only-dir", "file-size-limit", "open-files-limit", "http-cut-no-length", "http-login-page", "mirror-down"]
 FAULT_SHORT = {
+    "http-403": "server answers 403", "http-429": "server answers 429 (too many requests)",
+    "http-login-page": "server sends a sign-in page with 200", "file-size-limit": "file size limit",
+    "open-files-limit": "too few open files allowed", "mirror-down": "package mirror down",
     "dev-full": "output to /dev/full", "disk-full": "disk full", "disk-full-middle": "disk fills up",
     "read-only-dir": "read-only folder", "http-404": "server answers 404", "http-500": "server answers 500",
     "http-cut": "connection cut", "http-cut-no-length": "connection cut, no length sent",

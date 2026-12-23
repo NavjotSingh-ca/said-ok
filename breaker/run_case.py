@@ -66,6 +66,8 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             case.fault.apply(ctx)
         command = ctx.render(command_template or case.command)
+        # A fault may set a limit in the shell that runs the command (ulimit), before the command itself.
+        command = getattr(ctx, "command_prefix", "") + command
         # Environment values may name a path or address that the fault changed ({out}, {url}).
         ctx.env = {k: ctx.render(v) for k, v in ctx.env.items()}
         if getattr(case, "traced", True) and os.environ.get("SAIDOK_NO_STRACE") != "1":

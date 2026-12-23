@@ -83,6 +83,15 @@ A result counts only if all of these are true. The test program enforces each on
 
 Faults added in stage 3: `disk-full-middle` (the disk fills up part way through), `http-500`, `http-cut-no-length` (the server sends no length and closes early), `read-only-dir`, `input-cut` and `input-byte-changed` (the input is damaged), `bad-statement` (one statement in the middle of a database script is wrong), `db-missing`, `tests-not-found` and `test-renamed` (a test runner finds no tests), and `mirror-down` (a package mirror is unreachable). Each case's raw record holds its own proof lines.
 
+## Faults added in stage 10
+
+The same commands as before, with faults from the plan that had not been tried:
+
+- **403 and 429:** our server answers "403 Forbidden" or "429 Too Many Requests" with a short HTML page. Proof: the server's log.
+- **A sign-in page with 200:** our server answers "200 OK" but sends an HTML sign-in page instead of the file, as a site does when a session or link has run out. Proof: the server's log shows the page was sent. No downloader can tell this from the real file, so these results show what only a checksum or a look at the content can catch.
+- **A file size limit:** `ulimit -f 16` (16 KiB) in the shell that runs the command, smaller than the output. Proof: a write to the command's own file failed with EFBIG, or the process was killed by SIGXFSZ. Failures on a runtime's own files (the JVM's performance file under /tmp) do not count.
+- **Too few open files:** `ulimit -n 12`, for commands that keep many files open at once (paste, sort -m, tee, a Python program). Proof: a call failed with EMFILE. A first try with commands that open one file after another (grep -r, md5sum, tar, find) never reached the limit, so those were "Not a test" and are not published.
+
 ## macOS (no Docker, no strace)
 
 GitHub's macOS machines have no Docker and no strace. There the breaker runs directly on the machine (`.github/workflows/macos.yml`), as the runner's ordinary user, each run in a new empty folder, and only for faults whose proof needs no trace:
@@ -122,5 +131,6 @@ A result is true for the exact versions, system and settings in its record. Anot
 
 - 2026-12-23: first version, written before any test.
 - 2026-12-23: the proof for `step-fails` may also be a step's non-zero exit, where the cause is not a failed call. Commands that need sudo run without strace (sudo cannot work under strace); their exit code is still read two ways, and the proof comes from our own server's log.
+- 2026-12-23: added stage 10 faults (403, 429, a sign-in page with 200, a file size limit, too few open files).
 - 2026-12-23: added the macOS mode (no strace; only faults whose proof needs no trace), before running it on macOS.
 - 2026-12-23: added the sweep (stage 5). Written after a trial on two commands (cat, gzip) and before the full run.
