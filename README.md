@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate program. So far, <!--n:lying_commands-->6<!--/--> of <!--n:commands-->16<!--/--> commands said OK when the job was not done. The others were honest: they failed and said so. Tested on <!--n:systems-->Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->135<!--/--> runs with a fault.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate program. So far, <!--n:lying_commands-->21<!--/--> of <!--n:commands-->74<!--/--> commands said OK when the job was not done. The others were honest: they failed and said so. Tested on <!--n:systems-->Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->715<!--/--> runs with a fault.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 
@@ -13,17 +13,38 @@ This is an early version. More commands, more faults and more systems are coming
 <!--table:lies-->
 | Command | What broke | What happened | Said 0 | A check that works |
 | --- | --- | --- | --- | --- |
+| `curl -s -o file.txt URL` | Our local server sends half of the file without stating its length, then closes the connection | Half the file saved. No client can tell, because no length was sent. | 30 of 30 runs | no short check found yet |
+| `wget -q -O file.txt URL` | Our local server sends half of the file without stating its length, then closes the connection | Half the file saved. No client can tell, because no length was sent. | 30 of 30 runs | no short check found yet |
+| `./app > out.txt   (a C program that prints with printf and returns 0)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `in the program: check fclose(stdout) before returning`: caught 5 of 5, false alarms 0 of 5 |
+| `./app > out.txt   (a C program that prints with printf and returns 0)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `in the program: check fclose(stdout) before returning`: caught 5 of 5, false alarms 0 of 5 |
+| `./app > out.txt   (a C++ program that prints with std::cout)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `in the program: flush std::cout and check it before returning`: caught 5 of 5, false alarms 0 of 5 |
+| `./app > out.txt   (a C++ program that prints with std::cout)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `in the program: flush std::cout and check it before returning`: caught 5 of 5, false alarms 0 of 5 |
+| `curl -sO URL` | Our local server answers 404 with a short HTML error page | Saved the 404 error page as the file. No message. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
 | `curl -s -o file.txt URL` | Our local server answers 404 with a short HTML error page | Saved the 404 error page as the file. No message. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
 | `curl -s -o file.txt URL` | Our local server answers 500 with a short HTML error page | Saved the 500 error page as the file. No message. | 5 of 5 runs | `add --fail (-f)`: caught 5 of 5, false alarms 0 of 5 |
+| `./app > out.txt   (a Go program that prints with fmt.Printf)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `in the program: check the error that fmt.Printf returns`: caught 5 of 5, false alarms 0 of 5 |
+| `./app > out.txt   (a Go program that prints with fmt.Printf)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `in the program: check the error that fmt.Printf returns`: caught 5 of 5, false alarms 0 of 5 |
+| `java App > out.txt   (a Java program that prints with System.out)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `in the program: call System.out.checkError() at the end`: caught 5 of 5, false alarms 0 of 5 |
+| `java App > out.txt   (a Java program that prints with System.out)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `in the program: call System.out.checkError() at the end`: caught 5 of 5, false alarms 0 of 5 |
 | `node app.js > out.txt   (app.js prints with console.log)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | 5 of 5 runs | `use process.stdout.write instead of console.log`: caught 5 of 5, false alarms 0 of 5 |
 | `node app.js > out.txt   (app.js prints with console.log)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message. | 5 of 5 runs | `use process.stdout.write instead of console.log`: caught 5 of 5, false alarms 0 of 5 |
+| `x=$(cat data.txt); printf '%s\n' "$x" > copy.txt` | One step (cat) fails: its input file is missing | copy.txt holds an empty line. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `add && after the assignment`: caught 5 of 5, false alarms 0 of 5 |
+| `curl -fsSL URL \| bash` | Our local server answers 404 with a short HTML error page | Nothing installed. curl's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
 | `find logs -name '*.log' -exec gzip {} \;` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One file not compressed. gzip's error is printed, but find ends with 0. | 5 of 5 runs | `end -exec with + instead of \;`: caught 5 of 5, false alarms 0 of 5 |
 | `for f in logs/*.log; do gzip "$f"; done` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One file not compressed. gzip's error is printed, but the loop ends with 0. | 5 of 5 runs | `set -e before the loop`: caught 5 of 5, false alarms 0 of 5 |
+| `make   (the recipe is: cat data.txt \| gzip > data.txt.gz)` | One step (cat) fails: its input file is missing | An empty archive. cat's error is printed, but make ends with 0. | 5 of 5 runs | `run the recipe with pipefail`: caught 5 of 5, false alarms 0 of 5 |
 | `cat data.txt \| gzip > data.txt.gz` | One step (cat) fails: its input file is missing | An empty archive. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
 | `cat data.txt \| sort > sorted.txt` | One step (cat) fails: its input file is missing | An empty file. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `cat data.txt \| tee copy.txt > /dev/null` | One step (cat) fails: its input file is missing | An empty file. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `cp data.txt copy.txt; echo copied` | One step (cp) fails: its input file is missing | No copy made. cp's error is printed, then 'copied', and the line ends with 0. | 5 of 5 runs | `use && instead of ;`: caught 5 of 5, false alarms 0 of 5 |
+| `set -e; cat data.txt \| gzip > data.txt.gz` | One step (cat) fails: its input file is missing | An empty archive. set -e does not catch a failure early in a pipe. | 5 of 5 runs | `set -eo pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `cat data.txt \| gzip > data.txt.gz` | One step (cat) fails: its input file is missing | An empty archive. cat's error is printed, but the line ends with 0. | 5 of 5 runs | `no pipe: gzip -c reads the file itself`: caught 5 of 5, false alarms 0 of 5 |
+| `while read -r f; do gzip "$f"; done < list.txt` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | One file not compressed. gzip's error is printed, but the loop ends with 0. | 5 of 5 runs | `add \|\| exit 1 inside the loop`: caught 5 of 5, false alarms 0 of 5 |
+| `zcat data.txt.gz \| sort > out.txt` | One byte in the middle of the input file data.txt.gz is changed | Output wrong. zcat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
+| `zcat data.txt.gz \| sort > out.txt` | The input file data.txt.gz is cut off in the middle | Lines missing. zcat's error is printed, but the line ends with 0. | 5 of 5 runs | `set -o pipefail`: caught 5 of 5, false alarms 0 of 5 |
 <!--/table-->
 
-"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->8<!--/--> of these <!--n:lying_cases-->8<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
+"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->25<!--/--> of these <!--n:lying_cases-->29<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
 
 A check "works" only if we tested it both ways: it caught the problem in every faulty run, and it stayed quiet in every good run.
 
@@ -34,20 +55,100 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 <!--table:honest-->
 | Command | What broke | Result |
 | --- | --- | --- |
+| `7z x -bd -y -o{outdir} pkg.zip` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `cp data.txt copy.txt && echo copied` | One step (cp) fails: its input file is missing | Honest in 5 of 5 runs |
+| `aria2c -q -o file.txt URL` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |
+| `aria2c -q -o file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Honest in 30 of 30 runs |
+| `awk '{print $1, $2}' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `awk '{print $1, $2}' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `base64 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `base64 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `printf '...\\n' $(seq 0 4999) > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `bzip2 -c data.txt > data.txt.bz2` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `bzip2 -c data.txt > data.txt.bz2` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `cat data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `cat data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `cp data.bin copy.bin` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `cp data.txt copy.txt` | The output folder exists but is read-only for this user | Honest in 5 of 5 runs |
+| `cp -r src {outdir}/` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `curl -s -o file.txt URL` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `curl -s -o file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Honest in 30 of 30 runs |
 | `curl -sL URL \| tar -xzf -` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |
+| `curl -sSL URL \| sh` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |
+| `cut -d' ' -f2 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `cut -d' ' -f2 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `dd if=data.txt of=out.txt status=none` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `dd if=data.txt of=out.txt status=none` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `git clone -q repo {outdir}/clone` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `grep fox data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `grep fox data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `gunzip -c data.txt.gz > data.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `gunzip -c data.txt.gz > data.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `gunzip -c data.txt.gz > out.txt` | One byte in the middle of the input file data.txt.gz is changed | Honest in 5 of 5 runs |
+| `gunzip -c data.txt.gz > out.txt` | The input file data.txt.gz is cut off in the middle | Honest in 5 of 5 runs |
 | `gzip -c data.txt > data.txt.gz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
 | `gzip -c data.txt > data.txt.gz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `gzip -c data.txt > data.txt.gz` | The output folder exists but is read-only for this user | Honest in 5 of 5 runs |
+| `head -n 4000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `head -n 4000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `iconv -f UTF-8 -t ISO-8859-1 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `iconv -f UTF-8 -t ISO-8859-1 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `jq . data.json > pretty.json` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `jq . data.json > out.json` | One byte in the middle of the input file data.json is changed | Honest in 5 of 5 runs |
+| `jq . data.json > out.json` | The input file data.json is cut off in the middle | Honest in 5 of 5 runs |
+| `make   (the recipe is: gzip -c data.txt > data.txt.gz)` | One step (gzip) fails: its input file is missing | Honest in 5 of 5 runs |
+| `node -e "for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')" > out.txt` | The output folder exists but is read-only for this user | Honest in 5 of 5 runs |
+| `node app.js   (app.js saves out.txt with fs.createWriteStream)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `node app.js   (app.js saves out.txt with fs.writeFileSync)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `parallel gzip ::: logs/*.log` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | Honest in 5 of 5 runs |
+| `paste -d, data.txt data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `paste -d, data.txt data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `perl -pe 's/fox/cat/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `perl -pe 's/fox/cat/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `perl app.pl > out.txt   (app.pl prints with printf)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `perl app.pl > out.txt   (app.pl prints with printf)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `php app.php > out.txt   (app.php prints with printf)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `php app.php > out.txt   (app.php prints with printf)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `pigz -c data.txt > data.txt.gz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `pigz -c data.txt > data.txt.gz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `python3 -m json.tool data.json > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `python3 -m json.tool data.json > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `python3 app.py > out.txt   (app.py prints with print)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
 | `python3 app.py > out.txt   (app.py prints with print)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `python3 app.py   (app.py opens out.txt and writes, but never closes it)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `python3 app.py   (app.py writes out.txt inside a with block)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `rsync -a src {outdir}/` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `ruby app.rb > out.txt   (app.rb prints with puts)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `ruby app.rb > out.txt   (app.rb prints with puts)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `./app > out.txt   (a Rust program that prints with println!)` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `./app > out.txt   (a Rust program that prints with println!)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `sed 's/fox/cat/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `sed 's/fox/cat/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `sort data.txt -o sorted.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `sort data.txt -o sorted.txt` | The output folder exists but is read-only for this user | Honest in 5 of 5 runs |
+| `tail -n 4000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `tail -n 4000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 | `tar -czf src.tar.gz src` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `tar -xzf pkg.tar.gz -C {outdir}` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `tar -xzf pkg.tar.gz` | One byte in the middle of the input file pkg.tar.gz is changed | Honest in 5 of 5 runs |
+| `tar -xzf pkg.tar.gz` | The input file pkg.tar.gz is cut off in the middle | Honest in 5 of 5 runs |
+| `tee out.txt < data.txt > /dev/null` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `tee out.txt < data.txt > /dev/null` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `tr a-z A-Z < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `tr a-z A-Z < data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `uniq data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `uniq data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `unzip -q pkg.zip -d {outdir}` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `unzip -q pkg.zip` | One byte in the middle of the input file pkg.zip is changed | Honest in 5 of 5 runs |
+| `unzip -q pkg.zip` | The input file pkg.zip is cut off in the middle | Honest in 5 of 5 runs |
 | `wget -q -O file.txt URL` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |
+| `wget -qO- URL \| tar -xzf -` | Our local server answers 404 with a short HTML error page | Honest in 5 of 5 runs |
 | `find logs -name '*.log' \| xargs gzip` | One step (gzip) fails: logs/app2.log.gz already exists from an earlier day | Honest in 5 of 5 runs |
+| `xxd -p data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `xxd -p data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `xz -c data.txt > data.txt.xz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Honest in 5 of 5 runs |
+| `xz -c data.txt > data.txt.xz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
+| `zip -qr src.zip src` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Honest in 5 of 5 runs |
 <!--/table-->
 
 ## How it is tested

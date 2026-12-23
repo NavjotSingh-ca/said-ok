@@ -1,0 +1,264 @@
+// Rules that connect a command line to tested cases. A rule never states a
+// result itself: it names case ids, and every number comes from data/commands.json.
+//
+// `likely: true` marks faults that happen in ordinary work (a server error, a
+// failing step in a pipe or loop). Only those make the Claude Code hook speak.
+
+import { parse, program, hasFlag, shellOptions, innerScript } from "./shell.mjs";
+
+const FAIL_FLAGS = { short: ["f"], long: ["--fail", "--fail-with-body", "--fail-early"] };
+
+// Programs that accept empty input happily, so a failure before them in a pipe is hidden.
+const QUIET_SINKS = new Set(["gzip", "pigz", "xz", "bzip2", "zstd", "sort", "uniq", "tee", "cat", "sh", "bash", "dash",
+  "head", "tail", "wc", "tr", "sed", "awk", "gawk", "cut", "base64", "psql", "mysql", "sqlite3", "redis-cli", "jq"]);
+
+function redirectsToFile(c) {
+  return c.redirects.some((r) => (r.op === ">" || r.op === ">>" || r.op === ">|" || r.op === "&>") && r.target && !/^\/dev\/(null|stderr|stdout|tty)$/.test(r.target) && (r.fd === "" || r.fd === "1"));
+}
+
+export function findings(line) {
+  const out = [];
+  const seen = new Set();
+  const add = (f) => { const k = f.rule + ":" + (f.subject || ""); if (!seen.has(k)) { seen.add(k); out.push(f); } };
+  walk(line, add, 0);
+  return out;
+}
+
+function walk(line, add, depth) {
+  const cmds = parse(line);
+  const progs = cmds.map((c) => program(c.argv));
+  // bash -c '...' and sh -c '...': look inside too
+  cmds.forEach((c) => {
+    const inner = innerScript(c.argv);
+    if (inner && depth < 3) walk(inner.script, add, depth + 1);
+  });
+
+  // ---- pipes
+  const pipes = {};
+  cmds.forEach((c, i) => { if (c.pipeSize > 1) (pipes[c.pipe] = pipes[c.pipe] || []).push(i); });
+  for (const idx of Object.values(pipes)) {
+    const first = idx[0], last = idx[idx.length - 1];
+    const opts = shellOptions(cmds, first);
+    if (opts.pipefail) continue;
+    const names = idx.map((i) => progs[i].name);
+    const lastName = names[names.length - 1];
+    const firstName = names[0];
+    const sinkWrites = redirectsToFile(cmds[last]) || ["tee", "sh", "bash"].includes(lastName);
+    let ids = ["pipe-cat-gzip--step-fails", "pipe-cat-sort--step-fails", "pipe-tee--step-fails", "zcat-pipe-sort--input-cut"];
+    if (firstName === "curl" && ["sh", "bash"].includes(lastName)) ids = ["curl-fsSL-pipe-bash--http-404", "curl-sSL-pipe-sh--http-404"];
+    if (opts.errexit) ids = ["set-e-pipe--step-fails"].concat(ids);
+    add({
+      rule: "pipe", subject: names.join(" | "), lies: true,
+      likely: sinkWrites && QUIET_SINKS.has(lastName),
+      say: `In a pipe, only the last command's exit code counts. If ${names.slice(0, -1).join(" or ")} fails, the line can still end with 0.` +
+        (opts.errexit ? " set -e does not change this." : ""),
+      check: "set -o pipefail (before the pipe)",
+      cases: ids,
+    });
+  }
+
+  // ---- loops
+  cmds.forEach((c, i) => {
+    if (c.argv[0] === "for" || c.argv[0] === "while" || c.argv[0] === "until") {
+      const opts = shellOptions(cmds, i);
+      const body = cmds.slice(i + 1).filter((b) => b.loop);
+      const guarded = body.some((b) => b.joinBefore === "||") || opts.errexit;
+      if (!guarded && body.length) {
+        add({
+          rule: "loop", subject: c.argv[0] + " loop", lies: true, likely: true,
+          say: `A ${c.argv[0]} loop ends with the exit code of its last command. A failure in an earlier round is lost.`,
+          check: `add || exit 1 after the command inside the loop, or set -e before it`,
+          cases: c.argv[0] === "for" ? ["for-loop-gzip--step-fails"] : ["while-read-gzip--step-fails"],
+        });
+      }
+    }
+  });
+
+  // ---- `a; b`: the status is b's
+  cmds.forEach((c, i) => {
+    const closing = ["done", "do", "then", "fi", "esac", "else", "}"].includes(c.argv[0]);
+    if (i > 0 && c.joinBefore === ";" && !c.loop && !closing && !cmds[i - 1].loop && cmds[i - 1].argv[0] !== "done") {
+      const prev = progs[i - 1].name, now = progs[i].name;
+      if (!prev || prev === "set" || prev === "cd" || prev === "export") return;
+      if (/^[A-Za-z_][A-Za-z0-9_]*=\$\(/.test(cmds[i - 1].argv[0] || "") && !progs[i - 1].name) return;
+      add({
+        rule: "semicolon", subject: `${prev}; ${now}`, lies: true,
+        likely: ["echo", "printf", "true", ":"].includes(now),
+        say: `With ';' the line ends with the exit code of ${now}. If ${prev} failed, that is lost.`,
+        check: "use && instead of ;",
+        cases: ["semicolon-then-echo--step-fails"],
+      });
+    }
+  });
+
+  // ---- x=$(cmd) followed by a use of x
+  cmds.forEach((c, i) => {
+    const a = c.argv[0] || "";
+    if (c.argv.length === 1 && /^[A-Za-z_][A-Za-z0-9_]*=\$\(/.test(a) && cmds[i + 1] && cmds[i + 1].joinBefore === ";") {
+      add({
+        rule: "subst", subject: a.split("=")[0] + "=$( )", lies: true, likely: true,
+        say: "If the command inside $( ) fails, the variable is just empty and the next command runs anyway.",
+        check: "put && after the assignment",
+        cases: ["command-substitution--step-fails"],
+      });
+    }
+  });
+
+  // ---- single programs
+  cmds.forEach((c, i) => {
+    const p = progs[i];
+    const a = p.args;
+    switch (p.name) {
+      case "curl": {
+        const fails = hasFlag(a, FAIL_FLAGS.short, FAIL_FLAGS.long);
+        const saves = hasFlag(a, ["o", "O"], ["--output", "--remote-name", "--remote-name-all"]) || redirectsToFile(c);
+        if (!fails && (saves || c.pipeSize > 1)) {
+          add({
+            rule: "curl-no-fail", subject: "curl", lies: true, likely: true,
+            say: "Without -f (--fail), curl treats a server error page (404, 500) as a normal download and ends with 0.",
+            check: "add -f (or --fail-with-body)",
+            cases: ["curl-o--http-404", "curl-o--http-500", "curl-O--http-404"],
+          });
+        }
+        add({ rule: "tested", subject: "curl", lies: false, cases: ["curl-o--http-cut", "curl-o--disk-full-middle"] });
+        add(NO_LENGTH("curl", ["curl-o--http-cut-no-length"]));
+        break;
+      }
+      case "wget":
+        add({ rule: "tested", subject: "wget", lies: false, cases: ["wget-O--http-404", "wget-O--http-cut", "wget-qO-pipe-tar--http-404"] });
+        add(NO_LENGTH("wget", ["wget-O--http-cut-no-length"]));
+        break;
+      case "find":
+        if (a.includes("-exec") || a.includes("-execdir") || a.includes("-ok")) {
+          const k = a.findIndex((x) => x === "-exec" || x === "-execdir");
+          const tail = a.slice(k);
+          const semicolon = tail.includes(";") || tail.includes("\\;");
+          if (semicolon && !tail.includes("+")) {
+            add({
+              rule: "find-exec", subject: "find -exec ... \\;", lies: true, likely: true,
+              say: "With -exec ... \\;, find ends with 0 even when the command fails for some files.",
+              check: "end -exec with + instead of \\;",
+              cases: ["find-exec-semicolon--step-fails"],
+            });
+          }
+        }
+        break;
+      case "xargs":
+        add({ rule: "tested", subject: "xargs", lies: false, cases: ["xargs-gzip--step-fails"] });
+        break;
+      case "parallel":
+        add({ rule: "tested", subject: "parallel", lies: false, cases: ["parallel-gzip--step-fails"] });
+        break;
+      case "make":
+        add({
+          rule: "make", subject: "make", lies: false, likely: false,
+          say: "make itself stops at a failing recipe line, but a recipe line with a pipe hides failures before its last command.",
+          check: "make SHELL=/bin/bash .SHELLFLAGS='-o pipefail -c'",
+          cases: ["make-plain--step-fails", "make-pipe--step-fails"],
+        });
+        break;
+      case "node":
+      case "nodejs":
+        if (redirectsToFile(c) || c.pipeSize > 1) {
+          add({
+            rule: "node-console", subject: "node", lies: true, likely: false,
+            say: "console.log ignores write errors: if the disk fills up, the output is lost and node still ends with 0.",
+            check: "write with process.stdout.write, which fails loudly",
+            cases: ["node-console-log--dev-full", "node-console-log--disk-full-middle"],
+          });
+        }
+        add({ rule: "tested", subject: "node", lies: false, cases: ["node-writefilesync--disk-full-middle", "node-createwritestream--disk-full-middle", "node-console-log--read-only-dir"] });
+        break;
+      case "java":
+        if (redirectsToFile(c) || c.pipeSize > 1) {
+          add({
+            rule: "java-out", subject: "java", lies: true, likely: false,
+            say: "System.out never reports write errors by itself: if the disk fills up, output is lost and java ends with 0.",
+            check: "call System.out.checkError() at the end of the program",
+            cases: ["java-printf--dev-full", "java-printf--disk-full-middle"],
+          });
+        }
+        break;
+      case "go":
+        if (a[0] === "run" && (redirectsToFile(c) || c.pipeSize > 1)) {
+          add({
+            rule: "go-print", subject: "go run", lies: true, likely: false,
+            say: "fmt.Println and fmt.Printf return write errors that programs usually ignore: if the disk fills up, output is lost and the program ends with 0.",
+            check: "check the error that fmt.Printf returns",
+            cases: ["go-printf--dev-full", "go-printf--disk-full-middle"],
+          });
+        }
+        break;
+      default: {
+        const simple = SIMPLE[p.name];
+        if (simple) add({ rule: "tested", subject: p.name, lies: false, cases: simple });
+      }
+    }
+  });
+}
+
+// A download whose server sends no length: when the connection drops, the client cannot know.
+const NO_LENGTH = (name, cases) => ({
+  rule: "no-length", subject: name + " (server sends no length)", lies: true, likely: false,
+  say: "If the server sends no length and the connection drops, the download looks complete to any client. This is how HTTP works, not a bug in " + name + ".",
+  check: "no short check works on the client; compare a size or checksum the publisher gives",
+  cases,
+});
+
+// Programs tested on their own, where the result is in the data. The lookup
+// reports what the data says about them, honest or not.
+const SIMPLE = {
+  gzip: ["gzip-c--dev-full", "gzip-c--disk-full-middle", "gzip-c--read-only-dir"],
+  gunzip: ["gunzip-c--dev-full", "gunzip-c--disk-full-middle", "gunzip-c--input-cut", "gunzip-c--input-byte-changed"],
+  zcat: ["zcat-pipe-sort--input-cut", "zcat-pipe-sort--input-byte-changed"],
+  tar: ["tar-czf--disk-full-middle", "tar-xzf--disk-full-middle", "tar-xzf--input-cut", "tar-xzf--input-byte-changed"],
+  cp: ["cp--disk-full-middle", "cp-r--disk-full-middle", "cp--read-only-dir"],
+  rsync: ["rsync-a--disk-full-middle"],
+  sort: ["sort-o--disk-full-middle", "sort-o--read-only-dir"],
+  jq: ["jq--dev-full", "jq--input-cut", "jq--input-byte-changed"],
+  python3: ["python3-print--dev-full", "python3-print--disk-full-middle", "python3-write-no-close--disk-full-middle", "python3-write-with--disk-full-middle", "python3-json-tool--dev-full"],
+  python: ["python3-print--dev-full", "python3-print--disk-full-middle"],
+  printf: ["bash-printf--dev-full"],
+  cat: ["cat--dev-full", "cat--disk-full-middle"],
+  sed: ["sed--dev-full", "sed--disk-full-middle"],
+  awk: ["awk--dev-full", "awk--disk-full-middle"],
+  gawk: ["awk--dev-full", "awk--disk-full-middle"],
+  grep: ["grep--dev-full", "grep--disk-full-middle"],
+  cut: ["cut--dev-full", "cut--disk-full-middle"],
+  tr: ["tr--dev-full", "tr--disk-full-middle"],
+  head: ["head--dev-full", "head--disk-full-middle"],
+  tail: ["tail--dev-full", "tail--disk-full-middle"],
+  uniq: ["uniq--dev-full", "uniq--disk-full-middle"],
+  base64: ["base64--dev-full", "base64--disk-full-middle"],
+  tee: ["tee--dev-full", "tee--disk-full-middle"],
+  iconv: ["iconv--dev-full", "iconv--disk-full-middle"],
+  paste: ["paste--dev-full", "paste--disk-full-middle"],
+  dd: ["dd--dev-full", "dd--disk-full-middle"],
+  xxd: ["xxd--dev-full", "xxd--disk-full-middle"],
+  perl: ["perl-pe--dev-full", "perl-pe--disk-full-middle", "perl-printf--dev-full", "perl-printf--disk-full-middle"],
+  ruby: ["ruby-puts--dev-full", "ruby-puts--disk-full-middle"],
+  php: ["php-echo--dev-full", "php-echo--disk-full-middle"],
+  xz: ["xz-c--dev-full", "xz-c--disk-full-middle"],
+  bzip2: ["bzip2-c--dev-full", "bzip2-c--disk-full-middle"],
+  pigz: ["pigz-c--dev-full", "pigz-c--disk-full-middle"],
+  unzip: ["unzip--disk-full-middle", "unzip--input-cut", "unzip--input-byte-changed"],
+  zip: ["zip-r--disk-full-middle"],
+  "7z": ["7z-x--disk-full-middle"],
+  aria2c: ["aria2c--http-404", "aria2c--http-cut"],
+  git: ["git-clone-local--disk-full-middle"],
+};
+
+export const ALL_CASE_IDS = () => {
+  const ids = new Set(Object.values(SIMPLE).flat());
+  // the ids named inside walk(); kept here so a test can check that each exists in the data
+  for (const id of ["pipe-cat-gzip--step-fails", "pipe-cat-sort--step-fails", "pipe-tee--step-fails", "zcat-pipe-sort--input-cut",
+    "curl-fsSL-pipe-bash--http-404", "curl-sSL-pipe-sh--http-404", "set-e-pipe--step-fails", "for-loop-gzip--step-fails",
+    "while-read-gzip--step-fails", "semicolon-then-echo--step-fails", "command-substitution--step-fails", "curl-o--http-404",
+    "curl-o--http-500", "curl-O--http-404", "curl-o--http-cut", "curl-o--disk-full-middle", "curl-o--http-cut-no-length",
+    "wget-O--http-404", "wget-O--http-cut", "wget-O--http-cut-no-length", "wget-qO-pipe-tar--http-404",
+    "find-exec-semicolon--step-fails", "xargs-gzip--step-fails", "parallel-gzip--step-fails", "make-plain--step-fails",
+    "make-pipe--step-fails", "node-console-log--dev-full", "node-console-log--disk-full-middle", "node-writefilesync--disk-full-middle",
+    "node-createwritestream--disk-full-middle", "node-console-log--read-only-dir", "java-printf--dev-full", "java-printf--disk-full-middle",
+    "go-printf--dev-full", "go-printf--disk-full-middle"]) ids.add(id);
+  return [...ids];
+};
