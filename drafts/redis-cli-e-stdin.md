@@ -4,7 +4,7 @@ Where it would go: https://github.com/redis/redis/issues, not sent
 
 **Title:** redis-cli -e has no effect when commands are read from standard input
 
-**Version:** redis-cli 7.0.15 (Ubuntu 24.04)
+**Version:** redis-cli 7.0.15 (Ubuntu 24.04, Debian 12) and 7.2.11 (Alpine 3.21)
 
 **Steps:**
 
