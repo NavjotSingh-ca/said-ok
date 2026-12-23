@@ -404,7 +404,8 @@ export const PROGRAMS = {
  ],
  "pnpm": [
   "pnpm-install--http-404",
-  "pnpm-install--http-500"
+  "pnpm-install--http-500",
+  "pnpm-install--http-cut"
  ],
  "pr": [
   "pr-t--dev-full",
