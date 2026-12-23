@@ -1,0 +1,417 @@
+{
+ "case": "python3-write-with--disk-full-middle",
+ "command": "python3 -c \"\nwith open('{out}', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:56318e70f10c66b3c3ab81c1060d6af2b83691dfcd6221c43dfc4cdbcc228363",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/a15b1d15926c/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"\nwith open('/small/a15b1d15926c/out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.053,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1588  write(3</small/a15b1d15926c/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8160) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/c43d44c49f51/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"\nwith open('/small/c43d44c49f51/out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.061,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1592  write(3</small/c43d44c49f51/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8160) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/91f9bf75316d/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"\nwith open('/small/91f9bf75316d/out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.052,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1596  write(3</small/91f9bf75316d/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8160) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/a0655f337c4a/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"\nwith open('/small/a0655f337c4a/out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.054,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1600  write(3</small/a0655f337c4a/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8160) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/83e5a765c05f/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "python3 -c \"\nwith open('/small/83e5a765c05f/out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.051,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1604  write(3</small/83e5a765c05f/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 8160) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nOSError: [Errno 28] No space left on device\n",
+   "stderr_bytes": 118,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:07:41Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"\nwith open('out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.065,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"\nwith open('out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.06,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"\nwith open('out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.056,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"\nwith open('out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.056,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"\nwith open('out.txt', 'w') as f:\n    for i in range(5000): f.write('line %06d the quick brown fox jumps over the lazy dog\\n' % i)\"",
+   "duration_s": 0.058,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "python3 app.py   (app.py writes out.txt inside a with block)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.11",
+ "promise": "f.write writes each line to the file.",
+ "promise_url": "https://docs.python.org/3/library/io.html#io.TextIOBase.write",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:07:41Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "Python 3.11.2"
+}
