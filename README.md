@@ -736,6 +736,7 @@ git clone https://github.com/NavjotSingh-ca/said-ok && cd said-ok
 
 - A result is true for the exact versions in its record. Another version, another system, or other options can give another answer.
 - Ubuntu 24.04, Debian 12 and Alpine 3.21 (where most tools are BusyBox) are tested; macOS only for server errors, cut downloads and failing steps. Windows is not tested. The same command can give another answer on another system, and often does.
+- Not tested yet: Docker, Docker Compose, systemctl, nginx, kubectl and terraform (they need a daemon or a cluster that our throwaway containers do not have), scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, yq, Tesseract, LibreOffice, cosign, Bun and Deno.
 - Only the faults listed in [METHOD.md](METHOD.md) were tried. "Honest" means honest under those faults, not under every fault.
 - "Lie" is a short word for "said 0 when the job was not done". It does not say the makers did anything wrong.
 
