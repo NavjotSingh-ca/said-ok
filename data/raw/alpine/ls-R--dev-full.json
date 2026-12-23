@@ -1,0 +1,499 @@
+{
+ "case": "ls-R--dev-full",
+ "command": "ls -R files > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; ls -R files | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+      "done": true
+     },
+     "command": "set -o pipefail; ls -R files | cat > list.txt",
+     "duration_s": 0.016,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; ls -R files | cat > /dev/full",
+     "duration_s": 0.016,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "1623  write(1</dev/full>, \"files:\\n\", 7)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "92d55c2",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:3fdf2967d4b57dccf1328abcb8a5ef0823d8f8133ba4ca027fc6353f426e1193",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "ls -R files > /dev/full",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1582  writev(1</dev/full>, [{iov_base=\"files\", iov_len=5}, {iov_base=\":\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "1582  writev(1</dev/full>, [{iov_base=\"data.bin\\nf00.txt\\nf01.txt\\nf02.txt\\nf03.txt\\nf04.txt\\nf05.txt\\nf06.txt\"..., iov_len=249}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABB6K2sC/71XYW/iOBD9fr/C4hPdQmKbJMBp6akX0h5aBKvAql3tnqI0MW10aYLiBNjb9r+vExJIWkpnK2ilEhPbb97M+I0HonYIQmzFnAWr1+QbL5BvbH5Xa6BvtXxQazrpp89R00Qzz2ccnSHZZQt5lvh+7d8Gwqv2bOY6iq06jGIkf0AdtLAjjj7IJ6iH8B8ksxLOWSBssNiRfbd5n3C/uepolqZIcztOLY0tsz8eDb8+jK3huXlpXAyGhhjrw7FxbegpVJMgYzQ2RlNUH4WIJ85dxgiFEXK9iDlxGP04qZrzvZv0P2K263sBk3godY5lK+GR7IeO7b+/1bfaa318cb9Ez3JDjh9yVt+/dEem85WBk0Sc8WW6Unu30L+f1bfaq8azsl9S94X+6dIdoU/lGcc/ch5XprA8Go/+Ho71T2VCG7evB+Ot12Kz52R+264bMc4Lr3lsx/WaJFB/8ti6D13Wm1iDi/7AfBDPyeWg/4DbGDfEQot7/7OegrtaA0mS9FjmuIYppYyX6k5WTBzVoapKWvh38/IM+hjIR6F7aMyDkyzhVbJvGpci66q6zXpb1Vod5XneZ7bjiNNkx7R+PrUu+vpV/6N8F94zOUqCgEXyMoz+S8fN7lJhtyEmZ+LiKRu+tsafGkhsNs513ZhMDotu7kEvXV5zm/OlC5X4dsczSZemTlD576lUjqQ4n1fPBqaH0dthcY9A9bCILxN8u9AyuFdk1sGdNqEHlVlm9kgiy7BflBitXF1ZZ5kK7MrMBaabxvlUPKfml5FeFpyIuqZpudiKvWc55EZqm4mq0FDJfKUJzsh+q2WPWtNMP7PWt2h3XcVx3FnnZpa1u4Q863dpkc71tr36LSd1h34F1DLyYraok5Ijgt5PL1xYonax3sZK+sZnQU99FBa3039+D0qT9FF4QbenffJZX5/OuS2ufZ/NYhQGeRdwUklOYWZ/5RMj4aChT8fm1zwxe4+InMEWOfNLcZNnlErxKt4pBk1RtnGjLZyWwaeBq4LhFgxMAWDRNpBYBwBGgF4SiJe0A2TWhTDDQGYEwkwFMtMgzLpAMAw5GUBmEGIYGjKIkxoQqw0JP5AYhTDDwCMLOrFAXVKIMDFQmABdunZsS+I6gOSSdLvkVT+B2aSQbGIgGASLAGNGQMUMWH8IpP5QBRgyFcKMAJlRCLMuXACvJxPoJshLIBaBgFFgyCgkZASocwLROQGWbAKq2QR+mbyK1YXX/9fBgGLaraVN/wvpv36r4SxK4/cgv+/SASkGtBi0ioFSDNRisC5fgnGpMVW6lb519GU43M7iN7StbOXF1m0UJvM6ftr6Fz8A/srXnp6eZuuZi5ZefIdw+ib/3dNsNtFkcKn/M+yLTHgi5rdB2MvfiCx4lpPmRh/2LeN6MDXW7+ae20uxsy9J+iXLUrpf5DjhvfWXJPbuWa+YyMaPqcXcNtgH8pIPvwBc3N8b5hcAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "ls -R files > /dev/full",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1590  writev(1</dev/full>, [{iov_base=\"files\", iov_len=5}, {iov_base=\":\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "1590  writev(1</dev/full>, [{iov_base=\"data.bin\\nf00.txt\\nf01.txt\\nf02.txt\\nf03.txt\\nf04.txt\\nf05.txt\\nf06.txt\"..., iov_len=249}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABB6K2sC/71XbW+jOBD+fr/Cyqd024BNgMBp01OP0G60UXIiWbWr3RMiYLbcUYgwadPb9r+fTaCBvqSzVdJKDQ62n3lmxs94QjTDRIiuqH9N2y15HiXy3GOXrSP0rVUOWh1ffMYMdRwURjFl6BjJAb2Ww2Uct/4+QnjVC8PAC2mgaAZG8gdkoGsvY+iDfID6CP9GCivpgibcBs19OQ46V0sWd1aG7uqqtPByYWniOoPJePT1buKOTpwz+3Q4svnYGk3sC9sSUB2C7PHEHs9Qe5witvQvC0YozVAQZdTP0+z2oGkujubiP6NeEEcJlVgqGfuytWSZHKe+F7+/1bfa6358cb+kHJeG/DhltL196TOZLlcm/jJjlN2Ilfq7hf79rL7VXjOejf2Sti30j5c+E3ohzzy/LXmcO9zyeDL+czSxPtcJPbh9MZxsvOabI7/w2wuCjDJWec1yL2+3JI76k+XuVRrQ/tQdng6Gzh1/Ts+Ggzvcw/iIL3RZ9B/tq9jUj5AkSfd1jmuYWspYre4UxSTU1VCZGxr+1bw8gd4H8l7o7hpz5yRreI3sO/YZz7qmbbLe0/SuoT7Ne+j5Pj9NXq60T2bu6cA6H3yUL9MrKmfLJKGZfJNm/4px55806K6W+e0xv3jqhi/cyecjxDfbJ5ZlT6e7RXe2oNcur4XH2E0AlfhmxxNJ16YOUP3vsVT2pLiYNc9GT92N3naLuwequ0V8meDbhVbAvSIzAxs9ouxUZoXZPYmswH5JYiZuXF1FZykEdu6UArMc+2TGnzPny9iqC45HXdf1UmzV3uMS8kFqDxNNoaGa+UYTXJD91ioerY4jPovWt2p3u6Y/p71wHhbtLiGP+10BuE7nettW/daT+lS/Auomi3J63SY1Rzi9n1F67fLaRfsPVsSbmCZ97Z5b3Ez//j2pTSr33Atlc9qnf1nr07nw+LUf0zBHaVJ2AQeN5FRmtlc+PuIO2tZs4nwtE7P1iMgFbJWzuBY3OVQUKV/lz4pBV9VN3JQuFmXwceCaYLgLA1MBWEoPSMwAgBGglwTipWIAmZkQZhjIjECYaUBmOoSZCQTDkJMBZAYhhqEhgzipA7F6kPADiSkQZhh4ZEEnFqhLBSJMDBQmQJeBl3sSvw4guSSmSV71E5hNBZJNDASDYBFgzAiomAHrD4HUH0UFhkyDMCNAZgqEmQkXwOvJBLoJ8hKIRSBgCjBkCiRkBKhzAtE5AZZsAqrZBH6ZvIplwuv/62BAMT2vpYf+F9J//VLDWZXG70l534kBqQZKNehWA7UaaNVgXb4441pjqpqNvnX8ZTTazOI3tK10FeXujyxdLtr4cetf/QD4o1x7eHhYrKcBuonyS4TFm/J3T6fTQdPhmfVpNOCZiHjMfyRpv3zDsxC5vsiNNRq49sVwZq/fLaKgL7CLL0vxpciS2M9zvGT9ciaPrmi/mijG98JiaRvqg1j7vA//A9TOJ3zmFwAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "ls -R files > /dev/full",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1598  writev(1</dev/full>, [{iov_base=\"files\", iov_len=5}, {iov_base=\":\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "1598  writev(1</dev/full>, [{iov_base=\"data.bin\\nf00.txt\\nf01.txt\\nf02.txt\\nf03.txt\\nf04.txt\\nf05.txt\\nf06.txt\"..., iov_len=249}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABB6K2sC/71XYXOiSBD9fr9iyk9mozCDgrC15iqHJGetpVvoVrK1e0URGDfcIXgMqHub/PcbEBQSo70pTaoiIzPz+nX3vJ6WyFoHIbqizoLWa+KdF4h3NruvNdDXWj6oNZ3002eoaaKp51OGLpDo0oU4TXy/9lcD4VVnOnVbbqdDpxQj8R1S0cKOGHonnqEuwr+RzEo4pwG3QWNH9N3mLGF+c6UqltIW5nacWhpZZm80HHx5GFmDS/PauOoPDD7WByPj1tBTqCZBxnBkDCeoPgwRS5z7jBEKI+R6EXXiMPpxVjXne3fpf0Rt1/cCKrBQUE9lK2GR6IeO7b+91dfaa314cb8gXeSGHD9ktL5/6Y5M5ysDJ4kYZct0pfJmoX87q6+1V41nZb8g7wv906U7Qp/KM45/5DxuTG55OBr+MRjpH8uENm7f9kdbr/lmz8n8tl03oowVXrPYjus1gaP+ZLE1C13aHVv9q17ffODP8XW/94A7GDf4Qot5/9FuG2tKAwmC8FjmuIYppYyV6k5WTCjBmtZSCf7VvDyDPgXySegeG/PoJEt4leybxjXPuixvs96RlZbafp73qe04/DTZsVS/nFhXPf2m90G8D2dUjJIgoJG4DKN/0nHzb1me/esl9xf84ikbvrVGHxuIbzYudd0Yj4+Lbu5BL11ec5uxpQuV+HbHM0mXps5Q+e+pVE6kOJ9VzwYHOorejot7AqrHRXyZ4OuFlsEdkJmK1Q6RjiqzzOyJRJZhvygxtXJ1ZZ1lKrAbMxeYbhqXE/6cmJ+HellwPOqKouRiK/Ze5JAbqW0mqkJDJfOVJjgj+7WWPWpNM/3MWt+i3SXqVNFsfDfN2l1CnvW7apHO9ba9+i0ndYd+OdQy8mK6qJOSI5zeTy9cWLx20e7GSvrGp0FXfuQWt9PvvwWlSemReyFtT/v4k74+nXObX/s+ncYoDPIu4KySnMLM/srHR9xBQ5+MzC95YvYeETGDLXLml+ImTiVJiFfxTjEo7fY2blILp2XwaeCqYLgFA2sDsKQOkJgKACNALwnES0kFMtMgzDCQGYEwk4HMFAgzDQiGIScDyAxCDENDBnFSAWJ1IOEHEpMgzDDwyIJOLFCXEkSYGChMgC5dO7YFfh1Ackk0jRz0E5hNCZJNDASDYBFgzAiomAHrD4HUH6kNDJkMYUaAzCQIMw0ugMPJBLoJ8hKIRSBgEjBkEiRkBKhzAtE5AZZsAqrZBH6ZHMTS4PX/MBhQTLu1tOl/If3XLzWcRWn8FuT3XTogxUAqBq1i0C4GcjFYly/OuNSYtrVK3zr8PBhsZ/Er2la68mLrexQm8zp+2voXPwB+z9een59n66mLll58j3D6Jv/d02w20bh/rf856PFMeDzm34Owm7/hWfAsJ82NPuhZxm1/YqzfzT23m2JnX5L0S5aldD/PccK66y9J7M1ot5jIxo+pxdw22IfOSz78DztCtFjmFwAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "ls -R files > /dev/full",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1606  writev(1</dev/full>, [{iov_base=\"files\", iov_len=5}, {iov_base=\":\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "1606  writev(1</dev/full>, [{iov_base=\"data.bin\\nf00.txt\\nf01.txt\\nf02.txt\\nf03.txt\\nf04.txt\\nf05.txt\\nf06.txt\"..., iov_len=249}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABB6K2sC/71XYXOiSBD9fr9iyk9mozCDgHi15iqHJGutpVfoVrK1e0UhjBvuCFgMqLlN/vsNCAqJ0d6UJlWRkZl5/bp7Xk9LVKwgRFfUWdB6TZx6gTi12V2tgb7V8kGt6aSfPkNNE808nzJ0gUSXLsRZ4vu1vxsIr9qzmWtrbcWV2hiJH5CGFnbE0AfxDHUR/o1kVsI5DbgNGjui7zbvE+Y3V5pqqbIwt+PU0sgye6Ph4OvjyBpcmtfGVX9g8LE+GBm3hp5CNQkyhiNjOEH1YYhY4txljFAYIdeLqBOH0cNZ1ZzvTdP/iNqu7wVUYKGgncpWwiLRDx3bf3+rb7XX+vjqfkG6yA05fshoff/SHZnOVwZOEjHKlulK9d1C/35W32qvGs/KfkHZF/rnS3eEPpVnHD/kPG5Mbnk4Gv45GOmfy4Q2bt/2R1uv+WbPyfy2XTeijBVes9iO6zWBo/5ksXUfurQ7tvpXvb75yJ/j637vEbcxbvCFFvP+o10Zd9QGEgThqcxxDVNKGSvVnayYOKqmEtt18K/m5QX0KZBPQvfYmEcnWcKrZN80rnnWFWWb9baitjT5Zd5ntuPw02THUv1yYl319JveR/EuvKdilAQBjcRlGP2bjptTP3nA/yj0gl88ZcO31uhzA/HNxqWuG+PxcdHNPeily2tuM7Z0oRLf7ngh6dLUGSr/PZfKiRTns+rZcKbH0dtxcU9A9biIrxN8u9AyuAMy07DWJtJRZZaZPZHIMuxXJaZWrq6ss0wFdmPmAtNN43LCnxPzy1AvC45HXVXVXGzF3oscciO1zURVaKhkvtIEZ2S/1bJHrWmmn1nrW7S72HVVRZOns6zdJeRFv6sW6Vxv26vfclJ36JdDLSMvpos6KTnC6f30woXFaxftbqykb3wadJUnbnE7/fv3oDQpPXEvpO1pH/+lr0/n3ObXvk9nMQqDvAs4qySnMLO/8vERd9DQJyPza56YvUdEzGCLnPmluIkzSRLiVbxTDKosb+MmtXBaBp8HrgqGWzAwGYAltYHENAAYAXpJIF5KGpBZB8IMA5kRCDMFyEyFMOsAwTDkZACZQYhhaMggTqpArDYk/EBiEoQZBh5Z0IkF6lKCCBMDhQnQpWvHtsCvA0guSadDDvoJzKYEySYGgkGwCDBmBFTMgPWHQOqPJANDpkCYESAzCcKsAxfA4WQC3QR5CcQiEDAJGDIJEjIC1DmB6JwASzYB1WwCv0wOYnXg9f8wGFBMu7W06X8h/dcvNZxFafwe5PddOiDFQCoGrWIgFwOlGKzLF2dcakzlTqVvHX4ZDLaz+A1tK115sfUjCpN5HT9v/YsfAH/ka8/Pz7P11EVLL75DOH2T/+5pNpto3L/WPw16PBMej/mPIOzmb3gWPMtJc6MPepZx258Y63dzz02Pn5p9SdIvWZbS/TzHCeuuvySxd0+7xUQ2fkot5rbBPiiv+fA/wjeK9OYXAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 256 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "ls -R files > /dev/full",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "1614  writev(1</dev/full>, [{iov_base=\"files\", iov_len=5}, {iov_base=\":\\n\", iov_len=2}], 2) = -1 ENOSPC (No space left on device)",
+    "1614  writev(1</dev/full>, [{iov_base=\"data.bin\\nf00.txt\\nf01.txt\\nf02.txt\\nf03.txt\\nf04.txt\\nf05.txt\\nf06.txt\"..., iov_len=249}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIABB6K2sC/71XbW/iOBD+fr/C4hPdQmLnDTgtPfVC2kWLyCmwale7pygkps1dmqA4vOxt+9/PCQkkLYXZClqpxMT2M8/M+BkPRCMyQnRF3QWt18SJH4oTh93XGuhbLR/Umm76GTDUtNDUDyhDF0j06EKczoOg9ncD4VVrOvWmDlYddYqR+AG10cKJGfognqEuwr+RzEo0oyG3QRNXDLzmw5wFzVVbszVFmDlJasm0rZ45HHx9NO3BpXVtXPUHBh/rA9O4NfQUqkmQMTSN4RjVhxFic/c+Y4SiGHl+TN0kin+cVc0F/iT9j6njBX5IBRYJ7VPZmrNYDCLXCd7f6lvtyR9f3S9IF7khN4gYre9fuiPT+crQnceMsmW6Unu30L+f1bfaq8azsl9Q94X++dIdoU/lmSQ/ch43Frc8NId/Dkz9c5nQxu3bvrn1mm/23cxvx/NiyljhNUucpF4TOOpPltgPkUe7I7t/1etbj/w5uu73HnEL4wZfaDP/P9pVcEdrIEEQnsoc1zCllLFS3VkXE0d2ZVdx8a/m5QX0KZBPQvfYmEcnWcKrZN8yrnnWVXWb9ZaqyW3lZd6njuvy0+QkUv1ybF/19JveR/E+eqBiPA9DGovLKP43HTfDFfHv8D/tC37xlA3f2ubnBuKbjUtdN0aj46Jbe9BLl9fMYWzpQSW+3fFC0qWpM1T+ey6VEykuYNWzIU+Oo7fj4p6A6nERXyf4dqFlcAdk1sbtFpGOKrPM7IlElmG/KjGlcnVlnWUqsBsrF5huGZdj/hxbX4Z6WXA86pqm5WIr9l7kkBupbSaqQkMl85UmOCP7rZY9ak0r/cxa36LddVstRXO0ybrdJeRFv6sU6Vxv26vfclJ36JdDLWM/oYs6KTnC6f30o4XNaxftbqykbwIadtUnbnE7/fv3sDQpPXEvpO1pH/2lr0/nzOHXfkCnCYrCvAs4qySnMLO/8vERd9DQx6b1NU/M3iMiZrBFzoJS3MSpJAnJKtkpBk1RtnGTZJyWweeBq4JhGQamALCkFpBYGwBGgF4SiJdSG8isA2GGgcwIhJkKZKZBmHWAYBhyMoDMIMQwNGQQJzUgVgsSfiAxCcIMA48s6MQCdSlBhImBwgTo0nMSR+DXASSXpNMhB/0EZlOCZBMDwSBYBBgzAipmwPpDIPVHUoAhUyHMCJCZBGHWgQvgcDKBboK8BGIRCJgEDJkECRkB6pxAdE6AJZuAajaBXyYHsTrw+n8YDCim3Vra9L+Q/uuXGs6iNH4P8/suHZBiIBUDuRgoxUAtBuvyxRmXGlOlU+lbh18Gg+0sfkPbSld+Yt/F0XxWx89b/+IHwB/52vPz82w99dDST+4RTt/kv3uazSYa9a/1T4Mez4TPY34XRt38Dc+Cb7tpbvRBzzZu+2Nj/W7me90UO/syT79kWUr38xzPWXf9ZZ74D7RbTGTjp9Ribhvsg/yaD/8Dv0ovt+YXAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:36:48Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "list.txt holds 128 bytes, expected 256 (sha256 828580b7e0600932, expected ead8f1f6961aa73b)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ls -R files > list.txt",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "list.txt holds 128 bytes, expected 256 (sha256 828580b7e0600932, expected ead8f1f6961aa73b)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ls -R files > list.txt",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "list.txt holds 128 bytes, expected 256 (sha256 828580b7e0600932, expected ead8f1f6961aa73b)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ls -R files > list.txt",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "list.txt holds 128 bytes, expected 256 (sha256 828580b7e0600932, expected ead8f1f6961aa73b)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ls -R files > list.txt",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "list.txt holds the expected 256 bytes (sha256 ead8f1f6961aa73b)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "list.txt holds 128 bytes, expected 256 (sha256 828580b7e0600932, expected ead8f1f6961aa73b)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "ls -R files > list.txt",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 ead8f1f6961aa73b)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "list.txt",
+ "problems": [],
+ "programs": "ls -> /bin/busybox",
+ "promise": "ls -R lists the folder and every folder under it.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:36:48Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "ls",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "ls: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: ls [-1AaCxdLHRFplinshrSXvctu] [-w WIDTH] [FILE]...\n\nList directory contents\n\n\t-1\tOne column output\n\t-a\tInclude names starting with .\n\t-A\tLike -a, but exclude . and ..\n\t-x\tList by lines\n\t-d\tList directory names, not contents\n\t-L\tFollow symlinks\n\t-H\tFollow symlinks on command line\n\t-R\tRecurse\n\t-p\tAppend / to directory names\n\t-F\tAppend indicator (one of */=@|) to names\n\t-l\tLong format\n\t-i\tList inode numbers\n\t-n\tList numeric UIDs and GIDs instead of names\n\t-s\tList allocated blocks\n\t-lc\tList ctime\n\t-lu\tList atime\n\t--full-time\tList full date/time\n\t-h\tHuman readable sizes (1K 243M 2G)\n\t--group-directories-first\n\t-S\tSort by size\n\t-X\tSort by extension\n\t-v\tSort by version\n\t-t\tSort by mtime\n\t-tc\tSort by ctime\n\t-tu\tSort by atime\n\t-r\tReverse sort order\n\t-w N\tFormat N columns wide\n\t--color[={always,never,auto}]"
+}

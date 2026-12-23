@@ -1,0 +1,574 @@
+{
+ "case": "psql-f--bad-statement",
+ "command": "psql -q -f schema.sql",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "psql -q -v ON_ERROR_STOP=1 -f schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 1500 rows, orders has 500 rows",
+      "done": true
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 -f schema.sql",
+     "duration_s": 0.56,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+      "done": false
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 -f schema.sql",
+     "duration_s": 0.233,
+     "exit_agrees": true,
+     "exit_code": 3,
+     "fault_evidence": [
+      "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+      "2647  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -v ON_ERROR_STOP=1 -f schema.sql\"], 0x7ffdb084bb20 /* 11 vars */) = 0",
+      "2647  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-v\", \"ON_ERROR_STOP=1\", \"-f\", \"schema.sql\"], 0x7fd80ee66c00 /* 14 vars */) = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+     "stderr_bytes": 127,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 3,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add -v ON_ERROR_STOP=1",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  },
+  {
+   "caught": 5,
+   "command": "psql -q -1 -v ON_ERROR_STOP=1 -f schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 1500 rows, orders has 500 rows",
+      "done": true
+     },
+     "command": "psql -q -1 -v ON_ERROR_STOP=1 -f schema.sql",
+     "duration_s": 0.533,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has None of 1500 rows, orders has None of 500 rows",
+      "done": false
+     },
+     "command": "psql -q -1 -v ON_ERROR_STOP=1 -f schema.sql",
+     "duration_s": 0.228,
+     "exit_agrees": true,
+     "exit_code": 3,
+     "fault_evidence": [
+      "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+      "2727  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -1 -v ON_ERROR_STOP=1 -f schema.sql\"], 0x7ffd0474a570 /* 11 vars */) = 0",
+      "2727  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-1\", \"-v\", \"ON_ERROR_STOP=1\", \"-f\", \"schema.sql\"], 0x7f4d50516c00 /* 14 vars */) = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+     "stderr_bytes": 127,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 3,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add -1 -v ON_ERROR_STOP=1 (all or nothing)",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:8be6699b36441f6ebba5dd6abf4be80d1f0dce259de052d5f5be8523aeb33fa9",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.624,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2607  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -f schema.sql\"], 0x7ffce3e82fe0 /* 11 vars */) = 0",
+    "2607  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-f\", \"schema.sql\"], 0x7f4dee793c00 /* 14 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 127,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKpoK2sC/+1YXW/aSBR9768Y+Qka/Ik/IApZZYFEqAi30KqsspVl7HGYxdjGY0PYJv99x0BgTAgJ1Gbz0Egxxr73nDt37sw9g6QKGgDwHlpTWGD4AfL4gYmHTAncMqsbhrWSa4AnLmAngHUAtoZwbHLkAfOjBIR7zXEsWIYVyYEC4D8CUQRTM8TgI18ENSB8kBYkfgA9QgEji3dtdhxjl72vqIYqc4EZJUS60W3onfZfD7rRvureNK9b7Sa5r7f1Zr9ZT6BYETQ7erPzFRQ6PsCxNQQOciHwQ2CjEFqRH86LaToXDZL/EJq2izzIYZ+r5MUV45B3fct0T896LF/54kV/TrpcEVmuj2Fhv+mOmV5ZelYcYohniaV6stSfjvVYvnQ+U/6csi/126Y7Um/DKR9F81Uc37uEuaN3/mzr9U90QOth91v6ZtTEGVmLcZu2HUKMn0aNIzMqMBxB/YkjY+zbsNYzWteNVveBfPZuWo0HQROEEjE0MPoX1mShqpYAx3GPdIxLGGrKMLXtLHYTxx7YAhRN4dB5eQadB3Iu4WaNmXmQFF5q9rvNGzLrirKZdU1RyxX5+bw7pmWRajIjqXD11bhu1L83LvihP4Z8GHseDPmZH46SezYco7Ea/zO6JH2HJu4b+qcSIM7Nq3q92etli97dg041r8DEeGa/dYlvPJ4taepVEdB/20slpxWXdPR0dQjVbFZc1si5hEthvlLQarWqiFJmBb1FnkNRbzHsK+y19NvyuWVWNww7WVyd5Ppc+ck2hFq1bAlL5Se/O+UXTJI+qZxMeJyC73CmtIJYeXKitk9nUFZF8KK8+62s/zdljbGbGJVPlvWTEB5BlU7gk+u+JK9tiumGm06wFc6DyD9tjk/FeRxbOouU975k02a/z4nv4pz4uiKEgqapFVnMXhFmgZxLuL+uCJdyrbBTgRW3tP1Ltv0dtqsgaeXHBXfJ4SE9fk07ePyWT+CsiNQO9q0RjM5vy2VFVH5cJkkwDcccI3deu7o2vnVafZKB2DMS1VZj+Ggc8NhEtj9igzuew9znm96XNqfIZYl5LAFxORcHVpw2cHKquF9EziXc91txa9vFKdXH0V0IifXCJbRYUeNEaU2zHP/icAEKnyE5i2CMfA/Y0EPQLr4VMlO8Y8HSa+zl0b51tl8BzgH1SMhlr6JOeLubUwIrv3II5TcoTw1qFqIITgvSRYACuNxjyskec/sT+VNjYGJYYwhj8sWFXk0gGwj1JhnYOfVaeSTHTykJRckEfxMvzSKKaxpRzIRHU0SaQF7jy5nAAzr4TeyZYDe7Xb17DoAdBy6yzAiCEZyT074bQzBFvkueYBB7aEK+k56Co9BEXgT+ZgjpGBvBiCFbFxWeoG4CFNSUjDmkvOi98EkEbTWy4q5f1uA9ioy70I+DgpD+9W1j+8fK9uzsbGEPbTBD0RAIyZMP/wFrglBMOxsAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.622,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2615  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -f schema.sql\"], 0x7fffb9e773e0 /* 11 vars */) = 0",
+    "2615  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-f\", \"schema.sql\"], 0x7fdd9aa9fc00 /* 14 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 127,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKtoK2sC/+1YXW/iOBR9n19h5Qmm5BMSoCpddYFWaBCZgRkNq+4oCo4D3oYkxAmUnfa/rwMUHEppYRK2D1OpIST3nnN9fe17jKLJKgDoHsEpynHiALviwCQjrgBuudUNx8P46pOJA/gJ4G1A4AiNTYE+4H4UgHRftm17UEXlchFJQPwIZBlMzYCAj2Ie1ID0QVmQeD5yKQUKoehY/DgiDn9f0QytJPhmGBPpRrehd9p/PehG+6p707xutZv0vt7Wm/1mPYbiZdDs6M3OV5DreIBEcARs7CDgBcDCAYKhF8zzSToHD+L/AJmWg10kEE+oZMUVkUB0PGg6p2c9lq948aK/oFyuiKDjEZTbb7pjpleWLowCgsgsttROlvrTsR7Ll8xnwl9Q96V+23RH6i00FcNwvorje5cyd/TOn229/okNaD3sfkvfjJo6Y7gYt2lZASLkadQkNMMcJ1DUnyQ0xp6Faj2jdd1odR/oZ++m1XiQypJUoIYGwf+iWkmqagUgCMIjG+MShpkywmw7i90EDSQkqWVZOnRenkFngZxJuGljph4kg5eY/W7zhs66qm5mvaxqxUrp+bzbJoS0msxQyV19Na4b9e+NC3HkjZEYRK6LAnHmBXfxPS9Ph3NFdf65pH2HJe4b+qcCoM7Nq3q92euli97dg840L98kZGa9dYlvPJ4taeZVHrB/20sloxUXd/RkdWhSOisubeRMwmUwXylorVpVZSW1gt4iz6Cotxj2FfZa+m353HKrG46fLK52fH2u/CyrappVG0pL5Vd6d8rPn8R9Uj2Z8DgF3+FMSQWx8hTk8j6dwVjlwYvy7rey/t+UNSFObFQ8WdZPQngEVTKBT677kry2yScbbjLBMJj7oXfaHJ+K8zi2ZBYZ733JZs1+nxPfxTnxdUVoVUpVaGehCNNAziTcX1eES7mW26nA8lva/iXb/g7bVZCs8hP8YXx4SI6/qh08fuhROBjS2iEevEPh+W2xqMqVH5dxEkzDNsfYmdeuro1vnVafZiByjVi11TgxHPsiMbHl3fH+UBSI8Pmm96UtqKWiwj0WgLw8ah5YcchCGVXcLyJnEu77rbi17eKU6pFwGCBqvXAJIC+XBVlZ0yzHvzhcgNxnFIwxIdhzgYVcjKz8WyFTxTsWLLnGXh7tW2f7FeAMUI+EXPYq5oS3uznFsKVXDqHiBuWpQc0CHKJpTrnwsY/oHkO3GCXeY25/Ym9qDEyCahxljL84yK1JdANh3sQDO2deq4/0+KnEoaip4G/iZVlkeU0jy6nwlFWZJSit8UupwAM2+E3sqWA3u129ew6AFfkOhmaIwB2a09O+EyEwxZ5DnxAQuXhCv9OeQsLAxG4I/uYo6ZgY/h1Hty4mPEnbBChpCRlzSHmxe+GTCNpqZPldv6yhexwaw8CL/JyU/PVtY/vHyvbs7Gxhjywww+EISPGTD/8BgHMCaDsbAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.571,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2623  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -f schema.sql\"], 0x7ffdbf5dd060 /* 11 vars */) = 0",
+    "2623  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-f\", \"schema.sql\"], 0x7f411ca8dc00 /* 14 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 127,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKtoK2sC/+1YbW/aOhT+vl9h5ROs5JUk0Kr0qpfSCg2RXdjVuOqmKNimWIQkxAmUrf3v1wEKDqW0sMD6YZUaQnLO8xwfH/s8RjO1IgD4HsMxzglyl3hy16F9oQBuhcWNIMLkGtCRC8QREHuAwj4eOhJ7IHwvAOW+1Ouhbs9ASDEVIH8EqgrGTkjBRzkPKkD5oM1I/AB7jAJHUHaROIypK96XTdvUpcCJEiLLbl1ZzcZ/D5bduGzd1K7rjRq7rzasWqdWTaBEFdSaVq35BeSaPqAx7IMecTHwQ4BIiGHkh9N8ms4l3eQ/xA5yiYcl6kvlQ3HFNJRdHzru8Vn35Suev+gvaRcLIuj6FOe2m26Y6YWlB+OQYjpJLM2jpf54rPvypfOZ8peMbalfN92QeoTHchRNF3F8bTHmptX8u2FVP/EBLYfdqVurUTNnAmfjdhAKMaVPo6aRE+UEiaH+pJE99BGutO369VW99cA+2zf1qwelpCgFZmhT8gNXdOXULABJkh75GOcw3JRRbtuZ7Sa9st41IFKVXeflGfQhkA8SbtaYmQfJ4aVmv1W7YbNuGKtZLxlmsaw/n/eeAyGrJifScpdf7Our6terc7nvD7Ecxp6HQ3nih4PkXlQ1oupDGF6wvsMTd2zrUwEw59pltVprt7NFb21B55pX4FA6QW9d4iuPZ0uae5UH/N/6UjnQiks6ero6oJLNissa+SDhcpivFLR5emqoWmYFvUZ+gKJeY9hW2Evpt+ZzKyxuBHE0u/aS63Plp6sqdMqITcVM+envTvkFo6RPGkcTHsfg250prSAWnpJa2qYzOKs8eFHe/VHWv01ZU+omRsWjZf0ohHtQpRP45LotyUubfLrhphMMw2kQ+cfN8bE492NLZ5Hz3pZs3uzPOfFdnBNfV4So5KAyk0HZK8IskA8S7q8rwrlcy21UYPk1bf+SbWeD7SJIXvlJwV1yeEiPv9zdefzQZ3AwYrVDfTjA0dlt0VBPze8XSRIcu+cMiTutXF7b/zbrHZaB2LMT1VYR5GgYyNQhyB+IwZ0sUenzTfufhmToRU14LAB1ftTcseJMVDxQxf0i8kHCfb8Vt7SdnVJ9Gt2FmFnPXEIoqiVJ1ZY08/HPDhcg9xmHQ0Ip8T2AsEcwyr8VMlO8fcHSa+zl0b51tl8BPgDqnpDzXsWd8DY3pwRWf+UQKq9QnhrUJCQRHue084AEeL7H6Mkec/uT+GO761BcERhj8sXFXkVhGwj3JhnYGffaeGTHTy0JxcgEfxUvz6KqSxpVzYSnZKg8gb7E1zOBB3zwq9gzwa61WlbrDAAUBy6BToTBAE/Zad+NMRgT32VPKIg9MmLfWU+hUegQLwLfBEY6pHYwENjWxYWnmKsAFTMlY3YpL34vfBJBa40sv+mXNXxPIvsu9OMgp6R/fVvZ/rWwPTk5mdljBCYk6gMlefLhf6fNbok7GwAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.572,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2631  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -f schema.sql\"], 0x7fffdd8fffe0 /* 11 vars */) = 0",
+    "2631  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-f\", \"schema.sql\"], 0x7f042e4c9c00 /* 14 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 127,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKxoK2sC/+1YXXOiSBR9n1/RxZNO5FNAScVsZdWkrLFkRmdq3MpOUaRpY28QkAY/dpL/vo0abYwxiQNuHiZVQYR7z7l9+3bf0yp6WQYAzRCcoAIn3mBPvLHJkCuBa251w/EwuQZk7AJ+DPgBIHCIRrZAH3A/SkCaVQaDgeNU6RVJQPwIZBlM7JCAj2IR1ID0QVmQ+AHyKAWKoOg6/CgmLj+r6pauCoEdJUSm1W2YnfZf96bVvuheNS9b7Sa9r7fNZr9ZT6B4GTQ7ZrPzFRQ6PiAxHIIBdhHwQ+DgEMHID+fFNJ2Lb5L/ENmOiz0kEF+o5sUVk1B0fWi7x2c9lK989qy/oJyviKDrE1TYb7pjpleWHoxDgsg0sdSPlvrjsR7Kl85nyl/Q9qV+23RH6h00EaNovorje5cyd8zOn22z/okNaD3sfsvcjJo6Y7gYt+04ISLkcdQksqMCJ1DUnySyRr6Daj2rddlode/pZ++q1biXKpJUooYWwf+imioZegkIgvDAxriEYaaMMNvOYjeBugGr0DCkt87LE+g8kHMJN2vMzINk8FKz321e0VnXtM2sVzS9XFWfzvvAhpBWkx0phYuv1mWj/r1xJg79ERLD2PNQKE798C6554fl4cySg3/Oad9hifuW+akEqHPzol5v9nrZonf3oDPNK7AJmTqvXeIbjydLmnlVBOzf9lLJacUlHT1dHdVqNisua+RcwmUwXyho3TA0WcmsoLfIcyjqLYZ9hb2Wfls+19zqhuPHi+sguT5VfpKqIBUaUFoqP/XdKb9gnPRJ7WjC4xh8b2dKK4iVpyBX9ukMxqoInpV3v5X1/6asCXETo/LRsn4UwgOo0gl8dN2X5LVNMd1w0wmG4TyI/OPm+Fich7Gls8h470s2a/b7nPguzomvUIRl3ZYN1c5BEWaAnEu4v64Il3KtsFOBFbe0/XO2/R22qyBZ5ScEt8nhIT3+qvTm8UOfwsGI1g7x4R2KTq/Lql6RfpwnSbCtgT3C7rx2cWl967T6NAOxZyWqrcaJ0SgQiY0d/44PbkWBCJ+vel/agqaWFe6hBGRZOqDiqKrPqeJ+ETmXcN9vxa1tF6dUn0S3IaLWC5cQ8nJFkJU1zXL8i8MFKHxG4QgTgn0POMjDyCm+FjJTvEPB0mvs+dG+drZfAM4B9UDIZa9iTni7m1MCq75wCBU3KI8NahriCE0KylmAA0T3GE02jGSPuf6J/Yl1YxNU4yhj8sVFXk2iGwjzJhnYKfNae6DHTyUJRcsEfxMvyyLLaxpZzoSnosksgbrGVzOBB2zwm9gzwW52u2b3FAAnDlwM7QiBOzSnp303RmCCfZc+ISD28Jh+pz2FRKGNvQj8zVHSEbGCO45uXUx4kr4JUNJTMuYt5cXuhY8iaKuRFXf9soZmOLJuQz8OClL617eN7R8r25OTk4U9csAUR0MgJU8+/AfyR7XbOxsAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.556,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2639  execve(\"/bin/bash\", [\"bash\", \"-c\", \"psql -q -f schema.sql\"], 0x7ffee1be3b20 /* 11 vars */) = 0",
+    "2639  execve(\"/usr/bin/psql\", [\"psql\", \"-q\", \"-f\", \"schema.sql\"], 0x7f799e53ac00 /* 14 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "psql:schema.sql:751: ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 127,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAK1oK2sC/+1YXW/aSBR9768Y+Qka/Ak2EIWssuBEqAh3oauySivL2EMYYWzjGUNok/++YyAwJoQEatM8NFKMse89586dO3PPoGjFKgDwHtpTmOPEPvLEvoWHXAHccqsbjrfja4AnLuAngB8AbA/h2BLoA+57AUj35cEAQrkPi31FAuJHIMtgaoUYfBTzoAakD8qCxA+gRykgsUXX4ccRdvn7imZqJSGwSExkmJ2G0W7992CYravOjX7dbOn0vt4y9J5ej6F4GehtQ29/Abm2D3BkD8EAuRD4IXBQCG3ih/N8ks5F/fg/hJbjIg8K2BcqWXFFOBRd37bc07Mey1e8eNFfUC5XRLbrY5jbb7pjpleWnh2FGOJZbKmdLPWnYz2WL5nPhL+g7kv9tumO1DtwKhIyX8XxtUOZ20b775ZR/8QGtB52r2lsRk2dkb0Yt+U4IcT4adSYWCTHCRT1Jybm2HdgrWs2rxvNzgP97N40Gw9SWZIK1NDE6AeslaSqVgCCIDyyMS5hmCnDzLaz3E0qqqWpVVk6dF6eQWeBnEm4aWOmHiSDl5j9jn5DZ11VN7NeVrVipfR83geWbdNqsoiSu/piXjfqXxsX4tAfQzGMPA+G4swPR/E9P1dmQ7Xyo3JJ+w5L3DONTwVAnfWrel3vdtNF7+xBZ5pXYGE8c966xDcez5Y08yoP2L/tpZLRios7erI6KlI6Ky5t5EzCZTBfKWitWlVlJbWC3iLPoKi3GPYV9lr6bfnccqsbjp8sroP4+lz5latVqBYtW1oqv9K7U37BJO6T6smExyn4DmdKKoiVpyCX9+kMxioPXpR3f5T1b1PWGLuxUfFkWT8J4RFUyQQ+ue5L8tomn2y4yQTb4Twg/mlzfCrO49iSWWS89yWbNftzTnwX58Q3KEKnD2Wnn4UiTAE5k3B/XREu5VpupwLLb2n7l2x7O2xXQbLKTwju4sNDcvxQO3j8tk/hbEJrB/v2CJLz26KqSOXvl3ESLHNgjZE7r11dm/+2mz2agcgzY9VW40QyDkRsIccf8cGdKGDh8033n5aglooK91gA8vKoeWjFKTCrivs15EzCfb8Vt7ZdnFJ9TO5CSK0XLqHNy2VBVtY0y/EvDhcg9xmGY4Qx8j3gQA9BJ/9WyFTxjgVLrrGXR/vW2X4FOAPUIyGXvYo54e1uTjFs6ZVDqLhBeWpQsxAROM0pFwEK4HKPUeM95vYn8qdm38KwxlHG+IsLvZpENxDmTTywc+a1+kiPn0ocipoK/iZelkWW1zSynApPWZVZgtIav5QKPGCD38SeCrbe6RidcwCcKHCRbREIRnBOT/tuBMEU+S59gkHkoQn9TnsKJqGFPAK+cZR0jM1gxNGtiwlP0jYBSlpCxhxSXuxe+CSCthpZftcva/AeEfMu9KMgJyV/fdvY/rWyPTs7W9hDB8wQGQIpfvLhf3cKado7GwAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:22:45Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.548,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.555,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.549,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.551,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q -f schema.sql",
+   "duration_s": 0.566,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "psql -> /usr/libexec/postgresql17/psql",
+ "promise": "psql -f reads the commands in the file and runs them.",
+ "promise_url": "https://www.postgresql.org/docs/current/app-psql.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:29Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "psql",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "psql (PostgreSQL) 17.12\npg_dump (PostgreSQL) 17.12"
+}
