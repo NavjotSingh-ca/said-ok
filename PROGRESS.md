@@ -30,6 +30,18 @@ This file is the memory of the project. If everything else is lost, this file an
 - pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
 - The release waits for the owner's button (release/RELEASE.md).
 
+## The plan's "finished means", item by item (2026-12-23)
+
+- Met: at least 300 commands (README has the count, from the data).
+- Met: every published lie has proof, raw records, 5 repeats, versions and a one-line repeat command (checked by a script over data/commands.json).
+- Met, with a caveat: every cure was tested both ways; lies with no tested check say "no short check found yet", not "no short check works", because we have not shown that none exists.
+- Met: 20 random lies repeated from zero on GitHub (data/from-zero). It was done before the newest entries, which are not in the pick.
+- Met: lookup, MCP server, hook and plugin are tested from a clean install on every push (check workflow); the site in a real browser (site-check workflow).
+- Met: results repeated in public on GitHub Actions (repeat, macos and host workflows).
+- Met as far as we know: PRIOR-ART, METHOD, AUDIT, PROGRESS and HANDOVER were updated today; nobody but Claude has read them yet.
+- Met for README, site and release notes (built from the data, numbers between markers). AUDIT.md and PROGRESS.md have a few numbers written by hand from the data.
+- Met: release prepared, waiting for the owner's button.
+
 ## Done in stage 10 (going around again)
 
 - New faults: 403, 429, a sign-in page sent with 200, a file size limit, too few open files. curl saves 403 and 429 pages as the file; curl, wget and aria2c save a sign-in page; Node, Go and Java say OK when a file size limit cuts their output; too few open files is reported by every command we tried (sort -m works around it).
@@ -44,7 +56,7 @@ This file is the memory of the project. If everything else is lost, this file an
 ## Done in stage 9 so far
 
 - Clean install of the npm package in a fresh Node 18 container: found and fixed a bug (run through npm's link, as npx runs it, the tool printed nothing). The check workflow now does this clean install on every push.
-- Every Ubuntu result run again on one final image (2790df82); no verdict changed.
+- Every Ubuntu result run again on one final image (2790df82); no verdict changed. (Later cases, from LibreOffice on, come from a newer image with more packages; each record names its image.)
 - Three case ids renamed that differed only by capital letters (they clash on macOS and Windows file systems); a test now prevents it.
 - 31 more everyday command forms, which takes the total past 300 (strings and GNU parallel are new lies; a pipe to cat catches both).
 - 20 lies picked at random and repeated from zero on GitHub: 20 of 20 still lie (data/from-zero).
