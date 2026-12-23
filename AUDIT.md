@@ -59,7 +59,7 @@ The stage 5 sweep fails one system call at a time with `strace --inject`. A read
 
 ## 10. Security tools
 
-The plan says: if a security tool says "verified" when it was not, do not publish it; tell the owner and draft a report. `tools/build_data.py` holds back any lie in the security family. So far every security check we tested (sha256sum -c, md5sum -c, gpg --verify, openssl dgst -verify, ssh-keygen -Y verify) refused a changed file and ended with an error.
+The plan says: if a security tool says "verified" when it was not, do not publish it; tell the owner and draft a report. `tools/build_data.py` holds back any lie in the security family. On Ubuntu, Debian and Alpine, every security check we tested (sha256sum -c, md5sum -c, gpg --verify, openssl dgst -verify, ssh-keygen -Y verify) refused a changed file and ended with an error.
 
 ## 11. Lies with no tested check
 
