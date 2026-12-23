@@ -17,6 +17,7 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import core  # noqa: E402
+import faults as F  # noqa: E402
 from registry import BY_ID, CASES  # noqa: E402
 from server import LocalServer  # noqa: E402
 
@@ -141,6 +142,12 @@ def run_case(case, server, repeats=None):
     if not missing and os.environ.get("SAIDOK_NO_STRACE") == "1" and getattr(case.fault, "needs_trace", True):
         record["status"] = "not applicable"
         record["problems"] = ["the proof for this fault needs strace, which this system does not have"]
+        return record
+    if not missing and sys.platform == "darwin" and isinstance(case.fault, F.DiskFull) and os.environ.get("SAIDOK_MAC_DISK") != "1":
+        # METHOD.md: on macOS we found no small disk where a full disk can be made and proven
+        # (HFS+ and FAT runs broke or failed late, APFS frees space too late). Set SAIDOK_MAC_DISK=1 to try.
+        record["status"] = "not applicable"
+        record["problems"] = ["no small disk on macOS where the full disk can be made and proven (METHOD.md)"]
         return record
     if missing:
         # Not on this system (for example apt-get on Alpine): nothing to test, nothing published.
