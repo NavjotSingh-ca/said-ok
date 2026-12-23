@@ -196,5 +196,83 @@
     "where": "We looked at the BusyBox command help (https://busybox.net/downloads/BusyBox.html) and found nothing about write errors or the exit status when output cannot be written. GNU grep on Ubuntu ended with an error in the same test.",
     "what_happened": "The disk filled up while BusyBox grep was writing. It printed nothing and ended with 0. The file holds only the first part.",
     "short": "Output cut off where the disk filled up. No message (BusyBox)."
+  },
+  "psql-f--bad-statement": {
+    "documented": "documented",
+    "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html",
+    "what_happened": "One INSERT in the middle broke the primary key rule. psql printed the error, went on with the rest of the file, and ended with 0. One row is missing.",
+    "short": "One row missing. psql prints the error but ends with 0."
+  },
+  "psql-stdin--bad-statement": {
+    "documented": "documented",
+    "where": "PostgreSQL psql docs, Exit Status: \"psql returns 0 to the shell if it finished normally ... and 3 if an error occurred in a script and the variable ON_ERROR_STOP was set.\" Without ON_ERROR_STOP, an error in a script still counts as finishing normally. https://www.postgresql.org/docs/current/app-psql.html",
+    "what_happened": "Same as with -f: psql printed the error for the bad INSERT, went on, and ended with 0. One row is missing.",
+    "short": "One row missing. psql prints the error but ends with 0."
+  },
+  "pg_dump-pipe-gzip--step-fails": {
+    "documented": "documented",
+    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+    "what_happened": "pg_dump could not connect to the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
+    "short": "An empty backup. pg_dump's error is printed, but the line ends with 0."
+  },
+  "mysqldump-pipe-gzip--step-fails": {
+    "documented": "documented",
+    "where": "Bash manual, Pipelines: the status of a pipeline is the status of its last command, unless the pipefail option is set. https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+    "what_happened": "mysqldump could not find the database (its name had a typo) and said so. gzip compressed the empty input and ended with 0, so the line ended with 0. The backup file is a valid, empty archive.",
+    "short": "An empty backup. mysqldump's error is printed, but the line ends with 0."
+  },
+  "mysql-force--bad-statement": {
+    "documented": "not documented",
+    "where": "The MariaDB client docs describe --force as \"Continue even if we get an SQL error\". We did not find what the exit code is then. https://mariadb.com/kb/en/mariadb-command-line-client/",
+    "what_happened": "One INSERT broke the primary key rule. With --force, mysql printed the error, went on, and ended with 0. One row is missing.",
+    "short": "One row missing. mysql --force prints the error but ends with 0."
+  },
+  "sqlite3-dump--db-missing": {
+    "documented": "documented",
+    "where": "SQLite CLI docs: \"If the named file does not exist, a new database file with the given name will be created automatically.\" https://sqlite.org/cli.html",
+    "what_happened": "app.db did not exist (the data was in data.db). sqlite3 quietly created a new, empty app.db, dumped it, and ended with 0. The dump holds no tables, and an empty app.db now sits where the real one was expected.",
+    "short": "An empty dump, and a new empty database file. No message."
+  },
+  "sqlite3-dump--disk-full-middle": {
+    "documented": "not documented",
+    "where": "We looked at the SQLite CLI docs (https://sqlite.org/cli.html): they say nothing about errors when writing output, or about the exit status then.",
+    "what_happened": "The disk filled up while sqlite3 was writing the dump. It printed nothing and ended with 0. The dump file is cut off and does not load.",
+    "short": "A cut-off dump. No message."
+  },
+  "node-test--tests-not-found": {
+    "documented": "not documented",
+    "where": "We looked at the Node.js test runner docs, Running tests from the command line (https://nodejs.org/api/test.html#running-tests-from-the-command-line): they describe which file names node --test looks for, and do not say what the exit code is when none match.",
+    "what_happened": "No file matched node --test's name patterns. It reported '# tests 0', ran nothing, and ended with 0. (The report contains '# fail 0', which our rule counts as a printed message, so this is a quiet lie, not a silent one.)",
+    "short": "0 tests ran. Ends with 0."
+  },
+  "go-test--tests-not-found": {
+    "documented": "not documented",
+    "where": "The go command docs say test files are files whose names end in _test.go (https://pkg.go.dev/cmd/go#hdr-Test_packages). We did not find there what the exit code is when a package has none.",
+    "what_happened": "The test file was named math_tests.go, so go test saw no tests. It printed '[no test files]' and ended with 0.",
+    "short": "0 tests ran. Prints [no test files], ends with 0."
+  },
+  "go-test-run--test-renamed": {
+    "documented": "not documented",
+    "where": "The go command docs describe -run as running only the tests that match (https://pkg.go.dev/cmd/go#hdr-Testing_flags). We did not find there what the exit code is when nothing matches.",
+    "what_happened": "The tests had been renamed, so -run TestParse matched none. go test printed 'ok ... [no tests to run]' and ended with 0.",
+    "short": "0 tests ran. Prints ok, ends with 0."
+  },
+  "cargo-test-filter--test-renamed": {
+    "documented": "not documented",
+    "where": "The cargo test docs describe the filter as running only tests whose names contain it (https://doc.rust-lang.org/cargo/commands/cargo-test.html). We did not find what the exit code is when nothing matches.",
+    "what_happened": "The tests had been renamed, so the filter 'parse' matched none. cargo printed 'running 0 tests' and 'test result: ok. 0 passed', and ended with 0.",
+    "short": "0 tests ran. Reports ok, ends with 0."
+  },
+  "apt-get-update--http-500": {
+    "documented": "documented",
+    "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html",
+    "what_happened": "The mirror answered 500 for the package list. apt-get printed a warning, kept the old list, and ended with 0. A following apt-get install works from stale information.",
+    "short": "Old package list kept. A warning is printed, but apt-get ends with 0."
+  },
+  "apt-get-update--mirror-down": {
+    "documented": "documented",
+    "where": "apt-get(8): the option --error-on=any makes update \"fail the update command if any error occured, even a transient one\", so by default a transient error does not make it fail. https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html",
+    "what_happened": "Nothing answered at the mirror's address. apt-get printed a warning that it could not connect, kept the old list, and ended with 0.",
+    "short": "Old package list kept. A warning is printed, but apt-get ends with 0."
   }
 }

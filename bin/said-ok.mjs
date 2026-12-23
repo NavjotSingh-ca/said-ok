@@ -65,7 +65,7 @@ export function lookup(line) {
     if (f.lies && !lying.length) continue;            // a rule may only speak when the data shows a lie
     const cure = bestCure(lying);
     out.known.push({
-      rule: f.rule, subject: f.subject, likely: !!f.likely,
+      rule: f.rule, subject: f.subject, likely: !!f.likely, when_output: f.when_output || null,
       lies: lying.length > 0,
       say: lying.length ? f.say : null,
       check: lying.length ? f.check : null,
@@ -127,7 +127,9 @@ export function hook(input) {
   if (input.hook_event_name && input.hook_event_name !== "PostToolUse") return null;
   if (followedByCheck(cmd)) return null;
   const ans = lookup(cmd);
-  const hits = ans.known.filter((k) => k.lies && k.likely);
+  const output = String(r.stdout || "") + "\n" + String(r.stderr || "");
+  // Some lies show in the output (for example "[no test files]"): then speak only when the output shows it.
+  const hits = ans.known.filter((k) => k.lies && k.likely && (!k.when_output || k.when_output(output)));
   if (!hits.length) return null;
   const k = hits[0];
   const cure = k.cure ? ` Safer: ${k.cure.label} (tested: caught ${k.cure.caught}).` : ` Safer: ${k.check}.`;
@@ -182,7 +184,8 @@ function mcpAnswer(msg) {
       if (name === "check_command") {
         if (typeof args.command !== "string") throw new Error("command must be a string");
         const ans = lookup(args.command);
-        return ok({ content: [{ type: "text", text: render(ans) }], structuredContent: ans });
+        const plain = JSON.parse(JSON.stringify(ans, (k, v) => (typeof v === "function" ? undefined : v)));
+        return ok({ content: [{ type: "text", text: render(ans) }], structuredContent: plain });
       }
       if (name === "list_lies") {
         const list = listLies(args.family);
@@ -252,7 +255,7 @@ async function main(argv) {
   const json = first === "--json";
   const line = (json ? argv.slice(1) : argv).join(" ");
   const ans = lookup(line);
-  process.stdout.write((json ? JSON.stringify(ans, null, 1) : render(ans)) + "\n");
+  process.stdout.write((json ? JSON.stringify(ans, (k, v) => (typeof v === "function" ? undefined : v), 1) : render(ans)) + "\n");
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

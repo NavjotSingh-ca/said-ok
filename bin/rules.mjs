@@ -53,6 +53,8 @@ function walk(line, add, depth) {
     if (!canFail) continue;
     let ids = ["pipe-cat-gzip--step-fails", "pipe-cat-sort--step-fails", "pipe-tee--step-fails", "zcat-pipe-sort--input-cut"];
     if (firstName === "curl" && ["sh", "bash"].includes(lastName)) ids = ["curl-fsSL-pipe-bash--http-404", "curl-sSL-pipe-sh--http-404"];
+    if (firstName === "pg_dump") ids = ["pg_dump-pipe-gzip--step-fails"].concat(ids);
+    if (firstName === "mysqldump") ids = ["mysqldump-pipe-gzip--step-fails"].concat(ids);
     if (opts.errexit) ids = ["set-e-pipe--step-fails"].concat(ids);
     add({
       rule: "pipe", subject: names.join(" | "), lies: true,
@@ -172,6 +174,16 @@ function walk(line, add, depth) {
         break;
       case "node":
       case "nodejs":
+        if (a.includes("--test")) {
+          add({
+            rule: "node-test", subject: "node --test", lies: true, likely: true,
+            when_output: (out) => /^# tests 0$/m.test(out),
+            say: "node --test ends with 0 when it finds no test files.",
+            check: "check that '# pass' shows at least 1",
+            cases: ["node-test--tests-not-found"],
+          });
+          break;
+        }
         if (redirectsToFile(c) || c.pipeSize > 1) {
           add({
             rule: "node-console", subject: "node", lies: true, likely: false,
@@ -201,6 +213,107 @@ function walk(line, add, depth) {
             cases: ["go-printf--dev-full", "go-printf--disk-full-middle"],
           });
         }
+        break;
+      case "psql": {
+        const script = hasFlag(a, ["f"], ["--file"]) || c.redirects.some((r) => r.op === "<");
+        const stops = a.some((x) => /ON_ERROR_STOP=(1|on|true)/i.test(x));
+        if (script && !stops) {
+          add({
+            rule: "psql-script", subject: "psql", lies: true, likely: true,
+            when_output: (out) => /ERROR:/.test(out),
+            say: "psql goes on after an error in a SQL file and still ends with 0, unless ON_ERROR_STOP is set.",
+            check: "add -v ON_ERROR_STOP=1",
+            cases: ["psql-f--bad-statement", "psql-stdin--bad-statement"],
+          });
+        }
+        break;
+      }
+      case "mysql":
+      case "mariadb":
+        if (a.includes("--force") || a.includes("-f")) {
+          add({
+            rule: "mysql-force", subject: "mysql --force", lies: true, likely: true,
+            when_output: (out) => /ERROR \d+/.test(out),
+            say: "With --force, mysql goes on after an SQL error and ends with 0.",
+            check: "leave out --force",
+            cases: ["mysql-force--bad-statement"],
+          });
+        } else add({ rule: "tested", subject: "mysql", lies: false, cases: ["mysql--bad-statement"] });
+        break;
+      case "sqlite3":
+        add({
+          rule: "sqlite3", subject: "sqlite3", lies: true, likely: false,
+          say: "If the database file does not exist, sqlite3 creates a new empty one and says OK. And when the disk fills while writing a dump, it says nothing and ends with 0.",
+          check: "test -f DB first, or open it as 'file:DB?mode=rw'",
+          cases: ["sqlite3-dump--db-missing", "sqlite3-dump--disk-full-middle", "sqlite3-stdin--bad-statement"],
+        });
+        break;
+      case "go":
+        if (a[0] === "test") {
+          add({
+            rule: "go-test", subject: "go test", lies: true, likely: true,
+            when_output: (out) => /\[no test files\]|\[no tests to run\]/.test(out) && !/^ok\s+\S+\s+[\d.]+s\s*$/m.test(out) && !/--- PASS/.test(out),
+            say: "go test ends with 0 when it found no test files, or when -run matched no test.",
+            check: "run with -v and check that at least one '--- PASS' line appears",
+            cases: ["go-test--tests-not-found", "go-test-run--test-renamed"],
+          });
+        }
+        if (a[0] === "run" && (redirectsToFile(c) || c.pipeSize > 1)) {
+          add({
+            rule: "go-print", subject: "go run", lies: true, likely: false,
+            say: "fmt.Println and fmt.Printf return write errors that programs usually ignore: if the disk fills up, output is lost and the program ends with 0.",
+            check: "check the error that fmt.Printf returns",
+            cases: ["go-printf--dev-full", "go-printf--disk-full-middle"],
+          });
+        }
+        break;
+      case "cargo":
+        if (a[0] === "test") {
+          add({
+            rule: "cargo-test", subject: "cargo test", lies: true, likely: true,
+            when_output: (out) => /running 0 tests/.test(out) && !/running [1-9]\d* tests?/.test(out),
+            say: "cargo test ends with 0 when its name filter matches no test.",
+            check: "check that 'test result: ok.' shows at least 1 passed",
+            cases: ["cargo-test-filter--test-renamed"],
+          });
+        }
+        break;
+      case "apt-get":
+      case "apt":
+        if (a.includes("update") && !a.some((x) => x.startsWith("--error-on") || x === "-eany")) {
+          add({
+            rule: "apt-update", subject: "apt-get update", lies: true, likely: true,
+            when_output: (out) => /^W: (Failed to fetch|Some index files)|Could not connect|Temporary failure resolving/m.test(out),
+            say: "apt-get update ends with 0 when a mirror is down or answers with a server error: it keeps the old package list.",
+            check: "add --error-on=any",
+            cases: ["apt-get-update--http-500", "apt-get-update--mirror-down", "apt-get-update--http-404"],
+          });
+        }
+        break;
+      case "pg_dump":
+        add({ rule: "tested", subject: "pg_dump", lies: false, cases: ["pg_dump--disk-full-middle", "pg_dump-f--disk-full-middle"] });
+        break;
+      case "mysqldump":
+        add({ rule: "tested", subject: "mysqldump", lies: false, cases: ["mysqldump--disk-full-middle"] });
+        break;
+      case "pip":
+      case "pip3":
+        add({ rule: "tested", subject: "pip install", lies: false, cases: ["pip-install--http-404", "pip-install--http-500", "pip-install--http-cut"] });
+        break;
+      case "npm":
+        if (a[0] === "install" || a[0] === "i") add({ rule: "tested", subject: "npm install", lies: false, cases: ["npm-install--http-404", "npm-install--http-500", "npm-install--http-cut"] });
+        break;
+      case "pytest":
+        add({ rule: "tested", subject: "pytest", lies: false, cases: ["pytest--tests-not-found"] });
+        break;
+      case "jest":
+        add({ rule: "tested", subject: "jest", lies: false, cases: ["jest--tests-not-found"] });
+        break;
+      case "vitest":
+        add({ rule: "tested", subject: "vitest", lies: false, cases: ["vitest-run--tests-not-found"] });
+        break;
+      case "mocha":
+        add({ rule: "tested", subject: "mocha", lies: false, cases: ["mocha--tests-not-found"] });
         break;
       default: {
         const simple = SIMPLE[p.name];
@@ -272,6 +385,13 @@ export const ALL_CASE_IDS = () => {
     "find-exec-semicolon--step-fails", "xargs-gzip--step-fails", "parallel-gzip--step-fails", "make-plain--step-fails",
     "make-pipe--step-fails", "node-console-log--dev-full", "node-console-log--disk-full-middle", "node-writefilesync--disk-full-middle",
     "node-createwritestream--disk-full-middle", "node-console-log--read-only-dir", "java-printf--dev-full", "java-printf--disk-full-middle",
-    "go-printf--dev-full", "go-printf--disk-full-middle"]) ids.add(id);
+    "go-printf--dev-full", "go-printf--disk-full-middle", "psql-f--bad-statement", "psql-stdin--bad-statement",
+    "mysql-force--bad-statement", "mysql--bad-statement", "sqlite3-dump--db-missing", "sqlite3-dump--disk-full-middle",
+    "sqlite3-stdin--bad-statement", "go-test--tests-not-found", "go-test-run--test-renamed", "cargo-test-filter--test-renamed",
+    "apt-get-update--http-500", "apt-get-update--mirror-down", "apt-get-update--http-404", "pg_dump--disk-full-middle",
+    "pg_dump-f--disk-full-middle", "mysqldump--disk-full-middle", "pip-install--http-404", "pip-install--http-500",
+    "pip-install--http-cut", "npm-install--http-404", "npm-install--http-500", "npm-install--http-cut", "pytest--tests-not-found",
+    "jest--tests-not-found", "vitest-run--tests-not-found", "mocha--tests-not-found", "node-test--tests-not-found",
+    "pg_dump-pipe-gzip--step-fails", "mysqldump-pipe-gzip--step-fails"]) ids.add(id);
   return [...ids];
 };
