@@ -130,7 +130,7 @@ def numbers(doc):
     }
 
 
-SYS = {"ubuntu": "Ubuntu", "debian": "Debian", "alpine": "Alpine", "macos": "macOS"}
+SYS = {"ubuntu": "Ubuntu", "debian": "Debian", "alpine": "Alpine", "macos": "macOS", "runner": "Ubuntu on a GitHub machine"}
 
 
 # Faults that happen in ordinary work come first; a full disk next; the HTTP edge case last.

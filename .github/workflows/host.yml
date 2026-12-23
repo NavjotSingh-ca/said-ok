@@ -1,0 +1,54 @@
+name: host
+
+# Cases that need a container engine (docker run -d, docker compose up -d, docker build).
+# They cannot run inside our own throwaway containers, so they run here, directly on a fresh
+# GitHub machine, as the runner's ordinary user, each in a new empty folder, without strace.
+# The only image used is alpine:3.21, pulled from Docker Hub like any package.
+on:
+  schedule:
+    - cron: "53 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: The one image the cases use
+        run: docker pull alpine:3.21
+      - name: Run the cases
+        env:
+          SAIDOK_NO_STRACE: "1"
+          SAIDOK_RUNNER: github-actions-host
+          SAIDOK_IMAGE: "none (GitHub machine, no container)"
+        run: |
+          set -u
+          export SAIDOK_BREAKER_VERSION="$(git rev-parse --short HEAD)"
+          mkdir -p out
+          id -un
+          python3 -I breaker/run_case.py --out out $(python3 -c "import sys; sys.path.insert(0, 'breaker'); import registry; print(' '.join(c.id for c in registry.CASES if c.family == 'containers'))") || true
+          ls out
+      - name: Hold back security results that lied (reported privately first)
+        if: always()
+        run: python3 tools/hold_back_security.py out
+      - name: Keep the raw records on the branch results-runner
+        if: always()
+        run: |
+          set -eu
+          git config user.name "said-ok repeat"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tmp="$(mktemp -d)"
+          cp -r out "$tmp/raw"
+          git checkout --orphan results-runner
+          git rm -rqf --cached .
+          git clean -fdxq -e .git
+          mkdir -p data/raw
+          cp -r "$tmp/raw" data/raw/runner
+          printf 'Raw records from GitHub Actions run %s, on the machine itself.\n' "$GITHUB_RUN_ID" > README.md
+          git add data README.md
+          git commit -qm "Raw records: runner, run $GITHUB_RUN_ID"
+          git push -f origin results-runner

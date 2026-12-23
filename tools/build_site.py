@@ -19,7 +19,7 @@ from build_data import shown as shown_cmd  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "https://github.com/NavjotSingh-ca/said-ok"
-SYS = {"ubuntu": "Ubuntu 24.04", "debian": "Debian 12", "alpine": "Alpine 3.21", "macos": "macOS 26"}
+SYS = {"ubuntu": "Ubuntu 24.04", "debian": "Debian 12", "alpine": "Alpine 3.21", "macos": "macOS 26", "runner": "Ubuntu 24.04 (GitHub machine, no container)"}
 LIES = ("Silent lie", "Quiet lie")
 FAULT_ORDER = ["http-404", "http-403", "http-429", "http-500", "step-fails", "bad-statement", "db-missing", "tests-not-found", "test-renamed",
                "input-cut", "input-byte-changed", "http-cut", "dev-full", "disk-full", "disk-full-middle",
