@@ -13,8 +13,9 @@ from cases_six_e import all_cases as _six_e
 from cases_six_f import all_cases as _six_f
 from cases_db2 import all_cases as _db2
 from cases_host import all_cases as _host
+from cases_docs import all_cases as _docs
 
-STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host()
+STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host() + _docs()
 from agent_trial import ALL as TRIALS
 
 CASES = STAGE2 + STAGE3 + DATABASES + TESTRUNNERS + PACKAGES + STAGE6 + TRIALS

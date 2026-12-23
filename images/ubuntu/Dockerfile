@@ -26,6 +26,10 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
       gfortran fp-compiler guile-3.0 sbcl swi-prolog-nox gnat ghc nim \
       bat qpdf graphicsmagick \
     && rm -rf /var/lib/apt/lists/*
+# Layer 2d: stage 10, document tools from the plan's media family, and yq.
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      tesseract-ocr libreoffice-writer-nogui yq \
+    && rm -rf /var/lib/apt/lists/*
 # Layer 3: JavaScript test runners, pinned. BUILD_PROXY and proxy-ca.crt are only for
 # build machines that reach the npm registry through a proxy; elsewhere they are empty.
 ARG BUILD_PROXY=""

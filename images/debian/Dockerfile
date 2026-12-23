@@ -19,7 +19,8 @@ RUN apt-get update && for p in cpio shellcheck ripgrep fd-find gettext-base libx
       zsh ksh fish busybox openssh-client qpdf ghostscript libimage-exiftool-perl sox webp \
       librsvg2-bin optipng pngquant black flake8 pylint mypy python3-zstandard python3-lz4 \
       lua5.4 tcl ocaml-nox erlang-nox elixir mono-mcs r-base-core \
-      gfortran fp-compiler guile-3.0 sbcl swi-prolog-nox gnat ghc nim bat graphicsmagick; do \
+      gfortran fp-compiler guile-3.0 sbcl swi-prolog-nox gnat ghc nim bat graphicsmagick \
+      tesseract-ocr libreoffice-writer-nogui yq; do \
       DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$p" || echo "NOT AVAILABLE: $p"; \
     done && rm -rf /var/lib/apt/lists/*
 # Layer 3: JavaScript tools, pinned.
