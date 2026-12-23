@@ -127,7 +127,7 @@ export function render(ans) {
       lines.push(`${k.subject}: can say OK when it failed. ${k.say}`);
       for (const e of k.by_fault) {
         lines.push(`  tested: ${e.command}, ${lowerFirst(e.fault_description)} Said 0 in ${e.said_0} runs (${e.system}${e.documented === "documented" ? ", documented behaviour" : ""}).`);
-        const PLAIN = { out: "out.txt", url: "URL", db: "mydb", file: "data.txt", outdir: "dest" };
+        const PLAIN = { out: "out.txt", url: "URL", db: "mydb", file: "data.txt", outdir: "dest", sock: "/tmp/redis.sock" };
         const cc = e.cure ? e.cure.command.replace(/\{(\w+)\}/g, (_, k) => PLAIN[k] || k) : "";
         if (e.cure) lines.push(`  check: ${e.cure.label}${cc.length <= 100 ? ": " + cc : ""}  (caught ${e.cure.caught}, false alarms ${e.cure.false_alarms})`);
         else if (k.check) lines.push(`  check: ${k.check} (not tested as a cure yet)`);
