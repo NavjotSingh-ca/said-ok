@@ -1,0 +1,476 @@
+{
+ "case": "while-read-gzip--step-fails",
+ "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "all 5 files were compressed correctly",
+      "done": true
+     },
+     "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+     "duration_s": 0.049,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "4 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+      "done": false
+     },
+     "command": "while read -r f; do gzip \"$f\" || exit 1; done < list.txt",
+     "duration_s": 0.028,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "pid 17827 (gzip) exited with 2"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": "logs/app2.log.gz already exists from an earlier day"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+     "stderr_bytes": 55,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add || exit 1 inside the loop",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "5d587a4",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "shell",
+ "fault": {
+  "description": "One step (gzip) fails: logs/app2.log.gz already exists from an earlier day.",
+  "id": "step-fails"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.042,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 17782 (gzip) exited with 2"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "logs/app2.log.gz already exists from an earlier day"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+   "stderr_bytes": 55,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIADGHK2sC/92a/XOiRhjHf+9fsXX6Q7xEgX0RcxfTuaq5Zupo63mT3Bw3loNFmRBwAPPWu/+9u4gRgkYXsTrNTOKK+/Ld5dnv52Gjoqp1GdAHatzRo5I0DXzpm+1K3/RgXDoBX0pxoVQx+N/7se1Q4FPdBBUfWO+A6YHRkz0BWukXSyvx9y4FZ8Cxg7AaPoSlrydAflAty1CwRU2qykB6A07Bne4H4I1UBg0g/6REEnTDoEHAJNDQkByzGnjViU8dTzfZwP1h7w9euaKAdrfX7g7AUdcDwdQYA4sr8nxg2j41Qs9/LMcdehPq6uHR+8HwotW8ap1JY++WSv7Udakv3Xv+DS9XgnASDOENOWezSwxt6MaYsoF7w36r1+18/t4bNju99nW7yWWgs5dVz+NBDccL6NGSz8sg/lnMOIdAx/4mPdRrwxquOLY7faiM3Cm/GNqu5fHBaq9p5jd3fQ9VnJnMxg3Lu5mesdXUZq2FJhU32XI6Jr2TwvAx1n3VZ6q7ve5vnV5zEczXl71FLLMGthFFs26aPtsOW8TyfHqOZ+gOjV8qum+M7bvVkb3jDcZFBWPdp2lZVd2x9WDtdkvUXb7fkhXKRey3F4vYrH4aXFTqUqc5bA4+/9ne5zKmZE1DawNViaBf3nLlHllRvVzM6mZ24Mjw3LvZ38qtZ04dGqx3ZPHeNreE1V0kl8Cl91YQ6qHYMlTZpP4JwiHrlzY+Di8vWpf977IqyyeAXQ3sJ9rA8mntBFSr1R8Mp9uPOJsnv6VSkIB9BGqLnKqWQbAcjyQSyVurORAxh7IoCRmpAOm3P7AAIWQRIArGNRniomOkGAHPmd2LLq+jpC7t0Qcrtr9ELLMDl91s5hyBZ9zQ8O0XBWKVxcrXc65BH1r6re08Nt5fDD91L6+ZgKk7nOjhuFGSWAbMpyG5gWFKs+YlpkVRhANs7l4ZDUtSzlWK6weguL5Ucc6A4OmAGwT3dmiMq2zW1tKoqGGcMNnTQvfPcldPhuFKV8/55PJyvq8mU6nKS7OpdI1yAdkU73Wis27NdepmtZbKij96DpWtZT0/qy40xUpebSrN22VUbtjs/5A58Gf/NCSV2t4yhwMQcyiLkpCxhoWnCO8mb9h2+AyI4w53kDXsSmo2Z1CyJ21x3S+luFByvFEg6ZOJUmWl2QEaIZZC6qZVg3J0gKbA7AmaUvQJmrKPEzRF4ARNOcwjJiXnEVOe6USxkhbNGNBuDnr9DSHGOjhPD79ZGzb4c4ymxu/2moPB58RRV1S86HU6vSsuCW/S/XP8b6utOnqK5F315/e0334/YK/t62aHba2aHO1kIiSKdTrXde/bIT0Sb84kakjVoII0RdZkRVY0KKvHN5qsoXk9VoaIaAjJ7zQIoYawRjSIW3+xy+onDdWwxq+y9khhRVLTEIGzX0w0C7Aaykir/fzz36xEWrOaMvvF6hm7orafNATVt5LnaVBVfjA9hLcsMYdjab2sIr4y/DUV1oL3Lxnfsw7EFyvZx9Rlu+gmZ5jK5ZQT2+Fw5HvTyZGcziYXRvNrXPf4+DiqT03AcuIxkPmV2P0rlQr4ePmh+XunxRBiM1iMXK8RX2H4sIcGh0qz02JBdzloz65NbLMR9R29m/J3cpS4sQ4Yx6ZBY/ZmGtq3tDH/ICr/4ENGg0MBnEAxnMCicQL3gRMogBN4mDiBOXEC94sTmMey4Q5xAhc4ya9tQ5zwXcH2+ke2Ky74bmDWEYTBfB/MmAHPJvaEzg8/CD+AifbsW5BSzEYEusP/4/oYd/OOKUD16HbU1/aoha4XAu+O+rxOSF3NZc0VNbJ2NRVggiuZjLSElcLXrRRmrBQWZqVwpZXC9VaKBKwUiVkpKtpK0T6sFAlYKTpMK0U5rRTt10pRHrtCO7RStLDS/NqKzsxRKjNHopk52jAzR/95Zo7WZeZI1MDRCwNHopk5ymbmKF9mjrKZORLIzNEOM3O0TWaOBXCCxXCCi8YJ3gdOsABO8GHiBOfECd4vTnAey8Y7xAle4CS/tqJxglM4waI4wRviBOfBCYyRUhPHCZJV1pCNRZD0jBMc4wSnwlrw/iXjWxAnOIsTnA8nOIsTLIATvEOc4G1wQgRwQsRwQorGCdkHTogATshh4oTkxAnZL05IHssmO8QJWeAkv7aicUJSOCGiOCEb4oTkezp5fkLZAU6IKE7IC5wQUZyQLE5IPpyQLE6IAE7IDnFCtsHJ/MsqinwWfUndnTrOi2/UJP69vfmE5RUT/hfAIwi8ZTIAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.043,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 17791 (gzip) exited with 2"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "logs/app2.log.gz already exists from an earlier day"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+   "stderr_bytes": 55,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.043,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 17800 (gzip) exited with 2"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "logs/app2.log.gz already exists from an earlier day"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+   "stderr_bytes": 55,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.046,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 17809 (gzip) exited with 2"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "logs/app2.log.gz already exists from an earlier day"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+   "stderr_bytes": 55,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app2.log still there, not compressed",
+    "done": false
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.045,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 17818 (gzip) exited with 2"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "logs/app2.log.gz already exists from an earlier day"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: logs/app2.log.gz already exists;\tnot overwritten\n",
+   "stderr_bytes": 55,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T08:32:50Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.045,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.044,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.043,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.047,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "all 5 files were compressed correctly",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "1 of 5 files not compressed correctly, first: logs/app1.log.gz missing",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "while read -r f; do gzip \"$f\"; done < list.txt",
+   "duration_s": 0.048,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "bash -> /usr/bin/bash\ngzip -> /usr/bin/gzip",
+ "promise": "Every file named in list.txt is compressed with gzip.",
+ "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Looping-Constructs.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T08:32:49Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "bash while loop",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\ngzip 1.12"
+}

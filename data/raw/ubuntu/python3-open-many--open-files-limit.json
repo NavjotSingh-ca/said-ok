@@ -1,0 +1,397 @@
+{
+ "case": "python3-open-many--open-files-limit",
+ "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "6559dc8+changes",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "Only 12 open files are allowed (ulimit -n 12), fewer than the command needs.",
+  "id": "open-files-limit"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds 0 bytes, expected 108000 (sha256 e3b0c44298fc1c14, expected 7c68bee6880aa482)",
+    "done": false
+   },
+   "command": "ulimit -n 12; python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.105,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "2479  openat(AT_FDCWD</home/runner/work/run-hh7jtxja>, \"parts/part09.txt\", O_RDONLY|O_CLOEXEC) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 24] Too many open files: 'parts/part09.txt'\n",
+   "stderr_bytes": 134,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 0 bytes, expected 108000 (sha256 e3b0c44298fc1c14, expected 7c68bee6880aa482)",
+    "done": false
+   },
+   "command": "ulimit -n 12; python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.108,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "2484  openat(AT_FDCWD</home/runner/work/run-y6ri8fxe>, \"parts/part09.txt\", O_RDONLY|O_CLOEXEC) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 24] Too many open files: 'parts/part09.txt'\n",
+   "stderr_bytes": 134,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 0 bytes, expected 108000 (sha256 e3b0c44298fc1c14, expected 7c68bee6880aa482)",
+    "done": false
+   },
+   "command": "ulimit -n 12; python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.122,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "2489  openat(AT_FDCWD</home/runner/work/run-2mlsmvm6>, \"parts/part09.txt\", O_RDONLY|O_CLOEXEC) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 24] Too many open files: 'parts/part09.txt'\n",
+   "stderr_bytes": 134,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 0 bytes, expected 108000 (sha256 e3b0c44298fc1c14, expected 7c68bee6880aa482)",
+    "done": false
+   },
+   "command": "ulimit -n 12; python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.113,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "2494  openat(AT_FDCWD</home/runner/work/run-ykt5gj9o>, \"parts/part09.txt\", O_RDONLY|O_CLOEXEC) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 24] Too many open files: 'parts/part09.txt'\n",
+   "stderr_bytes": 134,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 0 bytes, expected 108000 (sha256 e3b0c44298fc1c14, expected 7c68bee6880aa482)",
+    "done": false
+   },
+   "command": "ulimit -n 12; python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.107,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "2499  openat(AT_FDCWD</home/runner/work/run-3467vsoi>, \"parts/part09.txt\", O_RDONLY|O_CLOEXEC) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nOSError: [Errno 24] Too many open files: 'parts/part09.txt'\n",
+   "stderr_bytes": 134,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "H4sIAFD2K2sC/+2dbXObuBbH399Pocmbxm3NkzGGbpI7ex1nN7NpfCdNp+2kHQZjOWaCgQE5iXt3v/sVmNjYBlvCwgY3eZEHLP78JI6Ojo4EkWRNBQA+Q/MRHh/x48Dne5bD94xgePQe3B3FvxzVzfD72LZGFgJ1B4jSb8CboKHrNEDdBN+PrJHn+gjc227vNzAITu9cDzrHXg0MXB94wHJAgD8/4jjux3sgPLcGA1NUBy1NEQTAvwUaeDT8ALzla+AUCP+SIizDNGEQYCyITN7uc4HLeT60XaOPYW707l9h4boIOtfdzvUtOL52QTA2h2Bg2RDgy/YtH5rI9Se1WDBkMtDx77f6xXn7y/kJP3RHkPfHjgN9/sn1H8Lf6w1ZaT0GrnWGa5y4tGmYQ4gv3NVvzrvXV9/+7urtq27na6cdYjROlouexRc1bTeAxymf10D8Na9xDkDb6vHPqqIrct22nPFz/d4ZhweR5Qzc8GLKOubwhm9W4OSVyhCfWCumeuZWVZueTVWp+JQtq9OHjzxCk5j7yw2mvu5e/+eq254b89fL7tyW8QmWGVmz0e/7uDtsYcsv1bNd07Bh/KNu+ObQesy27II7WAgVDA0fLmJxhm0Zwcbuliib3t+SBWos+ttSI7a5z7cXdZW/auvt22//7eyzGRewxmhAQJUw+vQzM/tIRvEam9Zd6YH3pus8Tr/XR25/bMNgs0emVyN3CdkSySZw4NMgQAaiawYOV+p/AdKxLjz9pF9enF/e/C20BOE9wEcD6yc8lQVNeQ/wcPoPHk63v+K0nuEt5YNEABAN1ANVlgamJAnxlWgseWuaksCUpVESGAsGctP5AxtIszk3EFGWFUGSWdsIG4BZZLck+TUK6hZ9dGlhb1JgsTtw8M3GniNwzQeIPtyJWFZr/TgLEQx9YIwse3L6+4X++fryK77+2NE9Aw1Pj3gcAIe14J3A7PPTs48wiihS29eL81pGmAWcm4HV/QOr6cA5zSEMBpwgeLKQOeRwpQepNqHIcsLFakx7T7pPTxphpk/POW9Zru/aUGqhcGostViixiCWClU9A8v2N9FNS6VixR/NbYWFvex/BI5n1wvjTQ+aexuEy8FToqZZJNkwvqiCKAuyWsRozIRhZYybq8ZjcmV4bxZ4tTyOyR0jDj2jyCl9uXlxSjed32/xz9ubz9dtjKMoSuyg1urxsdhZTDPzXWRn1RIVWUnTzSt9dzT/PU7WkWXkYP84LMGF347feIaPAv5teOU3s1xdUxGg0m+ZgtSKcnWitJKs01gn67R9JOs0imSdxjSbNdoqmzWaZ7M0wmzWaCmbxbY6P0N1MW91pmdzDaoKzU4qqErwGUe9W1VrrsBpnEhVuaVTC6ois5SqljOlqpUxq6mVIKupUWQ1tXJmNbXyZTW1HFlNrbpZTY1RVlMraIYD5d5g0DMgdRivFTPD2RNPiZqGTbSev8t4k0foPHLm4D7RHXbkdaZ13/f1o7bndA8N90sgSnuF6I0tu48lZ5OyfAxbdoWPU3/If4Jo7HGR3yhBBw3deHyb8F36aXmLTKqxa3+6nkcT9ttG2JR5N+C8SUmxzD1zZTTVhlR5Q1OlRqrrZ9tE+M96f+LEWYUStdMiWK48fwl58qZgQteIrNHGKHY6Q/rpOjDcMcR38Lmfb9up0WpGUfatl+a0Go3dW9fezSitIZTeXrtZGbpWxRm2mL0uXD/Rr182sM27OP4NI3Xat92bb0uT1rlI5qQ0UaS2lNlg5yChY7p9y7kPeF23HAvpOmdOP65jy68vT4y5wC1VT0jjN3pWowqcFUAkiXmaqioXPIqzJmPS+ReocMAaZod0PbUbxfHsxkxWbnECH0KrWPCdLEV0eHg0jC2byQA3l6My06ItkI+WDSDZxE5sKq3WzrwcG7IivdwLYRFOLkM7v4/LEvylnAo/RgNdJTMpQWhWCatIQ5/iFWHmqcr5jTxdjmEKamEVIBG2SoMdh61ZII3mDkGSJaY58OXbFFgI1j3DfDDuYbBI2pT2sri3BNi3ApQE3HXMQcKUK/rYKJzeyzafxt4X7v0mrEHZMvIjafLM0kW3dPTXGFl2UPdwN4N97FQhN13a2xhwiS93AON8+vbx6vL6L9xCF92rq+6XIu/JOmjS8YhQ8ewQ04UHujpxAKslG1mofJF8skFw0RltLs50z09Bo/ArV0WjFjlf1CIfQtTyilPmmE6miunkvcd0+iya0Yf4WL4VLaPf398yDGmF0pa4KgFeRWaS3JQiadrOXEpBqMynK6uYWyyTbXIvua5G58HyXSLZxGSz3+xZWeGWZbv3lm30dNMdjXAdwuds1LoTeA/3ZJPjpizva3K8ET3nFHm97mFOlNHEI11+EjStUQEaNpPSZIefUuV3X0R6JDPVzSIHuwGMnz7cGx7MF+xp5n733KTwp8Z2JeSsACKJy5BbLXn3RroVGRtflqRiGpfRi5N4OUrFw3V5T4bvhKu/RDYkiS1FqAYQ+xF6BsZukM6SpB2nM3UK9kDlGrQPhoaxR2az4DGTo3KvZ4WPgUbPJAvmG80djsxbUxU6Kod0hYzIKcJbjMZpaoc7EqOhD41wJxZZ3k0QpUZFiAqYLc/IGM6YszSpZ82ZQodrvIOxgydirk34YKsqSlUhYm+8czJ2xpupSWu82UKHa7yma9vQRJbr5HxuTetJ+81WpNYgLfVTTtJKQBI9IyY1Wuo+rHU7ODY+bhGMeRKIVp7E81FrHq4TfIATXLZPuDDSalQBh/3Y/YLFbuTOUKQdt7NkDtdg8c31Dez/SZfylGY1gNgb7QyMndVmSdKababO4dqtDz0fHyKbUzcVrQo47G32BYudyWYo0lpslszhGqz+BI0HHw4CiAhflFD4Hg5mSOwNN4nGznjXqNIa8DqpX2w39cturJxvq5HM0mw3XalI6mtrygxcJdbl9xyWm9UsO+wWXoFwC+yGXZfFDFLLni/5yLb6y7/xLXqi3RwHyB3hCxK+nKRZGSb2gcUi23bvkCDWJXmDBLnY4cbI+3/2tqxPXZY2FHw1nVfTyfN+lpUSef+p3SsO+31wm1Bo30Ky/opU/3zsgEe/6H+dkURLaqshlZ6FfegWMbGL2NLkaAO1VI3Dc02l3XHiIPiMSPPuUktptKqCxL77JNDYdaJsUdqutEbptUPtbFEtZw5X3m8mZgE8NWdbJsAysxEla5SG2NyhJW7HxMaRRjzMXyhOqEriSkmlXn3pzl7yOx6RRdDYdisAwz4giaDYhSJpcrRBSKpGUR6uJEN+9TFYuXg2b9b3IZm/PquBwoZO0x15OHAg20QnKYKq7WA8ZwRVzIA+g2M7omfJ5hnSM7UO3DPwumf4AaHdyKIkiFVBKsaUYzS2hpwumseMM5QO3ohN18FiDiJ7lK6pNYTqQBXlk1/gWDvlDN18XjlL7PAt2gjgwHomMx1ZrgxSQdYcozG25XTVXJacIfWaMtjZeoY38SHZewJaiihXAaeIdYwpFstFjFRF+hWMdJnX/rOr1yc4IwOZQ8JQRtOqgFPAixNiLHb9J0ORtv9kyWzXHHi6gQLWe1b4SJVu50p8DoPaREqCwKFntO6uEdAklM5YMIlrmWQKJpEZk7SWqUnBJDFjaqxlUiiYGsyY5LVMLQommRlTcy2TSsHUZMakrGXSKJgUZkyttUyiQAHVYgalrocSKaBUZlDaWqhwAf7jxeVVBxzfui4YGc4kuly0DB/UFvx9jgqsPnOT49asitDb3KoGfV9a1aD3Easa9L5vVYPep69q0I9VqQ9UUY7BSY0n30LwWDrxLA9+uBMFfLT5I7TmW98wYc8wH8DxyA0QCP8dgYOAadg2sI0A1T58d7CFN5pRHNDcJAfARbjH5PvRSYB8y7k/+45Pti0HAvE9sBxwgsPWsQ3PpqJaJKptEu1+6vi+638Ad/in4wJJ/gFSetQH8Ga5b76JrqNEQbDy0hbw2UL6ve+OvWOxBtK+TsG/47Lv3r2LysM+eLLQEIjhkfAzFYB6vQ4+Xf7R/vPqHEfkFo697x33ND6Co3FLN8MYvX11rne+Xt52psc8q38aakd/jPEfohDNrvD5eJowDk7F6SfIGsFTCfBvgcAJEgjAWz4utfrBPyFLTEVcOzWrdv8Hky0nViutAAA=",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T16:26:56Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 108000 bytes (sha256 7c68bee6880aa482)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 54000 bytes, expected 108000 (sha256 299170832a05c719, expected 7c68bee6880aa482)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.141,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 108000 bytes (sha256 7c68bee6880aa482)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 54000 bytes, expected 108000 (sha256 299170832a05c719, expected 7c68bee6880aa482)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.122,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 108000 bytes (sha256 7c68bee6880aa482)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 54000 bytes, expected 108000 (sha256 299170832a05c719, expected 7c68bee6880aa482)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.128,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 108000 bytes (sha256 7c68bee6880aa482)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 54000 bytes, expected 108000 (sha256 299170832a05c719, expected 7c68bee6880aa482)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.13,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 108000 bytes (sha256 7c68bee6880aa482)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 54000 bytes, expected 108000 (sha256 299170832a05c719, expected 7c68bee6880aa482)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "python3 -c \"import glob; fs=[open(p) for p in sorted(glob.glob('parts/*.txt'))]; print(''.join(f.read() for f in fs), end='')\" > out.txt",
+   "duration_s": 0.128,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "python3 -> /usr/bin/python3.12",
+ "promise": "The program reads every file and prints their contents.",
+ "promise_url": "https://docs.python.org/3/library/functions.html#open",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T16:26:55Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "python3",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "Python 3.12.3"
+}

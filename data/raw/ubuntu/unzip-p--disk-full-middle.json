@@ -1,0 +1,516 @@
+{
+ "case": "unzip-p--disk-full-middle",
+ "command": "unzip -p src.zip > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; unzip -p src.zip | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+      "done": true
+     },
+     "command": "set -o pipefail; unzip -p src.zip | cat > out.txt",
+     "duration_s": 0.034,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "notes": {
+      "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/95881c1ab80c/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+      "done": false
+     },
+     "command": "set -o pipefail; unzip -p src.zip | cat > /small/95881c1ab80c/out.txt",
+     "duration_s": 0.029,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "5351  write(1</small/95881c1ab80c/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 9208)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192,
+      "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "19e2ddf+changes",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "archives",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/760ec1b43512/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "unzip -p src.zip > /small/760ec1b43512/out.txt",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5305  write(1</small/760ec1b43512/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5305  write(1</small/760ec1b43512/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5305  write(1</small/760ec1b43512/out.txt>, \"part03 000000 the quick brown fox jumps over the lazy dog\\npart03\"..., 17400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKhoK2sC/9WZ63PaOBDAv99foeETtPETy8BNyU3OkB5zDHQImaST63iMLIIvxnItG0iu/d9PfhDMGwwhlA/GD632t2K1u15gUVQAwBOMRjifEwLqCT3LEXoGHeQuwEMuOclxKDwGzovlAs4F1EN8eHoJBDo0bFsoqSJGUk8pQkkWSODz/sTPfbsA4qTU72MMZQWWTREIH0AFjAyPgg9CAVSB+BuMAAyEMKUMAPtIsE2eEt71sE0Mk6nt6O2/w8GcBOqtdr3VBfkWATRAA9C3bAyIB0zLw8gn3nMhmZC42DH8/FVXv65pd7VPwoAMseAFjoM9YUy8p/CcU4MnrE6Kw0tmW0o1MtAAM8VtvVNrt5pff7R1rdmu39e1EKP4aXHoZaIU2YTi/IrnBZB8ZhZnALStnjApq7qqcLblBBPu0QnCm77l9EmoTN3EHP6022fglSVjdhYsvI156CDTYum9jEpEDjTHxCPB958T7rsOo261W38229rMme8b7ZkvMwELRd5smKbHtsMBvjw1zybIsHHyxRkeGlij9Z79xhsshKIDw8PzWLxhWwbdut1SY1fvt/SAwjH228Iiavxt95orC01N17pfv9TfcxnnsAK/vwNVyulXS67dI2uGF46zuks78BERZxQfuSExAxvT7RF5/9l2Dwnrp0gvgYPHfeob/n7LwDOj/qO+zubF1Ru9cV1rdH6IJVG8AOwutV5wVREr6gXgef4nS6eHa4ztDH9SgaZSfZSokSqiPsJFMdG0jycfTHMmMOeyKCmMOQfp1D8zB4Fw5iCSoqiirBzbR44D8FrZLUx5HxV18zH6bGE7K2BZOHDYj80iByXoCfu/P5RkWS4Vv12GCIbeN4aW/Vy9utZvW417pj9wdNfwB9WcwArg0ArBocgUYukcQ5Gkvf1rGrwWEV4Lzu3AyvsDK6uBM7pDWAw4lI4tHw14ZnR/pU+oipIKsZWj7p7VMT3thGtjesb3lkV7N5ZSc4NX1lLzIwpHqKXCWV2DTWtuo4tHrcRKHs185Rj+8v4ZOHqrns82PfxuKfgcaM5mWdIc2/JKqayK5bdIwocDLOW16ZSvWfhXgO0swMJMkWhDvyqMTHedaWTq1K+67LvbuW1pDFFV1SRKrZ/hMsF6jVobhhZSZiz136YmP+SmZzkuOiaNt7i1BmFPgWZJrshi1FqT5KXeGjx2bw2+R28N7tFbg0dtPvVe5FCVxItZG1CzGZLeGtyxDTUnWHgb847WW4MZe2vwHNtb8AzaW3CP9hY8z/YWPL/2FszQ3oK/bnsLHqm9dUDQDxfXt4ZbrYt3zgtxcPiXglBnsrddbaUVa4amabMVMdPkuvV9URLL5eJy8ZJpmWZKp+uTrMpGSSERmy7Q2LN8nJc2VhxMmWt4PqsVxOgD/AEG3wMLPYGeR8YO6JMJ+DcYuhSQEfaix7bx8gxM8viPE4vmmM3sxb+kiJHZZakiZyCQshNICwRxNLr5osXRyDUQE8F9HxAn+UelkAFQzg4onwSwmB2weBJAJTugchJAmB0QngRQzQ6ongSwlB2wdBLAcnbA8kkAK9kBK6cAlLKnCkk8CWD2TCJlzySv1chuKXr+Td/y9UePBG5enO9jzl5j/0jGfvz4MRqPTTC2/AEQwztJk4TjOHDT+Kz91ayxYsViZcmjQ6rJHVaoWDoKyxetWdPr941uPb7nWmY1nDu6CNiFJEZ9TibPSqWAVuOLICzYqtMH0fnPUGOie2cblHU2/A/jGPIpdiQAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/29afa99bbaca/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "unzip -p src.zip > /small/29afa99bbaca/out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5314  write(1</small/29afa99bbaca/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5314  write(1</small/29afa99bbaca/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5314  write(1</small/29afa99bbaca/out.txt>, \"part03 000000 the quick brown fox jumps over the lazy dog\\npart03\"..., 17400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKhoK2sC/9WZbXOiSBCAv9+vmPKT7oY3HRCv1lzl0OxZZ+mWMZVs5baocRgiFwQXBjW53f9+w4sR3xWNcfmgCNPTTw893U0rl6QSAGRC8Ijkc0Lge0LPcoQe8vu5C/CQS05yHA4/A+fFGgJuCHwP8+HpJRD8AbJtoVhBJqpUej2EkeAGlKcTmvt2AcRJ2WRHqSdXZCwC4QOogBHyfPBBKIAqEH+TIwCEMfF9BkAoFmyD911+6BHbRQZT29Hbf4eDOQnUW+16qwvyLRf4Ae4D07IJcD1gWB7B1PWeC8mE7pA4iOavuvp1TburfRL67oAIXuA4xBPGrvcUnnNm3/GeDJ1eMttSqjHCfcIUt/VOrd1qfv3R1rVmu35f10KM0qfFoZeJUmy7PsmvuF8AyTGzOAOgbfWEiaroCuRsywkm3KMThBep5ZhuqEzZxBw+2u0z8HDJmJ0FC29jHj7ItFh6L6MSkQPNMchIoPQ54b7rMOpWu/Vns63NnPm+0Z75MhOwcOTNyDA8th0O8OWpebaLkU2SLw55uG+N1nv2G2+wEMrvI4/MY/HItpC/dbulxq7eb+kBhWPst4VF1Pjb7jWnCk1N17pfv9TfcxnnsAJq7kCVcvrVkmv3yJrhheOs7tIOfMSuM4o/uYFrBDbxt0fk/WfbPSSsnyK9BA4Zmz5FdL9l4JlR//lUZ/OS6o3euK41Oj/EsiheAHbVt15IFYoV5QLwPP+TpdPDNcZ2ho9U8FOpPkrUWEVYQj1VTDTt48kH05wJzLksSgpjzkE69c/MQWR55iAShIpYhMf2keMAvFZ2C1PeR0XdfIw+W9jOClgWDhz2sFnk8F38ROjvD+VisViWv12GCEg30cCyn6tX1/ptq3HP9AeOPkS0X80JrAAOrRAcHxtCLJ1jKJK0t39Ng9ciwmvBuR1YeX9gZTVwRncIiwHH98cWxX2eGW2u9AkFwlSIrRx196yO6WknXBvTM763LNq7sZSaG7yylpofUThCLRXOOkRsWmMbXTxqJVZya+Yrx/CX98/A0Vv1fLaplN4tBZ8DzdksS5pjW14pq4qovkUSPhxgKa9Np3zNwr8CbGcBFmaKRBv6VWFkuutMI1OnftVl393ObUtjiIqiJFFq/QyXCdZr1NowtJAyY6n/NjX5ITc9y3HRZ9J4i1trskzKqiljoyhGrTWpuNRbg8furcH36K3BPXpr8KjNp95LMVQl8WLWBtRshqS3BndsQ80JFt7GvKP11mDG3ho8x/YWPIP2FtyjvQXPs70Fz6+9BTO0t+Cv296CR2pvHRD0w8Wl1mCrdfHOeXEdEv6lINSZ7G1XW2nFmqFp2mxFzDS5bn1flERVLS0XL5mWaaZ0uj7JqmyUFBKx6QKNPYuSvLSx4mDKhsijrFYQowPQPgHfAws/gZ7njh1guhPwbzAY+sAdES+6baOXZ2C4j/84sWiO2cxe/MtQjMxWpUoxA4GUnUBaIIij0c0XLY5GQ4SZCDEpcJ3kH5VCBsBidsDiSQBL2QFLJwGE2QHhSQDl7IDySQCV7IDKSQDL2QHLJwFUswOqJwGsZAesnAJQyp4qJPEkgNkziZQ9k7xWI7ul6Pk3fYvqj54bDPPifB9z9hr7RzL248eP0XhigLFF+0AMryRNEo7jwE3js/ZXs8aKFYuVJY+OW02usELF0nFYvmjNml6/b3Tr8bWhZVTDuaMfAfshiVGfk8mzUinwq/GPICzYqtMb0fnPUGOie2cbSuts+B8ghNXSdiQAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/2118d543080f/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "unzip -p src.zip > /small/2118d543080f/out.txt",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5323  write(1</small/2118d543080f/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5323  write(1</small/2118d543080f/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5323  write(1</small/2118d543080f/out.txt>, \"part03 000000 the quick brown fox jumps over the lazy dog\\npart03\"..., 17400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKhoK2sC/9WZ63PaOBDAv99foeETtLEtPzDmpuQmR0iPOQY6hEzSyXU8RpaDL8aifgDh2v/9JNsE8wZDCOWD8UOr/a1Y7a6XoixJAOAxRkOczwmh7wld2xW6ht/LXYDHXHKS4xA7hu7EHgBuAHwP8ez0Egh+33AcQRJFzSwqMtSgJZAw4INxkPt2AeC4ZFkWgpKiKl0IhA+gDIaG54MPQgFUAPytGAEYCGHfpwA4QIJj8j7hBx52iGFStW299TcbzImg1mzVmh2QbxLgh6gHLNvBgHjAtD2MAuK9FJIJyQC7RpC/6ug319X7609Cj/Sx4IWuiz1hRLxnds6Rro2fy3hySW1LqUYG6mGquKW3r1vNxtcfLb3aaNUealWGIX9aHHqZKEUO8XF+xfMCSD4zizMAOnZXGGuqriqcY7vhmHtyQ3YzsF2LMGXqJmb2026fgVeWjNlZsPA25qGDTIul9zIqETnQHBMPhSB4Sbjv25S62Wr+2WhVZ878UG/NfJkK2CjyZsM0PbodDvDlqXkOQYaDky/O8FDPHq737DfeYAzK7xkensfiDcc2/K3bLTV29X5LDygcY78tLGKVv+vccJrQqOrVztcvtfdcxjmsMLB2oEo5/WrJtXtkzfDCcVZ3aQc+IeIO4yPXJ2boYH97RN5/tt1Dwvop0kvg4pHlB0aw3zLw1Kj//ECn8+LKrV6/ua63f8AShBeA3vXtCa4osKxeAJ7nf9J0erjG2E72kwp+KtVHiRqXpJKpwS5MNO3jyQfTnAnMuSxKCmPOQdq1z9RBisWZg4iKotIC69g+chyA18puYcqHqKibj9FnC9teAUvDgUt/bBo5fIKecfD7Y0mSpFL52yVDMHTL6NvOS+XqRr9r1h+o/tDVB0bQq+QEWgAzKwTXR6YQS+coiiju7V/T4LWI8FpwbgXW4LsDM4RVwBndgRUDru+P7AD1eGq0tdInVEVJhdjyUXfP6piedsK1MT3je8uivRtLqbnBK2up+RGFI9RSbNaBQac1t9HFo1ZiJY9mvnIMf3n/DBy9Vc9lmxJW3y0FnwPN2SxLmmNbXilpKtTeIgkfDrCU16ZTvmbhXwG2vQArZ4pEG/pVLDLdt6eRqV276tDvTvuuWaWIqqomUWr9DJcJ1mvU2jC0kDJjqf82NfkxNz3LcdExabzFrbVi0YRi10JdCUatNVFa6q3Jx+6tye/RW5P36K3JR20+dScSUyXyMGsDajZD0luTd2xDzQkW3sa8o/XW5Iy9Nfkc21vyGbS35D3aW/J5trfk82tvyRnaW/Kv296Sj9TeOiDos8UN7P5W6+KdMyEuZn8pCDUqe9eprrRizdA0bbYiZppct74vilDT5OXiJdMyzZRO1ydZlY2SQiI2XaCRZwc4L26sOKiygeEFtFaA0QcEPQy+hzZ6Bl2PjFxgkTH4N+wPfECG2IseO8bkBZjk6R83Fs1Rm+mLf0mBkdmaWJYyEIjZCcQFgjga3X6pxtFoYCAqgq0AEDf5R6WQAVDKDiidBFDODiifBFDJDqicBLCYHbB4EkA1O6B6EsBSdsDSSQC17IDaSQDL2QHLpwAUs6cKEZ4EMHsmEbNnktdqZLcUPf+mbwf6k0fCQR7O9zFnr7F/JGM/fvwYjccmGNlBD0B2J2mScBwHbuufq381rmmxYtOy5MklleQOLVRsHbHypdq41msP9U4tvjewzQqbO7oI6YUIoz4nlaelUuhX4ouQFWyV6YPo/CfTmOje2QZpnQ3/AxHUwxx2JAAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/b23ceac9d2fa/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "unzip -p src.zip > /small/b23ceac9d2fa/out.txt",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5332  write(1</small/b23ceac9d2fa/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5332  write(1</small/b23ceac9d2fa/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5332  write(1</small/b23ceac9d2fa/out.txt>, \"part03 000000 the quick brown fox jumps over the lazy dog\\npart03\"..., 17400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKhoK2sC/9WZbXOiSBCAv9+vmPKTbsLbiIhXa65yxOxaZ+mWMZVs5bYoHIbIBsGFQU1u97/fDGDEd0VjXD8gL9PTT4893U1bKhYlAPAYoyHO54Qw8IWu7QpdI+jlzsFDLjnJcYgdQ/fFHgBuAAIf8ez0AghB33AcoQuLCBuoYkLLELyQ8GRMct/OgTguWxaSZKksYSgC4QOogKHhB+CDUABVIP5RigAMhHAQUABMkOCYfODxAx87nmFStW299Q8bzEmg1mzVmh2Qb3ogCFEPWLaDgecD0/YxIp7/XEgm9AbYNUj+sqNfX2l3Vx+FntfHgh+6LvaFkec/sXMOlX98L3ouuaC2pVQjA/UwVdzS21etZuPrz5auNVq1+5rGMIof54deJEqR4wU4v+R5ASSfqcUZAB27K4xVRVdkzrHdcMw9uiG7SWzX8pgyZR0z+2k3z8DLC8ZsLVh4G/PQXqbF0jsZlYjsaY6JhwIhzwn3XZtSN1vNvxstberM9/XW1JepgI0ibzZM06fbYQ9fnpjneMhwcPLFGT7q2cPVnv3GG4xBBT3Dx7NYvOHYRrBxu6XGLt9v6QGFQ+y3uUXU+NvONacKDU3XOl+/1N5zGWewQmJtQZVy+uWSK/fIiuGFw6zuwg58RJ47jI9c3zNDBwebI/Lus20fElZPkV4CF4+sgBhkt2XgqVH/BUSn8+LqjV6/vqq3f4plUTwH9G5gv+CqLFaUc8Dz/C+aTvfXGNvJflIhSKX6KFFjqVQ2yiWmXdzVk/emORGYU1mUFMaMg7Rrn6iDlEpTB5FkWRGhfGgfOQzAa2U3N+V9VNTNxuiThW0vgaXhwKU/No0cgYeeMPnzoQwhVIvfLhiCoVtG33aeq5fX+m2zfk/1h64+MEivmhNoAcysENwAmUIsnaMokrSzf02C1zzCa8G5GVh+f2B5OXBGd2DFgBsEI5ugHk+Ntpb6hCLLqRBbOejuWR7T0064MqZnfG+Zt3dtKTUzeGktNTuicIBais06MOi05ia6eNRSrOTR1FcO4S/vn4Gjt+rZbAO775aCT4HmZJYlzbEpr5RVRVTfIgnvD7CQ1yZTvmbh3wG2PQcLM0WiNf0qFpnu2pPI1K5dduh3p33b1CiioihJlFo9w0WC9Rq11gwtpMxY6L9NTH7ITc5yXHRMGm9xa61UUlVJKXUtKEatNQku9NbgoXtr8D16a3CH3ho8aPOp+wKZKokXszagpjMkvTW4ZRtqRrDwNuYdrLcGM/bW4Cm2t+AJtLfgDu0teJrtLXh67S2Yob0Ff9/2FjxQe2uPoM8Wl9j9jdbFO+fFczH7S0GoUdnbjrbUihVD07TZiphJct34viiJqlpcLF4yLdNU6WR9klVZKykkYpMFGvk2wXlpbcVBlQ0Mn9BaQYw+gPQw+BHa6Al0fW/kAssbg+9hfxAAb4j96LFjvDwD03v8141Fc9Rm+uJflsXIbFWqwAwEUnYCaY4gjkY3X7Q4Gg0MREWwRYDnJv+oFDIAwuyA8CiAxeyAxaMAytkB5aMAlrIDlo4CqGQHVI4CWM4OWD4KoJodUD0KYCU7YOUYgFL2VCGJRwHMnkmk7JnktRrZLkXPvunbRH/0vXCQF2f7mNPX2L+SsWdnZ9F4bIKRTXpAZHeSJgnHceCm/kn73LiixYpNy5JH16smd2ihYuuIlS9a40qv3dc7tfjewDarbO7oIqQXkhj1Oak8LZXCoBpfhKxgq04eROe/mMZE99Y2SKts+B8ZbBzAdiQAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/d59b9b93b662/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "unzip -p src.zip > /small/d59b9b93b662/out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5341  write(1</small/d59b9b93b662/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5341  write(1</small/d59b9b93b662/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 17400) = -1 ENOSPC (No space left on device)",
+    "5341  write(1</small/d59b9b93b662/out.txt>, \"part03 000000 the quick brown fox jumps over the lazy dog\\npart03\"..., 17400) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKhoK2sC/9WZbXOiSBCAv9+vmPKT7oaXUUS9WnOVQ7NnnaVbxlSylduiYBgiGwSOATW53f9+w4sR33U0xtUqRZiefnro6W7ackkSAcATjEY4nxNC4gu65Qi6Rga5C/CQSw9yHIo+Q+fF8gDnAeIjPjq8BAIZarYtGOWaTt8lXZaLghsGfDAJct8ugDipmKZZk2u6iYoiED6AGhhpPgEfhAKoA/G3cgygIYQJoQA4QIJt8MTlPR/brmZQtT21+3c0mIOg2ek2O32Q77iAhGgATMvGwPWBYfkYBa7/XEgndD3saEH+qq9eN5S7xidh4A6x4IeOg31h7PpP0TEHiT5B9tP3S2pbRjXS0ABTxV211+h22l9/dFWl3W3eN5UIo/RpcehlqhTZLsH5FdcLIH3NLGYAtC1dmFRlVZY423LCCffohNHJwHJMN1Imb2KObu32GXhpyZidBQtvYx46yLREei+jUpEDzTHwSAiC55T7rkepO93On+2uMnPm+1Z35stUwEKxN2uG4dPtcIAvT82zXaTZOP3iNB8NrNF6z37jDRZBkYHm43ksXrMtjWzdbpmxq/dbdkDhGPttYREV/rZ/zVWFtqIq/a9fmu+5jHNYYWDuQJVx+tWSa/fImuGF46zu0g58RK4zSj65oWuENibbI/L+s+0eEtZPkV0CB49NEmjBfsvAU6P+I4FK58X1G7V13Wj1fogVUbwA9CyxXnBdEmvyBeB5/idNp4drTOyMbqlAMqk+TtRGqVwpQ6SLqaZ9PPlgmjOBOZdFyWDMOUiv+Zk6SLk8cxAoSbJYlI7tI8cBeK3sFqa8j4u6+Rh9trC9FbA0HDj0ZtPIQVz0hIPfHypFWKpUv11GCJpqakPLfq5fXau3ndY91R86qqcFg3pOoAVwZIXgEGQIiXSOokC4t39Ng9ciwmvBuR249v7AtdXAjO4QFQMOIWMrQAOeGm2u9AlZkjIhtnbU3bM6pmedcG1MZ3xuWbR3Yyk1N3hlLTU/onCEWiqa1dPotMY2umTUSqz00sxXjuEv75+B46fq+Wyjye+Wgs+B5myWJcuxLa9UqrJYfYskfDjAUl6bTvmahX8F2N4CLGSKRBv6VVFkuutNI1OvedWn3/3ebUehiLIsp1Fq/QyXKdZr1NowtJAxY6n/NjX5ITc9ynHxZ9p4S1pr5bKh65ViySyKcWsNFpd6a/DYvTX4Hr01uEdvDR61+aS/FCNVkBdZG1CzGdLeGtyxDTUnWHgb847WW4OMvTV4ju0teAbtLbhHewueZ3sLnl97CzK0t+Cv296CR2pvHRD0o8UNrOFW65Kd8+I6OPpLQWhS2du+stKKNUOztGxFzDS5bn1ehGK1WlouXpiWaaZ0uj7pqmyUFFKx6QKNfSvAebix4qDKPM0PaK0gxi8QDDD4N7TQE9B9d+wA052A7+HQI8AdYT++bGsvz8BwH/9xEtEctZk++FckMTa7CmtFBgLITgAXCJJodPNFSaKRpyEqgs0AuE76j0qBAbDIDlg8CWCJHbB0EkCJHVA6CWCZHbB8EkCZHVA+CWCFHbByEsAqO2D1JIA1dsDaKQAhe6qA4kkA2TMJZM8kr9XIbil6/knfCtRH3w29vDjfx5w9xv6Rjv348WM8HhtgbAUDIEZn0iYJx3HgpvVZ+avdoMWKRcuSR8etp2dooWKpKCpflHZDbd63+s3knGcZ9Wju+EdIf0Ax7nNSeVoqhaSe/Aijgq0+vRAf/4w0prp3tkFcZ8P/f+GJKHYkAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T06:22:33Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "unzip -p src.zip > out.txt",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "unzip -p src.zip > out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "unzip -p src.zip > out.txt",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "unzip -p src.zip > out.txt",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "unzip -p src.zip > out.txt",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "unzip -> /usr/bin/unzip",
+ "promise": "unzip -p writes the files' contents to standard output.",
+ "promise_url": "https://linux.die.net/man/1/unzip",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:32Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "unzip",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP."
+}
