@@ -1,0 +1,407 @@
+{
+ "case": "sbcl-format--dev-full",
+ "command": "sbcl --script app.lisp > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:995bec490a5022f45d1bcc7a622747409aa397a33622adc82841fafd904394ed",
+  "kernel": "Linux 7.0.0-1021-aws",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sbcl --script app.lisp > /dev/full",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "10110 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10110 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10110 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unhandled SB-INT:SIMPLE-STREAM-ERROR in thread #<SB-THREAD:THREAD \"main thread\" RUNNING\n                                                  {1001348003}>:\n  Couldn't write to #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>:\n    No space left on device\n\nBacktrace for: #<SB-THREAD:THREAD \"main thread\" RUNNING {1001348003}>\n0: (SB-DEBUG::DEBUGGER-DISABLED-HOOK #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}> #<unused argument> :QUIT T)\n1: (SB-DEBUG::RUN-HOOK *INVOKE-DEBUGGER-HOOK* #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n2: (INVOKE-DEBUGGER #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n3: (ERROR SB-INT:SIMPLE-STREAM-ERROR :STREAM #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> :FORMAT-CONTROL \"~@<~?~@[: ~2I~_~A~]~:>\" :FORMAT-ARGUMENTS (\"Couldn't write to ~S\" (#<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>) \"No space left on device\"))\n4: (SB-IMPL::FLUSH-OUTPUT-BUFFER #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>)\n5: ((LAMBDA (&REST REST) :IN SB-IMPL::GET-EXTERNAL-FORMAT) #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 44 0 45)\n6: (SB-IMPL::FD-SOUT #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 0 45)\n7: (SB-IMPL::%WRITE-STRING \" the quick brown fox jumps over the lazy dog\n\" #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> 0 NIL)\n8: ((LAMBDA NIL :IN \"/home/runner/work/run-oknce2v1/app.lisp\"))\n9: (SB-INT:SIMPLE-EVAL-IN-LEXENV (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) #<NULL-LEXENV>)\n10: (EVAL-TLF (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0 NIL)\n11: ((LABELS SB-FASL::EVAL-FORM :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0)\n12: ((LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) :CURRENT-INDEX 0)\n13: (SB-C::%DO-FORMS-FROM-INFO #<FUNCTION (LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) {100136008B}> #<SB-C::SOURCE-INFO {1001360053}> SB-C::INPUT-ERROR-IN-LOAD)\n14: (SB-INT:LOAD-AS-SOURCE #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :CONTEXT \"loading\")\n15: ((LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}> NIL)\n16: (SB-FASL::CALL-WITH-LOAD-BINDINGS #<FUNCTION (LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) {7F4856FE782B}> #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}> NIL #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}>)\n17: (LOAD #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :IF-DOES-NOT-EXIST :ERROR :EXTERNAL-FORMAT :DEFAULT)\n18: ((FLET SB-IMPL::LOAD-SCRIPT :IN SB-IMPL::PROCESS-SCRIPT) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-oknce2v1/app.lisp\" {1001337133}>)\n19: ((FLET SB-UNIX::BODY :IN SB-IMPL::PROCESS-SCRIPT))\n20: ((FLET \"WITHOUT-INTERRUPTS-BODY-11\" :IN SB-IMPL::PROCESS-SCRIPT))\n21: (SB-IMPL::PROCESS-SCRIPT \"app.lisp\")\n22: (SB-IMPL::TOPLEVEL-INIT)\n23: ((FLET SB-UNIX::BODY :IN SB-IMPL::START-LISP))\n24: ((FLET \"WITHOUT-INTERRUPTS-BODY-3\" :IN SB-IMPL::START-LISP))\n25: (SB-IMPL::%START-LISP)\n\nunhandled condition in --disable-debugger mode, quitting\n",
+   "stderr_bytes": 3626,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sbcl --script app.lisp > /dev/full",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "10116 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10116 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10116 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unhandled SB-INT:SIMPLE-STREAM-ERROR in thread #<SB-THREAD:THREAD \"main thread\" RUNNING\n                                                  {1001348003}>:\n  Couldn't write to #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>:\n    No space left on device\n\nBacktrace for: #<SB-THREAD:THREAD \"main thread\" RUNNING {1001348003}>\n0: (SB-DEBUG::DEBUGGER-DISABLED-HOOK #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}> #<unused argument> :QUIT T)\n1: (SB-DEBUG::RUN-HOOK *INVOKE-DEBUGGER-HOOK* #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n2: (INVOKE-DEBUGGER #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n3: (ERROR SB-INT:SIMPLE-STREAM-ERROR :STREAM #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> :FORMAT-CONTROL \"~@<~?~@[: ~2I~_~A~]~:>\" :FORMAT-ARGUMENTS (\"Couldn't write to ~S\" (#<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>) \"No space left on device\"))\n4: (SB-IMPL::FLUSH-OUTPUT-BUFFER #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>)\n5: ((LAMBDA (&REST REST) :IN SB-IMPL::GET-EXTERNAL-FORMAT) #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 44 0 45)\n6: (SB-IMPL::FD-SOUT #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 0 45)\n7: (SB-IMPL::%WRITE-STRING \" the quick brown fox jumps over the lazy dog\n\" #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> 0 NIL)\n8: ((LAMBDA NIL :IN \"/home/runner/work/run-5dj0qmsa/app.lisp\"))\n9: (SB-INT:SIMPLE-EVAL-IN-LEXENV (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) #<NULL-LEXENV>)\n10: (EVAL-TLF (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0 NIL)\n11: ((LABELS SB-FASL::EVAL-FORM :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0)\n12: ((LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) :CURRENT-INDEX 0)\n13: (SB-C::%DO-FORMS-FROM-INFO #<FUNCTION (LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) {100136008B}> #<SB-C::SOURCE-INFO {1001360053}> SB-C::INPUT-ERROR-IN-LOAD)\n14: (SB-INT:LOAD-AS-SOURCE #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :CONTEXT \"loading\")\n15: ((LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}> NIL)\n16: (SB-FASL::CALL-WITH-LOAD-BINDINGS #<FUNCTION (LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) {7F625AACF82B}> #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}> NIL #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}>)\n17: (LOAD #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :IF-DOES-NOT-EXIST :ERROR :EXTERNAL-FORMAT :DEFAULT)\n18: ((FLET SB-IMPL::LOAD-SCRIPT :IN SB-IMPL::PROCESS-SCRIPT) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-5dj0qmsa/app.lisp\" {1001337133}>)\n19: ((FLET SB-UNIX::BODY :IN SB-IMPL::PROCESS-SCRIPT))\n20: ((FLET \"WITHOUT-INTERRUPTS-BODY-11\" :IN SB-IMPL::PROCESS-SCRIPT))\n21: (SB-IMPL::PROCESS-SCRIPT \"app.lisp\")\n22: (SB-IMPL::TOPLEVEL-INIT)\n23: ((FLET SB-UNIX::BODY :IN SB-IMPL::START-LISP))\n24: ((FLET \"WITHOUT-INTERRUPTS-BODY-3\" :IN SB-IMPL::START-LISP))\n25: (SB-IMPL::%START-LISP)\n\nunhandled condition in --disable-debugger mode, quitting\n",
+   "stderr_bytes": 3626,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sbcl --script app.lisp > /dev/full",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "10122 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10122 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10122 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unhandled SB-INT:SIMPLE-STREAM-ERROR in thread #<SB-THREAD:THREAD \"main thread\" RUNNING\n                                                  {1001348003}>:\n  Couldn't write to #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>:\n    No space left on device\n\nBacktrace for: #<SB-THREAD:THREAD \"main thread\" RUNNING {1001348003}>\n0: (SB-DEBUG::DEBUGGER-DISABLED-HOOK #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}> #<unused argument> :QUIT T)\n1: (SB-DEBUG::RUN-HOOK *INVOKE-DEBUGGER-HOOK* #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n2: (INVOKE-DEBUGGER #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n3: (ERROR SB-INT:SIMPLE-STREAM-ERROR :STREAM #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> :FORMAT-CONTROL \"~@<~?~@[: ~2I~_~A~]~:>\" :FORMAT-ARGUMENTS (\"Couldn't write to ~S\" (#<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>) \"No space left on device\"))\n4: (SB-IMPL::FLUSH-OUTPUT-BUFFER #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>)\n5: ((LAMBDA (&REST REST) :IN SB-IMPL::GET-EXTERNAL-FORMAT) #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 44 0 45)\n6: (SB-IMPL::FD-SOUT #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 0 45)\n7: (SB-IMPL::%WRITE-STRING \" the quick brown fox jumps over the lazy dog\n\" #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> 0 NIL)\n8: ((LAMBDA NIL :IN \"/home/runner/work/run-1rdb0y_6/app.lisp\"))\n9: (SB-INT:SIMPLE-EVAL-IN-LEXENV (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) #<NULL-LEXENV>)\n10: (EVAL-TLF (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0 NIL)\n11: ((LABELS SB-FASL::EVAL-FORM :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0)\n12: ((LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) :CURRENT-INDEX 0)\n13: (SB-C::%DO-FORMS-FROM-INFO #<FUNCTION (LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) {100136008B}> #<SB-C::SOURCE-INFO {1001360053}> SB-C::INPUT-ERROR-IN-LOAD)\n14: (SB-INT:LOAD-AS-SOURCE #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :CONTEXT \"loading\")\n15: ((LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}> NIL)\n16: (SB-FASL::CALL-WITH-LOAD-BINDINGS #<FUNCTION (LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) {7F6CFB31782B}> #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}> NIL #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}>)\n17: (LOAD #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :IF-DOES-NOT-EXIST :ERROR :EXTERNAL-FORMAT :DEFAULT)\n18: ((FLET SB-IMPL::LOAD-SCRIPT :IN SB-IMPL::PROCESS-SCRIPT) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-1rdb0y_6/app.lisp\" {1001337133}>)\n19: ((FLET SB-UNIX::BODY :IN SB-IMPL::PROCESS-SCRIPT))\n20: ((FLET \"WITHOUT-INTERRUPTS-BODY-11\" :IN SB-IMPL::PROCESS-SCRIPT))\n21: (SB-IMPL::PROCESS-SCRIPT \"app.lisp\")\n22: (SB-IMPL::TOPLEVEL-INIT)\n23: ((FLET SB-UNIX::BODY :IN SB-IMPL::START-LISP))\n24: ((FLET \"WITHOUT-INTERRUPTS-BODY-3\" :IN SB-IMPL::START-LISP))\n25: (SB-IMPL::%START-LISP)\n\nunhandled condition in --disable-debugger mode, quitting\n",
+   "stderr_bytes": 3626,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sbcl --script app.lisp > /dev/full",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "10128 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10128 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10128 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unhandled SB-INT:SIMPLE-STREAM-ERROR in thread #<SB-THREAD:THREAD \"main thread\" RUNNING\n                                                  {1001348003}>:\n  Couldn't write to #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>:\n    No space left on device\n\nBacktrace for: #<SB-THREAD:THREAD \"main thread\" RUNNING {1001348003}>\n0: (SB-DEBUG::DEBUGGER-DISABLED-HOOK #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}> #<unused argument> :QUIT T)\n1: (SB-DEBUG::RUN-HOOK *INVOKE-DEBUGGER-HOOK* #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n2: (INVOKE-DEBUGGER #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n3: (ERROR SB-INT:SIMPLE-STREAM-ERROR :STREAM #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> :FORMAT-CONTROL \"~@<~?~@[: ~2I~_~A~]~:>\" :FORMAT-ARGUMENTS (\"Couldn't write to ~S\" (#<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>) \"No space left on device\"))\n4: (SB-IMPL::FLUSH-OUTPUT-BUFFER #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>)\n5: ((LAMBDA (&REST REST) :IN SB-IMPL::GET-EXTERNAL-FORMAT) #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 44 0 45)\n6: (SB-IMPL::FD-SOUT #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 0 45)\n7: (SB-IMPL::%WRITE-STRING \" the quick brown fox jumps over the lazy dog\n\" #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> 0 NIL)\n8: ((LAMBDA NIL :IN \"/home/runner/work/run-tqbzjjv6/app.lisp\"))\n9: (SB-INT:SIMPLE-EVAL-IN-LEXENV (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) #<NULL-LEXENV>)\n10: (EVAL-TLF (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0 NIL)\n11: ((LABELS SB-FASL::EVAL-FORM :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0)\n12: ((LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) :CURRENT-INDEX 0)\n13: (SB-C::%DO-FORMS-FROM-INFO #<FUNCTION (LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) {100136008B}> #<SB-C::SOURCE-INFO {1001360053}> SB-C::INPUT-ERROR-IN-LOAD)\n14: (SB-INT:LOAD-AS-SOURCE #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :CONTEXT \"loading\")\n15: ((LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}> NIL)\n16: (SB-FASL::CALL-WITH-LOAD-BINDINGS #<FUNCTION (LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) {7F9D6CDBF82B}> #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}> NIL #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}>)\n17: (LOAD #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :IF-DOES-NOT-EXIST :ERROR :EXTERNAL-FORMAT :DEFAULT)\n18: ((FLET SB-IMPL::LOAD-SCRIPT :IN SB-IMPL::PROCESS-SCRIPT) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-tqbzjjv6/app.lisp\" {1001337133}>)\n19: ((FLET SB-UNIX::BODY :IN SB-IMPL::PROCESS-SCRIPT))\n20: ((FLET \"WITHOUT-INTERRUPTS-BODY-11\" :IN SB-IMPL::PROCESS-SCRIPT))\n21: (SB-IMPL::PROCESS-SCRIPT \"app.lisp\")\n22: (SB-IMPL::TOPLEVEL-INIT)\n23: ((FLET SB-UNIX::BODY :IN SB-IMPL::START-LISP))\n24: ((FLET \"WITHOUT-INTERRUPTS-BODY-3\" :IN SB-IMPL::START-LISP))\n25: (SB-IMPL::%START-LISP)\n\nunhandled condition in --disable-debugger mode, quitting\n",
+   "stderr_bytes": 3626,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sbcl --script app.lisp > /dev/full",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "10134 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10134 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)",
+    "10134 write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "Unhandled SB-INT:SIMPLE-STREAM-ERROR in thread #<SB-THREAD:THREAD \"main thread\" RUNNING\n                                                  {1001348003}>:\n  Couldn't write to #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>:\n    No space left on device\n\nBacktrace for: #<SB-THREAD:THREAD \"main thread\" RUNNING {1001348003}>\n0: (SB-DEBUG::DEBUGGER-DISABLED-HOOK #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}> #<unused argument> :QUIT T)\n1: (SB-DEBUG::RUN-HOOK *INVOKE-DEBUGGER-HOOK* #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n2: (INVOKE-DEBUGGER #<SB-INT:SIMPLE-STREAM-ERROR \"~@<~?~@[: ~2I~_~A~]~:>\" {10013B9F03}>)\n3: (ERROR SB-INT:SIMPLE-STREAM-ERROR :STREAM #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> :FORMAT-CONTROL \"~@<~?~@[: ~2I~_~A~]~:>\" :FORMAT-ARGUMENTS (\"Couldn't write to ~S\" (#<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>) \"No space left on device\"))\n4: (SB-IMPL::FLUSH-OUTPUT-BUFFER #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}>)\n5: ((LAMBDA (&REST REST) :IN SB-IMPL::GET-EXTERNAL-FORMAT) #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 44 0 45)\n6: (SB-IMPL::FD-SOUT #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> \" the quick brown fox jumps over the lazy dog\n\" 0 45)\n7: (SB-IMPL::%WRITE-STRING \" the quick brown fox jumps over the lazy dog\n\" #<SB-SYS:FD-STREAM for \"standard output\" {10013443C3}> 0 NIL)\n8: ((LAMBDA NIL :IN \"/home/runner/work/run-e6exeg9j/app.lisp\"))\n9: (SB-INT:SIMPLE-EVAL-IN-LEXENV (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) #<NULL-LEXENV>)\n10: (EVAL-TLF (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0 NIL)\n11: ((LABELS SB-FASL::EVAL-FORM :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) 0)\n12: ((LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) (DOTIMES (I 5000) (FORMAT T \"line ~6,'0d the quick brown fox jumps over the lazy dog~%\" I)) :CURRENT-INDEX 0)\n13: (SB-C::%DO-FORMS-FROM-INFO #<FUNCTION (LAMBDA (SB-KERNEL:FORM &KEY :CURRENT-INDEX &ALLOW-OTHER-KEYS) :IN SB-INT:LOAD-AS-SOURCE) {100136008B}> #<SB-C::SOURCE-INFO {1001360053}> SB-C::INPUT-ERROR-IN-LOAD)\n14: (SB-INT:LOAD-AS-SOURCE #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :CONTEXT \"loading\")\n15: ((LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}> NIL)\n16: (SB-FASL::CALL-WITH-LOAD-BINDINGS #<FUNCTION (LABELS SB-FASL::LOAD-STREAM-1 :IN LOAD) {7F71FC3FF82B}> #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}> NIL #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}>)\n17: (LOAD #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}> :VERBOSE NIL :PRINT NIL :IF-DOES-NOT-EXIST :ERROR :EXTERNAL-FORMAT :DEFAULT)\n18: ((FLET SB-IMPL::LOAD-SCRIPT :IN SB-IMPL::PROCESS-SCRIPT) #<SB-SYS:FD-STREAM for \"file /home/runner/work/run-e6exeg9j/app.lisp\" {1001337133}>)\n19: ((FLET SB-UNIX::BODY :IN SB-IMPL::PROCESS-SCRIPT))\n20: ((FLET \"WITHOUT-INTERRUPTS-BODY-11\" :IN SB-IMPL::PROCESS-SCRIPT))\n21: (SB-IMPL::PROCESS-SCRIPT \"app.lisp\")\n22: (SB-IMPL::TOPLEVEL-INIT)\n23: ((FLET SB-UNIX::BODY :IN SB-IMPL::START-LISP))\n24: ((FLET \"WITHOUT-INTERRUPTS-BODY-3\" :IN SB-IMPL::START-LISP))\n25: (SB-IMPL::%START-LISP)\n\nunhandled condition in --disable-debugger mode, quitting\n",
+   "stderr_bytes": 3626,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T10:39:19Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sbcl --script app.lisp > out.txt",
+   "duration_s": 0.11,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sbcl --script app.lisp > out.txt",
+   "duration_s": 0.104,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sbcl --script app.lisp > out.txt",
+   "duration_s": 0.109,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sbcl --script app.lisp > out.txt",
+   "duration_s": 0.102,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sbcl --script app.lisp > out.txt",
+   "duration_s": 0.099,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "sbcl --script app.lisp > out.txt   (app.lisp prints with format)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "sbcl -> /usr/bin/sbcl",
+ "promise": "format t writes each line to standard output.",
+ "promise_url": "https://www.sbcl.org/manual/",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T10:39:18Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "lisp",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "SBCL 2.2.9.debian"
+}

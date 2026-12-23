@@ -1,0 +1,595 @@
+{
+ "case": "zcat-pipe-sort--input-byte-changed",
+ "command": "zcat data.txt.gz | sort > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; zcat data.txt.gz | sort > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "set -o pipefail; zcat data.txt.gz | sort > out.txt",
+     "duration_s": 0.026,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+      "done": false
+     },
+     "command": "set -o pipefail; zcat data.txt.gz | sort > out.txt",
+     "duration_s": 0.026,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+      "3773  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"set -o pipefail; zcat data.txt.gz | sort > out.txt\"], 0x7ffe02e659c0 /* 9 vars */) = 0",
+      "3774  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x55d57ecfd1d0 /* 12 vars */)             = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "input": {
+       "name": "data.txt.gz",
+       "sha256_after": "9539b811136d6ec2",
+       "sha256_before": "d694312a01d41544",
+       "size_after": 12698,
+       "size_before": 12698
+      }
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+     "stderr_bytes": 113,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  },
+  {
+   "caught": 5,
+   "command": "gzip -t data.txt.gz && zcat data.txt.gz | sort > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "gzip -t data.txt.gz && zcat data.txt.gz | sort > out.txt",
+     "duration_s": 0.032,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "out.txt is missing",
+      "done": false
+     },
+     "command": "gzip -t data.txt.gz && zcat data.txt.gz | sort > out.txt",
+     "duration_s": 0.016,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+      "3833  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"gzip -t data.txt.gz && zcat data.txt.gz | sort > out.txt\"], 0x7ffd99272da0 /* 9 vars */) = 0",
+      "3834  execve(\"/usr/bin/gzip\", [\"gzip\", \"-t\", \"data.txt.gz\"], 0x562220ac21e0 /* 12 vars */) = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "input": {
+       "name": "data.txt.gz",
+       "sha256_after": "9539b811136d6ec2",
+       "sha256_before": "d694312a01d41544",
+       "size_after": 12698,
+       "size_before": 12698
+      }
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+     "stderr_bytes": 113,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "test the archive first with gzip -t",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:29919b9fe710ac5c2c72dff24aa66318e44fadd9b6de1260eea8dbc350b1891f",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "archives",
+ "fault": {
+  "description": "One byte in the middle of the input file data.txt.gz is changed.",
+  "id": "input-byte-changed"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+    "3743  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"zcat data.txt.gz | sort > out.txt\"], 0x7ffd0bbeb740 /* 9 vars */) = 0",
+    "3744  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x559db54ed1d0 /* 12 vars */)             = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "data.txt.gz",
+     "sha256_after": "9539b811136d6ec2",
+     "sha256_before": "d694312a01d41544",
+     "size_after": 12698,
+     "size_before": 12698
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+   "stderr_bytes": 113,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+    "3749  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"zcat data.txt.gz | sort > out.txt\"], 0x7ffffa4d7f80 /* 9 vars */) = 0",
+    "3750  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x55b247d371d0 /* 12 vars */)             = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "data.txt.gz",
+     "sha256_after": "9539b811136d6ec2",
+     "sha256_before": "d694312a01d41544",
+     "size_after": 12698,
+     "size_before": 12698
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+   "stderr_bytes": 113,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+    "3755  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"zcat data.txt.gz | sort > out.txt\"], 0x7fffca2bdbf0 /* 9 vars */) = 0",
+    "3756  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x55a3d66601d0 /* 12 vars */)             = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "data.txt.gz",
+     "sha256_after": "9539b811136d6ec2",
+     "sha256_before": "d694312a01d41544",
+     "size_after": 12698,
+     "size_before": 12698
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+   "stderr_bytes": 113,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+    "3761  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"zcat data.txt.gz | sort > out.txt\"], 0x7ffd87b96040 /* 9 vars */) = 0",
+    "3762  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x562c816981d0 /* 12 vars */)             = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "data.txt.gz",
+     "sha256_after": "9539b811136d6ec2",
+     "sha256_before": "d694312a01d41544",
+     "size_after": 12698,
+     "size_before": 12698
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+   "stderr_bytes": 113,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIANNELGsC/+1cbXOjNhD+3l+h8ae4F9voBQE3STo5x2kzTeMb1zeXm+uNhwCO6TngAk5y6fW/V2Acgw0GFGK5M82HmICkfdjdZ7WSNsYKhQBYj5Zxbx00OnPf69zYTudG9yeNQ/C5EV80Wkb4+8nQA2Dqgd4OHoP27RP4DnzXC8AJcOdBeK/x5RBIj8p4bKrKjUYlIoHOj0AD97rngx87TXAMpB9wJFM3DMv3mUwrMDpTs+277ZlnTV3dZJIGo/6vYeMWBL2rfu9qCA6uXODPjQkY21MLuB4wbc8yAtf71owHdGeWowcHp8PR+Vn349lRZ+LeWR1v7jiW13lwva/hdcv46+uDObohJ+x1EqIN3ZhYTHB/NDjrX11++t4fdS/7veteN4SBj9abnsRCHeth7AdMI8FBRiMmg435tx+M7lzTOv59dHE+6P38XaKEHAJ217efrGOsEqocgna7/c8hYOh7v70ffhq9Px3+klSXMXV9K0tGE8Q/q7YcmpjaN51HlY4oaU1tZ/7YunXm4c3AdsZuKIxuU07oNsUjtEm21kr3LqVOxJxOVcvrs7T05uto2HiRdhe9q+s17penUUWWVxqFGkIQ03pUGgt+oTJN674TBN9irX0cMJ1d9a/eXfa7q7BxfdFfRQ3WwTaiuKGbpscCzwuixvL1pq6hT634o6V7xsS+z48hrxzKQlD+RPesNKy2PrV1vzCwJdpuiWzJVuW4qGm0YmRLymjWEdnWrNVtfxiet9TOZXfUHX563xNprxSseTAugSrBruye20NBTp9y85SMKeSIAjkym/WYdSPG3Bquc7/43WJvM59a/sbsXhRYc8eoGGjzxylHH0VCdcxk+TCS4yTeqYIh2uuvcXYxYPOHJK1eg0irKCC9XOLiPUOn6viJXDVKOy11TIgOoRRLqkLiF6PZEzD7opQEjKIEA1GZErVuH6kHwPM6ZW3I62iJkp6e9hbsIAMsCwcOMzaLHL5rfLWCt58VTBXly0mIQB+N9Tt7+u349Hz04erimomfO6OZHkyOGx22mgtfouP4htlZdG4wJMzDqrrXMnatIXhe0xTjVYXjVXPwcjpDmAU5vv9gB8akzd55XDxPEI3UyZ3siJ50wdyIzrkGX3/frclqqnF+tppuVmq+Tegxd7bdmaBUWpyW0awhLQ5HnelsWLNI34tW+YqOn5d6cUa5ilsd8egJhqWDQtSWHM3smbWgo/Yl3XijbXqotXHDYPDu9OwcHLzTzUUcMC3f8OwZCwNRFEArgIVCEQ/AcuPuOFtDdWVr4RZiKjHRTLlyYoJqytb2AMy+KCUBo3A7SM2YbnCO+4KjuTO2HdufWGbY6aRWqJmjMyhH7HqBB3iWP7+z1iNIwq+jtis4zx141bBjZuK6mBnu5L/YCXFNzNwDMPUpBWUk5rEDh6uIPCd+IUVi6HkEjNx+ASuHIysH46UIVIlc+2RSgv470FyNAaN+7eZ522CLt230ibWQ66E8PlSybT3249ffxnlorL/PjfiikTgEXZx5yhQZKqSaCs3ozBOi5aFnVYVvrNUxT4K/PJANk/uPg2VyP+idDtnncPDhqstQU0q3mnahh3KmXUDMbYsLMHdiwCdryUTJXpnen3eynGeRDbPHFvnciC547FySJFWmkt2fc6NdnXOjLefcW1O9Mo6KqqWF+3jEi+sum0DcZ8Z55ngl76x9Li5xpF0+smWRBu+KNLhCcQjeW7+u0w1RtVqErZHllXyrSjDCnKUVeB+rG/COqhtq3nfY2qJoI6JkAFkvwigb3vh2CvKLOupVXbtIO6UYVrGspG7VIW6vTaweMqoPlk9PMgP5llqY9RD3PFCN8zJP5czWebpksCvDmR3Em1erzsGiqnMwR3UO/q9V5+A9qs7BNVXnrG9JJHZtb5/sWbREjS8aLcPM3qCQLQ1CfKNoZG3hWnXFkAFlH5DshTpqxFB6O6P5/wZCmQ2E5n9mjZ/QlZQ+TcvQ08V5n+kpmcJIhToSWCe+i9fjWi1xuUM7bXCWTva6w/5gOYVt75+WikuIS0aQlOCrfnc4/LRWBU+KNk8Tw2XQtFL3ctUfiGpqofUePDuwDuCGZzDrWUCKfkAwscBfc9v4Cm4898EBY/cR/Dm/m/nAvbe86PFUf/oGTPf2D2fZscEEHwKMFKpG9gkvCmTKqswnS1Zp9IRDZlVZECowBZJDZmlZikwzFcIhs0gWwgRuVT6HzFxZBGmlDM0hc1MWliGs4lQcQp9lhetZDgdGHDIJoSrkkRV2RM9kgYoqRzKji5RMlJApRzL/cMIk623ynxLfAtu5Z4tmExju3Sz8Xx+2FA2ft1qGZwDL81yP6fQQyHIoRZZrFTG1nNtgkpQSvcvzi1iPdjC69dz57AA2c4rQforbvnnzJmrPBn+w2aAwvLM5icKyh2SlgrRUOH8v7V9e6tReRUa+8L1wjdCZo5mNfXKDCREomC+sSwoBQY1YeDBAoqzA14ilCgaEMoxYI5ZSGLQtRqxTL1swYEqLHalGLFkYCNbKO3OdNkqmO2zpKprUL8vVBJOayppwUisYCSe1KsnCSa0qqnBSazIUTWrIEjPRpIaSpnCRmnVURZM6vTATQ2rIkmvRpIYYKqJJDbEmiSY1JBQLJ7WMqXBSU0njIzWFknBSUxULJ3XmLsyOSa1u2zHZEak1CQkntabIokmNJKKKJjWCCHKRmnVEokmNoCaLJjVCVBVN6u1broJthDUi3EZEEm8jAoUHXkSw8GwqxKCIDrwEQxkJDrwEI0S4tt1ZR1kwqRkGTRVNaoypcFJjQpBwUst7QGpZUYSTmuJAOKn59j0WHYWTWlFk4aRWsSKc1PswU2sKEk1qIhEimtQEQiqa1ASqfKQOO4omNUEUiSY1m6qJaFITAlTRpCZEET5TE5lA4aQWvpkZYlAoZ9WLoggntYKFr6nJHqypiaoQ4aTWMBVNaln8Ziahe0BqhTf9VvYg/VY3agkgUaJit/Az9Y8pUvGXjT23hZW/jOG561pVXY6YRG2ctLU2Dm/WxknL2rjV96i98Ive2ECtVgv8fvFz95fLM/C3b498+9Zxj+M7h4DdMcJCuu7l2ah3fTHsLe7NbPM4LOCL/pizP6AU1a+z/oEezP1juHgS2HdRuV30ILr+J5QYyy6tDJinjH8BXg8yM9xhAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds 280003 bytes, expected 280000 (sha256 e3c216618d336167, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "input changed: {'name': 'data.txt.gz', 'size_before': 12698, 'size_after': 12698, 'sha256_before': 'd694312a01d41544', 'sha256_after': '9539b811136d6ec2'}",
+    "3767  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"zcat data.txt.gz | sort > out.txt\"], 0x7fffbc9f4e50 /* 9 vars */) = 0",
+    "3768  execve(\"/usr/bin/zcat\", [\"zcat\", \"data.txt.gz\"], 0x55b3dcc2c1d0 /* 12 vars */)             = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "input": {
+     "name": "data.txt.gz",
+     "sha256_after": "9539b811136d6ec2",
+     "sha256_before": "d694312a01d41544",
+     "size_after": 12698,
+     "size_before": 12698
+    }
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "\ngzip: data.txt.gz: invalid compressed data--crc error\n\ngzip: data.txt.gz: invalid compressed data--length error\n",
+   "stderr_bytes": 113,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T22:01:56Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "zcat data.txt.gz | sort > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "bash -> /usr/bin/bash\nzcat -> /usr/bin/zcat\nsort -> /usr/bin/sort",
+ "promise": "The pipeline writes the sorted lines of the archive's text.",
+ "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Pipelines.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T22:01:55Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "bash pipe",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)\nzcat (gzip) 1.12"
+}
