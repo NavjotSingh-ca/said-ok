@@ -1,0 +1,506 @@
+{
+ "case": "psql-stdin--bad-statement",
+ "command": "psql -q < schema.sql",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "items has 1500 rows, orders has 500 rows",
+      "done": true
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+     "duration_s": 0.636,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "items has 749 of 1500 rows, orders has None of 500 rows",
+      "done": false
+     },
+     "command": "psql -q -v ON_ERROR_STOP=1 < schema.sql",
+     "duration_s": 0.334,
+     "exit_agrees": true,
+     "exit_code": 3,
+     "fault_evidence": [
+      "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+      "2732  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q -v ON_ERROR_STOP=1 < schema.sql\"], 0x7ffd74b2da30 /* 12 vars */) = 0",
+      "2733  openat(AT_FDCWD</home/runner/work/run-_ciay6ni>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-_ciay6ni/schema.sql>"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+     "stderr_bytes": 106,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 3,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add -v ON_ERROR_STOP=1",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:620f85e6dd514511cf23fca3163d3092673c576f432047ec58624062dd022cc4",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "One INSERT in the middle of the SQL file breaks a rule: a second row with the same id.",
+  "id": "bad-statement"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.68,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2687  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7fff7e919c30 /* 12 vars */) = 0",
+    "2688  openat(AT_FDCWD</home/runner/work/run-axppqqqc>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-axppqqqc/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.711,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2696  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7fff5a938990 /* 12 vars */) = 0",
+    "2697  openat(AT_FDCWD</home/runner/work/run-ubkrf_a7>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-ubkrf_a7/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.667,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2705  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7ffcecbf2510 /* 12 vars */) = 0",
+    "2706  openat(AT_FDCWD</home/runner/work/run-v2k9v6hv>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-v2k9v6hv/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.645,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2714  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7ffe42e97b00 /* 12 vars */) = 0",
+    "2715  openat(AT_FDCWD</home/runner/work/run-9fgw1hcs>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-9fgw1hcs/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIADplK2sC/+1da3ObShL9vr+C0ic7iXiDpFt2trKynbjia2Vtp65T2ZQKISRRloAAsuPde//7DnoOL2kYBtHaWrvK1oPpPnOm6W56hkFuSSrHWb8s89k6aQjzwBcGtiMMjGDSeMd9b6xeNJpm9NcLfk655k/ujAvMiTUzePS+8eMdJ/5qjUaWKlud1kAUOeENJ8ncs+EH3BvhlDvnxL/JCz2GaVpBgPRYoSlMh3zg8p5vTV1jiKTf9Xufo4ObEnd527u8feBObl0umJsTbmRPLc71uaHtW2bo+q+nK4GuZzlGePLhoX910f3j4kyYuDNL8OeOY/nCi+s/Ra+bndH4RZqYwXvUBUy1aaBOIMW9/t1F7/bm25+9fvemd/l42Y1gKGfJQ9+vlDrWyygIDfR7knEQ0oFk/icI+zN3aJ3f96+v7i4//inqqvqOQ58G9r+tc0UUNe0dx/P8X+84hP7y9y8P3/pfPjx8wukyp25gZek45VY/22MpmJjaA+FXW+/ranNqO/NfzbEzjz4MbWfkRsr0XeREprJfAq9ms0bcmohOWVTFdpucT2Ltp9UwbJZid9m6OK+rdnmMtiKLXDMqdWRZUnQ2lK4UlyRzaD0LYfi6Yu2PO8TZbe/2Hze97tZtPF73tl4DNbDNhd8whkMfOZ4SXmPdvalrGlNr9a9p+ObEfs73IRW7sghUMDF8Kw6LN6a2Eex1bNixOzwbfhTZudjp6AU9G67jlIVnS4xWl//6cNVsCzfdfvfh25fLOscrBmsejghQYWdXdsvdriCnDVmc0hRdovACOTpP2QxryseMTdd5Xv5tot7Mp1aQiu77HGuujIKONl8O2enTEmUWkSwfBi4H61OBgeCT3bi4vkPxQxS33VDFrRcQy2tc9jMyKiHA8tNF3mmOTJRWdmRxpanISVwaDRAwUEjBYOxLMGRd09U2axthA2BznZIQ+bi4RImHJ7Bg7zLAInfgoMFGniNwzScr/O27Liqd9o/3EQKjPzJm9vT1/MNV/+vt9SNSP3f6nhFOzhsCupqLOiE4gTkUlo0bCIkkFTavte9KINhc0+zH26kdbycHL6UxRFmQEwQvdmhOeNTn0f44oXZUludOtkfHTTDXo1Negyf7uzNZjR2cn63GDyOKtxiPudH2YIpiaXFcxymDtDiS6hlI7HAf38uj8olefU/UcXTKtYr1fCUdO8MYnGT1Jy1R9Swen9tabUkLADBQSMFg7AvDotqWqkhZyqpP5QArgRUkLFVBTaUrGo2Pw+rSqUu/nY2Fbcv3K+0bn0Tc8BTDnqqpr/r5vbF60Wj+XNbONV3UFMk0VLWzrJ1rqdq5xrp2rtVRO9cOVTvXCtTONaaV3Vmpyu5sW9nVilR2Z7sruzH6OpLUEVVy/gj0nlbDJbMquVZrlVyjrJIzJtN/9cJIg0RN6EYC+hUpiI23J5zY0VstVvzG9ZfkOZqNmPuGM3RnuwjFDkuFFfy704xU938MWMVTKBqAKRTtUFMoWoEpFA3mFIoGbwpFq2sKRaOYQtGObQpFAzSFojGaQtHKXY1nafUsf9ocGIElaLyi82LqiGY48S1j2JzNp6G9uXQWVVUfDc3Cl84H6AFsjKDpXZRrog4Edmj1I9BHYRW5sAECq5xISi+NlQx2xrRl9uK5QTj2LXR803RnMxe1HfdffMNDfcz3vgRtya6D8GpPrsctMTmyGKkXw3dsZxzw3syMD0yrdUBDysJTI5y4XWc6urXPAEIgHWIQgFcnDGROd0KsG2HeeGsLrKDIJIdaM9LtgGuQCMyBBXVYl8ngMRhgCilJQUHXO+nZGMaXkHngstMX9aygpHiZqnhzlqlIEPq2GUJJRDZojiOogyCPBi/Q+A6Mzx0Agcd0OESSAgUU48GQlwkKdjCHb3gJnASrvnRRP2DGgSMrk29s5NBkG9vGLHONL73760coqcYazHFEbgjUUcAFGsZhsZmPD3jwBkMjIU5A4RwKdVmYYEdu8EYXh0myMkhpKwdMMDBkZfKLtZj3jOLxlemE0/S4irUkB2swNWIpEG0hUEcBFwTadPCFxWY+vrrh7Qm6YGgkxFkzTDwQQ6EuCxPU0VwGJfBGF4dJkBxI0W1dB8sNMGDZuYF2VkQMq9zg8pfn+qHlp0bW6tSSHmB4aoRTIOQCIZAOMQjA6TgMjtOdEOtGuCcKQyKTHGrNSPH4DIjAHFhQh3UZso7BAFNICfIHRTnk5EUcW3YKoZ8VlBSfwCjePL1WvmAWw3IO5PH+xjWGGXZWU6UDw3Mc1QMgBNIhBlpSAMfpTojACwqQyCSHCqjUAIjAHFiwqwvHYIAppATbDkmSdsBUJo6tTDUEk/SeIg3Bmx/mdj1jHrrL7GeVAwUuQaYpt3JSzQMCHQQLg9e0wcAYtiRVNdqHu8+JitUyhpUhMaPiRi+L7B5VfNz33KNKDyUtq+As5QENcqFzpZnkzJEkUdZqOXVwpOBPnRStZWavMyRmnDr0skj3k8MGfs+5Q4+F5eXrg20Jn4xgAmUVH4bnOFbGASGQDjHQ5XLgON0JEfhiOUhkkkMFtIwOEIE5sGCvnDsGA0whJXqyi3rAy9c4tjKpEiaJ1Xx+1/A9KAXwFZbjKCUDIK44WqAVZVBc5sIDXkGGQiIZTEDVZCDEZUCCXTKGbnAxlARZgaZ02gdMC7bAyhQeV1JYpQPuM/rrGkPbGWcsvzDryArikGpEVCDcwqGRGjQIzOlYDJHZfSjrBrknIgOjtBDamsHiMRsWjfnIoI7vMp4diTFmgSXYJl8/ZN0hha7MIsC4MJp1gAkJtFOS64Snik0gBd8a20EIZ0lgFrDjKDhAo7QkdKCVCbgsk2EFXqsASS8FZkCVDYiU7sMHu8BxVEaaD5lg1WG7XcN2kwmMZWo1WSJpliFmyqFdpoLPKbHMqda3fQifLOP5FcoilRSq41j4AYrMMriBrgkByi8BUODrQuARWxQwoHUj4MjcCQ72gpHjMcwcvPvzJV1pazXccIojLLPYJSWPZvfMtBCmu2iOu4tnm4DZSHOL50g2p4RBIB1iqDtWQuN0J0To+1UCIpMcKqSdLOEQmAOLoPCgLrCyi6T5SHYGzJxmrNZ+XH/pCj3UIQXK7AcO6DimDqBQSAkZ6MwBPFZ3YwQ+QwCKzgJYAc0SQKIwDxfsKYCjMMI0VII1HqJ0yC2kE+DKTE/goljlFPevs4E7hbJZ5AbNcWy8CII8GrxA92AExucOgMD3XYRDJClQQPswgiEvExTsDRfhG14CJ8mmLeIhq/Q4sjLrQTdyaJaCbhuzrMabroOaOyGUbAPDcxzxGwiBdIiBhnRwnO6ECDycQyKTHCqgMA+IwBxYsOP6MRhgCun+HERrKa0D5iBxbGWyEEwSTR6CN6e9HyVWNWGZzty75pMVQpmL2aA5jlkNEOTR4AU6vQGMzx0AgU9owCGSFCig6Q0w5GWCgj2LAd/wEjgJNu1U2vIhbwnBoZWZaNnIobn5Y9v4gLvTLpWudZPspKu2dFWsYyPdOFTwW+lmMFt6H+qkzHI7UaekEW2oGxt/dntRp8Dk3vaUt1iKZYp+hQxG+Dh1B2m3qg1reVguBqhGPEWeQAuEQkrIIBBnPJgWHKu7MdYNcd+DaSHRWQBrzVBjD60FRGEeLqgju3oG2jEYYRoqQRqvqQd9sG4cXJlblHBRNHcnxdof8jkta71L5ST5vCKpUj3PlIljhf9YmQxuSz8eIyW03BMy0uKIcvqYDbB7RkYaDSMn4LlBOPat4OdUiA/Cbe/2Hze97ufteKBXF9d3l92H3t23xNhspewmHTsug00k/U+xpWnYFZLY2U9myZMLY0DShIHtCB56nTnSMWytjirl7JGeGl6s36dc9FMN+mKEirBJtH5Z5rN1QqDjO8ExjebPxg/MK8qWqYmc8IaTdO7Z8APujYArN0zTCoKT5WXjdIhOON7zrWhrNiTrrt/7fABvulVtGubEyvWRylny0IyTMOMgMn8mippG6M8ydCytPWbwFExkekj0ofcz0qTtYibXwW6b85KWTRhhWzIeVZ3El22IJNR9Wg2xvmUM0QdWpKdNS29MCC8X5zgpgIxoTdUURkQnAVTE9iySr9PSvGxdnN1VOyJSO5LUEVU2pK70VsSlWYpLk5JLczeXsZAndWRZYmWhZqVkBkH0NENeoaVz3b44oZuWROapt9uSLrJhdKO5KgP1X73QLUUrJoLCVLHGhLMUqox+Gdkrpr0igsdBYHh2/8kfaJEemZblpByaCJYhgyyIKW29zcigMzBUxPx0aHhNmV+oEWlpjwnhJb5dnPW0CDLS26KqyGxIT0OoiPPQdkZuqZi3lcCrxbmOtSZ7Aq+oittdKsvRHNNeEcPrE4faXW8E0LhrvDERve12W2TlOnDlVbGrMQiIMSG8RMFyQgDZ83DbiqgyMuQkgKqSD3fWt3y/VFzEZdBwnWhPSrXKKgOJq6/QaQRzL9pYrVQ0TMqhMu60DCLSNVlmlfZlQKgqBxlYfvkcBBdCmYOkRJBdyShtZilICkFVV4lGMJVLuZStBIRUpqjGJQUQPs9cUTqMyE4CqOraxpmH02ARJKiNG5fBKypNUpIWQZb5yWJHkxlFzDSGqly59ToP7aUqidqP40J4SaTw4kkJhJSrzFKUJIDKas+BO30u5U8wETRV521jMp8tKqyMGtddEb2eJDWf7HJZCS4DpasU1pySQOaxZV1SWqxmUZIQKiLcHjpyKbY3AhBKikwk3pyM5067xYrmuPqKOJ47dhD60VOzyriNuJQolBdnO0MGGeWtTlQYYcN5Boiqyk9G4Ejlyk8bCeiXIhdJtCerkSgdnVUFKq6+IpodKwyn5WZjMRE0M1zx5oRLoVoaq6v2uPqKWJ644xfLGpYyZ1wGDc+J9mRJXkdua4zcdUJ/VdcxM2+RRtJfxKwF8CpNSSTenLAa0pElRiTH1VfE8Whkl3IY6/Yo2afIomOtyeYZFZVV3TqmnNHNTMvrzWg7hJE9Xi8tH0kd0ZIVSzzs+trF7SLW6l/T8M2J/Zy/PuwAoJZ3C8Rg8cbUNoK9i9awY3esWsOPInSJRRZbpXScsli1lhitLv/14arZFm66/e7Dty+XdY5XDNY8HBGgwk657Ja7fUROG8IlXYpO43pzdFZ1+8QY+Ybn5d8m6s18agWplZv7/G6ujIIeOF8O2enTEpmUNPJhwF57vFn+u1fHei1w8ZaPiZaZLORKiRig6SYSff/t95vr28/9295V7+am9weDocCP4L2xZwRBLEQq4ogmRCK7cdAnyMSCxc3Mv33X5Zai/ngfddroj4yZPX09/3DV/3p7/Yh6PHf6nhFOzhtCOPOEwLCH7lPTGwt8wH/5eP/PG15TFbmBWJAk8f8GCNIAYwvvt0qb5uLm9AV032xKGi+L3MmFNbANh1u8a4pvh9ZAkufSKeUSfVLVVYovKzt+Ih6CrGyNFUilFIlZtbjnpBYCFJlmBp9ze1LWWhupo+wNky++HVon8plne1bkwURdjDxY4/Lurnf3G8cN597UNo3Q4p6sV+7ZmM4t7tl2p+iTgJs79k/0frELm2/YTsj9q4HEzYK+99RAipEvE/VIG/qXCMsJn7m5FYOL3WRjh/2x7869ExE7gMOP/fvq2Ldv3y6Ot4bcix1OODH6JPpO5bhms8ndX3/sfrq5QKTZiJ6x456vPkGE2X0zorF7c9G/fLx+uFx+5tnD80j24s0cvZFEUVy8iUZsHpwv38xDe4aywOhuHZEXFS66WWd1VPSFJC2/Qf+jb/6KwKxgEXdPzevefwHBck3XqPsAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "items has 1499 of 1500 rows, orders has 500 of 500 rows",
+    "done": false
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.674,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: schema.sql line 751 inserts a second row with id 1 (PostgreSQL)",
+    "2723  execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"psql -q < schema.sql\"], 0x7ffc191cb860 /* 12 vars */) = 0",
+    "2724  openat(AT_FDCWD</home/runner/work/run-2kmj08de>, \"schema.sql\", O_RDONLY) = 3</home/runner/work/run-2kmj08de/schema.sql>"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "schema.sql line 751 inserts a second row with id 1 (PostgreSQL)"
+    ]
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"items_pkey\"\nDETAIL:  Key (id)=(1) already exists.\n",
+   "stderr_bytes": 106,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:08:00Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.598,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.688,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.649,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.716,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "items has 1500 rows, orders has 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "items has 1500 of 1500 rows, orders has 499 of 500 rows",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "psql -q < schema.sql",
+   "duration_s": 0.631,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "psql -> /usr/share/postgresql-common/pg_wrapper",
+ "promise": "psql reads the commands from standard input and runs them.",
+ "promise_url": "https://www.postgresql.org/docs/current/app-psql.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:07:48Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "psql",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "psql (PostgreSQL) 15.20 (Debian 15.20-0+deb12u1)\npg_dump (PostgreSQL) 15.20 (Debian 15.20-0+deb12u1)"
+}

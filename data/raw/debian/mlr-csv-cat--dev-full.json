@@ -1,0 +1,458 @@
+{
+ "case": "mlr-csv-cat--dev-full",
+ "command": "mlr --csv cat data.csv > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; mlr --csv cat data.csv | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+      "done": true
+     },
+     "command": "set -o pipefail; mlr --csv cat data.csv | cat > out.csv",
+     "duration_s": 0.036,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; mlr --csv cat data.csv | cat > /dev/full",
+     "duration_s": 0.034,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "3807  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:0cb0a0d8af471f063076b758c8b0ff6e943d0224f1646c1b67cd1121d28509d8",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "mlr --csv cat data.csv > /dev/full",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "3758  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAIZlK2sC/9VZWXPiOBB+31+h4gkmPuQDY7aGbGWBZKhhIUVIJalkyiVkEVwxNuWDJLMz/30l24A5zD1DNg9YtqQ+Pqu/bneUUlEBgLwRPCb5nBj6ntizHLGH/EGOA4+5ZJDjMfsd2h7geeyPAUYBMFGABHZzDkSTjMV+aNu5bxyAb6V+H2O1p8tFGQLxEyiDMfJ88EksgAqAfyiRUoQx8X2qlARYtE3Bd4WRR2wXmVRVx2h/ZYt5CdRb7XqrC/ItF/ghHoC+ZRPgesC0PIID13svJALdEXFQkL/oGpe16l3tszhwh0T0Qschnvjqei9szLte6fvYUl7OqT8p1RjhAaGK20an1m41H360jWqzXb+vV5kZyufFpeeJUoe89v2AIhHkVyyiOqjMf/3AGLomqdwYjctO/eoH1FSVA/Spb30nFQXCYpEDgiD85AC1vv7PdffBuL7ofknDhW3XJ6t0FEDyN1u7BxK21RPfdM3QVN62nPCNf3ZC9jCwnL7LlGnrwGHnZrMEQV2N2ta7t4JThirU9e3x3Fp74dcgjA9CN969O67JvixES+xEThCVyrIsKdpxIE0UHwgm45sgeE9Qu+tQzFrt1t/NdnVGG/eN9ow16AYLR7yBTNOjxHMAa0zcs12MbJJceOThgTXO5pBfTGXMKH+APDJvloBsC/kbiS21dg2zpVdtF4vlsrYjs6V1FI7BbAtvqyrcdi95XWxWjWr34bp+yvc1Z1YY9LewKhVdq3eup4KMPdvlqaKiSXuwQIbOwnFe6xLHPGPXGce/PPUmtIm/lN03EWumjB2JNlvOduFTgvIxMlm2GWk5KZ92eBHCohu1RofmDwhnbqhwxgLwcI2xn+xQiX6qWI3Lzp5uYlTSYaJplyA+2JoPYsxHASVlxqYCQ9aKmqof+4wcx4Dpd8qCyPvoE2U+PX1YYzsrjKV04NCXTZnDd/ELCf58LBXLsv7tnFmAjD4aWvZ75eLSuG017qn60DFGKBhUciL9mmNOiI6PTTHenKOWSNLOx2vCXQsWTL9pNttbPrm95Qx79zwMrApyfP/VCvBAoD73N+cJtaweM3ZWM3r6CGYy+p7f4Iv+ri1W5xZnV6vzy7bKtykcM7Ptb1M0VxbP6ygcoSxmUkeIijU34R2vygY6md/KcRpypd08T6SnIuwIQXb6omVoe/PpWeudrGY5vS0fBJKZFRtSsKJIchmygur4FcvhBiwVAbHIWcHyPzC2s2SsunejKGpMM5K760xIrlO/6NJrt3PbqlKDNE1LCG+y/jxROeWi6cQ8E6XNW2qjx6485uJrLmqdswFGAbtMGuhx07xYRLKpaH1dMqOmuSQvdc3VY3fN1VN0zdXf1TVXd+iaqx+zp6uetKer7tnT3Q9M/90XX4jnEFscDsXAQ44/Qh5xAmMQPpMReibigP0ao6EZObHc0NlZxFKY7y4h7TXP8+CmcXXbuaL4W3T+2XEr8QMKvWXg6IU0jO7XRrMZPRlZZoXtjW5CeiNBCH8yQfsDmV4hUO7x8OFNzr0sEU6rfsqva+JwrRBxIiE6JjoAr54VkLyUygZUjWVyDhoSbuRZmDw5kKNrhjzk4JMjxWOJU54cOR7LnPbkKPFY4cpPjhqNczQOOcCKzhkuN9fVGJcRwgTYpB8A10n+k1FILJoe3C0dmZ5WneUrKzCePTcc5eFiVpuQ419sbRmAs7OzaD0xAf0QGQDIniRyMue0NXOlNXPFNXPqmjllGoHVL83afAiyJ7MYrDZrRv2+0a3XsqMwumHMG/qV+CYMrCGpTCbYWGKZGgpQAixRT+NW2QFcJcuh/wC9ELj0nB8AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "mlr --csv cat data.csv > /dev/full",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "3766  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAIZlK2sC/9VZWXPiOBB+31+h4gkmPuQDA1tDtrJAMtSwkCKkklQy5VJkgV1jbMoHSWZn/vtKtgFzmDtDNg9Ytlp9fFZ/LXeUkqYAQF4JHpN8Tgx9T3y2HPEZ+WaOA4+5ZJDjMfsd2h7geeyPAUYBMFCABHZzDkSDjMV+aNu5bxyAr6V+H5eRLCHSh0D8BCpgjDwffBILoArgH0pkFGFMfJ8aJQEWbUPwXWHkEdtFBjXV1TtfmTAvgUa702j3QL7tAj/EJuhbNgGuBwzLIzhwvbdCotAdEQcF+Yueflmv3dU/i6Y7JKIXOg7xxBfX+87GfEXzPFOzjHMaT8o0Rtgk1HBH79Y77dbDz45ea3Ua940ac0P5vCh6nhh1yEvfDygSQX6FELVBdf7rB/rQNUj1Rm9edhtXP6GmqhygT33rB6kqEBaLHBAE4RcHqPeNf657D/r1Re9LGi5suz5ZZaMAkr+Z7B5I2Naz+FrWdE3lbcsJX/mBE7KHgeX0XWZMWwcO2zebNQjqatS2Xr0VnDJUYbm8PZ5bWy+8D8L4IHTj1bvjmqzLQrTEduQEUakiy5KiHQfSxPCBYDK+CYK3BLW7LsWs3Wn/3erUZrRx3+zMWIMusHDEG8gwPEo8B7DGJDzbxcgmyYVHHjatcTaHvDOVMad8E3lk3i0B2RbyNxJbSnYNs6WltsvFSkXbkdnSNgrHYLaFt1UTbnuXfFls1fRa7+G6ccr3NedWGPS38CqVXatXrqeCjDXb1amiokl7sECGzcJxXusSxwyw64zjX55GE9rEX6rum4g1U8eORJutZ7v0KUH5GJUs2420nlRMO7wIYTGMerNL6weEszBUOGMBeLjFOE62qUQ/dViNjp2GbGCFPMswsbRLEh/szQdx5qOAknJj0wFD1oqaWj72HjmOA9PvlAWV99Enynx5+rDOdlc4S+nAoS+bMofv4u8k+POxpFXKyrdz5gHS+2ho2W/Vi0v9tt28p+ZDRx+hwKzmRPo1x4IQHR8bYrw4Rz2RpJ2314S7FjyYftNs9lc9ub9qhr97bgZ2CnJ8/8UKsCnQmPub64RaUY+ZO6sZPb0FMxl9z2/wxXjXHlbnhLNPq/NiW9XbFI6Z1fa3GZo7Fs/bKBzhWMy0jhBVa2zCO5bKBjqZ3ypwmnKl3SJPtKcy7AhJdvpDy9D25sszKp7szHJ6Xz4IJDMvNpRgRZHkCizD9zixHO7A0iEgVjk7sPwPnO0uOavu3SiKGtOM5O66E5LrNi569Nrr3rZr1CFN0xLCm8ifJyanXDSdmGeitHtLbfQ4lMdcfM1FrXM2wChgl0kDPW6aF4tEo4jIFcmImuaSvNQ1V4/dNVdP0TVXf1fXXN2ha65+zJ6uetKerrpnT3c/MP03X/xOPIfY4nAoBh5y/BHyiBPoZjggIzQgosl+9dHQiIJYbujsrGIpzXfXkI6a53lw07y67V5R/C06P3DcavyAQm/pOHohTb33tdlqRU9GllFla6ObkN5IEMJfTNH+QKYlBMo9Hj68ybmXJ8JpzU/5dU0erlUiTjRE20QD4MWzApKXUtWAmrEMzkFDwo08C5MnB3JUZshDDj45UjyWOOXJkeOxzGlPjhKPFa7y5KjROEfzkAPs0DnD5ea6FuMyQpgAm/QD4DrJfzIiVMqpjbtlINPdqrF6ZQX6wHPDUR4uVrUJOf7FZCsAnJ2dRfLEAPRDxASQPUl8yJwrrZnT1swV18ypa+aUaQbWvrTq8ynInsxysNaq6437Zq9Rz87C6IYxb+hX45swsIakOplgY4lVaihACbBCPc1bZQdwlayA/gNmxr5LnB8AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "mlr --csv cat data.csv > /dev/full",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "3778  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAIZlK2sC/9VZW2/iOBR+319h8VSmuTgkBFgNXXWBdtCwUFGqtmpHkXFMiSYXFCe9zM7897WTAOES7h26fSBObJ/LZ5/Px6dqqaQCQF4JfiYnOTmkvty3XLmP6DAngIdc0siJmP86tg9EEdNngFEATBQgib+cAdkkz/IgtO3cNwHA19JggFWMS6Tfh0D+BCrgGfkUfJLzoArgH2qkFGFMKGVKSYBl25SoJ418YnvIZKq6RucrHywqoNHuNNo9cNL2AA3xEAwsmwDPB6blExx4/ls+EeiNiIuCk/OecVGv3dY/y0PPIbIfui7x5RfP/87bouPZtqbpzhnzJ6UaIzwkTHHH6NY77db9z45Ra3Uad40aN0P9PD/0LFHqkpcBDRgSwcmSQUwHk/kvDQzHM0n12mhedBuXP6GuaQJgX6n1g1RVCItFAUiS9EsAzPrGP1e9e+PqvPclDRe2PUqW6ciD5G86dgckbKsvv5Z1Q9dE23LDV/HJDfnHwHIHHlemrwKH75v1EiRtOWobz94IzgLUYLm8OZ4ba8+/D8J4L3Tj2dvjmszLQrTEd+QYUaVSKCiqfhhIE8V7gsn5JgjeEtRuuwyzdqf9d6tTm9LGXbMzZQ02wcIRbyDT9Bnx7MEaY/dsDyObJA8R+XhoPWdzyDtTGTeKDpFPZs2SkG0hupbYUmNXMFt61GaxWKnoWzJbWkf+EMw2t1o16aZ3IZblVs2o9e6vGsdcrxmzwmCwgVWp6Fo+czUVZMzZ7JwqqrqyAwtk6MwfZlkXOOYJe+5z/MtmmKFN6MLpvo5YM2VsSbTZcjYLnxIsHOIkyzYjLSfl0xYLIc27UW922fkB4dQNDU5ZAO6vMfaTbyqZppLVKO0kOsGmhrl2uG0Q723NBzHmo4CSMmNdglHQi7pWPvQeOYwBk3vKnMi76Ioyezx9WGO7S4xldOCyxWbMQT38nQR/PpSKFa3w7YxbgIwBciz7rXp+Ydy0m3dMfegaIxQMqzmZ3ea4E7JLsSnHk3PMEkXZenuNuWvOgsmdZr296tHtVTPs3XEz8CzIpfTFCvBQYj4P1p8TWkU7ZOwsZ/T0Fsxk9B3v4PP+rkxWZwZnZ6uzwzY6b1M4Zp62v03RTFo8qyN/gLSYSx0hJtZch3c8KhvopH8jx1nIlbbzPJGeirADBNnxkxbH9meP5756tJzl+LZ8EEimVqw5glVVKVRgGb5HxrK/AQtJQCxymrD8D4ztLhir7VwoigrTnORuu2OS6zbOe+zZ6960a8wgXdcTwhuPP0tUTrho0jHLRGnzFsrosSsPufiZi0rnvIFRwB/jAnpcNC8WS6pZ0VFZMaOiuVJYqJprh66aa8eommu/q2qubVE11z5mTVc7ak1X27GmuxuY9I3K34nvElt2HDnwkUtHyCduYAzDJzJCT0Qe8l9j5JiRE4sFna1FLIT59hLSXouiCK6blzfdS4a/xfqfXK8af2DQWwaOFqRp9L42W63oy8gyq3xu9BKyFwVC+IsLej+RO6xNeoTE6MzH+9dNd7JEOq76CWWvCO2VQuSxhGjnlQF48a2AnCipA4apsUzBRQ4RRr6FyaMLBTbGEaEAH10lbiuC+ugW4nZB0B9dNW6rQuXR1aJ2joW2AHgeO8Xl+qoW4zJCmACbDALguck/RzgqZZiKhQ0dmQSAzo9AKzCefC8cncD5g3LMt38lnp+enkbjiQnY3WYIIP/C+yrZfdy+zHmlFX3FFX36ij5tRZ86ic7al1Z9Njz5l2l81lp1o3HX7DXq2REavXCiD2k1fgkDyyHVcQdvKzwxgBJUAM8LJjGtbgG8muXQf27wbSgLIAAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "mlr --csv cat data.csv > /dev/full",
+   "duration_s": 0.032,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "3787  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAIZlK2sC/9VZWXPiOBB+31+h4gkmPmR8AFtDtrJAMtSwkCKkklQy5VJkAa4Y2+uDJLsz/30l24A5zD1DNg9YtlrdX7fVX8sduVRWACBvBI9JPieGvic+m7b4jPxhjgOPuWSQ4zH7HVke4HnsjwFGATBQgAR2cw5Eg4zFfmhZuW8cgG+lfh9DTSZIgxCIn0AFjJHng09iAVQB/E2OjCKMie9ToyTAomUIviO4HrEcZFBTXb3zlQnzEmi0O412D+TbDvBDPAR90yLA8YBhegQHjvdeSBQ6LrFRkL/o6Zf12l39szh0RkT0QtsmnvjqeC9szP/dL72749fBOfUnZRojPCTUcEfv1jvt1sP3jl5rdRr3jRqDIX9eFD1PjNrkte8HNBJBfoUQtUF1/usH+sgxSPVGb152G1ffoaYoHKBPffMfUpUhVFUOCILwgwMUfeOv696Dfn3R+5IOF7Ycn6yyUQDJ30x2j0hY5rP4VtZ0TeEt0w7f+IEdsoeBafcdZkxbFxy2bzZrEJTVUdt69VbhLEIFlsvbx3Nr64WfE2F8UHTj1bvHNVmXFdES25GTiEqVYlGSteOENDF8YDAZ3wTBexK1uy6NWbvT/rPVqc1o477ZmbEGXWDiiDeQYXiUeA5gjYl7loORRZILjzw8NMfZHPKTqYyB8ofII/OwBGSZyN9IbCnZNcyWltouFysVbUdmS9soHIPZFt5WTbjtXfJlsVXTa72H68Yp39ccrDDob4EqlV2rV66ngow129UpVdakPVggw2bhOK91iWMG2LHH8S9PvQkt4i9V903EmqljR6LN1rNd+pRg8RiVLBtGWk/Kpx1ehLDoRr3ZpfUDwpkbCpyxADzcYuwn21SinzqsxsfO4vOzWiypMLG0SxIfjOaDgPkoQUnB2HTAKGqqppSPvUeOA2D6nbKg8j76RJkvTx8WbHcFWEoHNn3ZlDl8B7+Q4PfHklpR4bdzhgDpfTQyrffqxaV+227eU/OhrbsoGFZzIv2aY06Ito8NMV6co0gkaeftNeGuBQTTb5rNeKWT45Uy8O65GdgpyPb9VzPAQ4H63N9cJ5SKcszcWc3o6S2Yyeh7foMv+rv2sDonnH1anRfbqt6m4phZbX+Zoblj8byNwhGOxUyri6haY1O8Y6nsQCfzWzlOU660m+eJ9lSGHSHJTn9oGVnefHnWyic7s5weywcJyQzFhhIsy1KxAhm8459YDgewdAiIVc4OLP8DsN0lsOrejaKoMc1I7q47Iblu46JHr73ubbtGAWmalhDeRP48MTnlounEPBOl4S210WNXHnPxNRe1ztkAo4BdJg30uGmualIfV55lSTKiprlUXOqaq8fumqun6Jqrv6prru7QNVc/Zk9XPWlPV92zp7tfMP13X3whnk0scTQSAw/Zvos8Ygf6MBwQFw2IOGS/ujsyIieWGzo7q1hK8901pL3meR7cNK9uu1c0/iadH9hONX5AQ2/qOHohTb33tdlqRU9c06iytdFNSG8kCOEPpmj/QKYlBMo9Hj68ybkXEuG05qf8uiYP1yoRJxqibVIC4NUzA5KXUtWAmjENzkYjwrmeicmTDTkqM+IhB59sKR5LnPxkF+NxkdOebDkey1zlyVaicY7mIQfYoXMWl5vrWhwXF2ECLNIPgGMn/8mIolJJbdwtHZns1orE6pUZ6APPCd08XKxqE3L8I5E9OzuL5IkB6IfIEED2hM3B7DmGL3OuvGautGZOWzOnrplTptlZ+9Kqz6cnezLLz1qrrjfum71GPTtDoxvGyqFfjW/CwBxRWmWVGwpQAqxwJ1LLE9MEV7Z/C0x2tXf/Af/VsoXFHwAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 78088 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "mlr --csv cat data.csv > /dev/full",
+   "duration_s": 0.034,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "3798  write(1</dev/full>, \"id,name,price\\n0,item-0,0\\n1,item-1,3\\n2,item-2,6\\n3,item-3,9\\n4,item\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAIZlK2sC/9VZW2/iOBR+319h8QTTXBwSDKyGrrpAO2hYqChVW7WjyHUMRBMSlAttZ2f++9pJgHAJ9w7dPhAnPj6XLz7fcU7VYrkAAH2lZEyzGTnwXPnZtOVn7A0yAnjMxIOMSPjv0HKBKBJvDAj2gYF9LPGbcyAbdCz3AsvKfBMAfC32egZUkIJJEQL5EyiDMXY98EnOgQqAf6ihUUwI9TxmlPpEtgzJc6SRSy0HG8xUR29/5cKiAuqtdr3VBdmWA7yADEDPtChwXGCYLiW+477lYoXOiNrYz1509cta9a72WR44Qyq7gW1TV35x3O98LPbKihWoGj1n8SRME0wGlBlu651au9V8+NnWq812/b5e5W6onxdFz2OjNn3peT5Dws+uEGI2mM5/PV8fOgat3OiNy0796idEmiYA9tQzf9CKCmGhIABJkn4JgHlf/+e6+6BfX3S/JOEiluPRVTZyIP6bye6BhGU+y68lpCNNtEw7eBX7dsAf+qbdc7gxtA4cvm82a5C01ahtvXorOPNQg6XS9nhubT33PgiTg9CNVu+Oa7wuDdEi35ETRJVyPq+o6DiQxoYPBJPzje+/xajddRhmrXbr72a7OqON+0Z7xhpsgUlC3sCG4TLiOYA1JuFZDsEWjS8idsnAHKdzyDtTGXfKG2CXzrslYcvE3kZiS8iuYbak1Ha5WC6jHZktaSN3DGZbeFtV6bZ7KZbkZlWvdh+u66d8X3NuBX5vC68S2bV65XoqSFmzXZ0qqEjZgwVSbOaO81qXOKZPHHsc/YosmsCi3lJ130SsqTp2JNp0PdulTxHmj1HJ0t1I6knEtMOLkBbDqDU6rH5AOAtDgzMWgIdbjOLkm0r2EofV8NjZwxhSo4RgbGmXJD7Ymw/izEcBJeHGpgNGHhWQVjr2HjmOA9PvlAWV9+Enynx5+rDOdlY4y+jAZi+bMYfnkO/U//OxqKmq9u2ce4D1Hh6a1lvl4lK/bTXumfnA1kfYH1QyMvua40HItkcMOVqcYZ4oys7ba8JdCx5Mv2k2+1s4ub+FFH/33Az8FGR73ovpk4HEYu5trhNaWTtm7qxm9OQWTGX0Pb/BF+Nde1idE04/rc6LbVVvEzimVtvfZmjuWDxvI3eEYzHXOsJMrbEJ70gqHeh4fqvAWcoVd4s81p7IsCMk2ekPLUPLnS/PxfLJziyn9+WDQDLzYkMJVlUlX4Yl+B4nlsMdWDoERCpnB5b/gbOdJWfR3o2isDHNSe6uMyG5Tv2iy67dzm2ryhxCCMWEN5E/j01OuWg6Mc9ESfeW2uhRKI+Z6JoJW+d8QLDPL5MGetQ0L6A8zCOqlBQjbJor+aWuOTp21xydomuOflfXHO3QNUcfs6eLTtrTRXv2dPcD03vz5O/UtaklD4ey72LbG2GX2r4+CPp0hPtUHvBffTQ0wiCWGzo7q1hK8901JKMWRRHcNK5uO1cMf5PN922nEj1g0Js6CV9IQ+9+bTSb4ZORaVT42vAmYDcKhPAXV7Q/kEkJiXGPSw5vcu7liXRa81N+XZOHa5XIEw3hNikB8OKaPs0qiWrAzJiGYOMhFUauSeiTDQUmMxShAJ9sJRorgvpk56NxXkBPthqNVaH8ZGvhOMPyUAD80DnD5ea6GuEywoQCi/Z84NjxfzIYKiUIExt3y0Cmu7XE65Xp633XCUZZuFjVJuT4V2zn7OwslKcGYB8iAwD5Ez6npM4Vy+U1c6U1c8U1c2jNXGGagdUvzdp8CvInsxysNmt6/b7RrdfSszC84cwbeJXoJvDNIa1MJvhY4ZUaSgwFXqineVvYGtxQdnVA/wHnk5BCnB8AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T06:09:11Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.csv holds 39044 bytes, expected 78088 (sha256 8ed52fa86ce08e5b, expected 835b4c04a7918708)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mlr --csv cat data.csv > out.csv",
+   "duration_s": 0.037,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.csv holds 39044 bytes, expected 78088 (sha256 8ed52fa86ce08e5b, expected 835b4c04a7918708)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mlr --csv cat data.csv > out.csv",
+   "duration_s": 0.035,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.csv holds 39044 bytes, expected 78088 (sha256 8ed52fa86ce08e5b, expected 835b4c04a7918708)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mlr --csv cat data.csv > out.csv",
+   "duration_s": 0.034,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.csv holds 39044 bytes, expected 78088 (sha256 8ed52fa86ce08e5b, expected 835b4c04a7918708)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mlr --csv cat data.csv > out.csv",
+   "duration_s": 0.034,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.csv holds the expected 78088 bytes (sha256 835b4c04a7918708)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.csv holds 39044 bytes, expected 78088 (sha256 8ed52fa86ce08e5b, expected 835b4c04a7918708)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "mlr --csv cat data.csv > out.csv",
+   "duration_s": 0.033,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.csv",
+ "problems": [],
+ "programs": "mlr -> /usr/bin/mlr",
+ "promise": "mlr --csv cat writes the records.",
+ "promise_url": "https://miller.readthedocs.io/en/latest/reference-verbs/#cat",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:09:10Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "mlr",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "mlr 6.6.0"
+}

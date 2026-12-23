@@ -1,0 +1,407 @@
+{
+ "case": "tee-many--open-files-limit",
+ "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 {out} > /dev/null",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "2b4d605",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:b9660d9cd647c65cae1c3037b8a626d579f6444161da573bfe05bbfb14352373",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "Only 12 open files are allowed (ulimit -n 12), fewer than the command needs.",
+  "id": "open-files-limit"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "out.txt is missing",
+    "done": false
+   },
+   "command": "ulimit -n 12; seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "4449  openat(AT_FDCWD</home/runner/work/run-iqw9uzme>, \"copy10\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4449  openat(AT_FDCWD</home/runner/work/run-iqw9uzme>, \"copy11\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4449  openat(AT_FDCWD</home/runner/work/run-iqw9uzme>, \"copy12\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tee: copy10: Too many open files\ntee: copy11: Too many open files\ntee: copy12: Too many open files\ntee: copy13: Too many open files\ntee: copy14: Too many open files\ntee: copy15: Too many open files\ntee: out.txt: Too many open files\n",
+   "stderr_bytes": 232,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt is missing",
+    "done": false
+   },
+   "command": "ulimit -n 12; seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "4455  openat(AT_FDCWD</home/runner/work/run-8ysbdh7a>, \"copy10\", O_WRONLY|O_CREAT|O_TRUNC, 0666)             = -1 EMFILE (Too many open files)",
+    "4455  openat(AT_FDCWD</home/runner/work/run-8ysbdh7a>, \"copy11\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4455  openat(AT_FDCWD</home/runner/work/run-8ysbdh7a>, \"copy12\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tee: copy10: Too many open files\ntee: copy11: Too many open files\ntee: copy12: Too many open files\ntee: copy13: Too many open files\ntee: copy14: Too many open files\ntee: copy15: Too many open files\ntee: out.txt: Too many open files\n",
+   "stderr_bytes": 232,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt is missing",
+    "done": false
+   },
+   "command": "ulimit -n 12; seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "4461  openat(AT_FDCWD</home/runner/work/run-3m350rqh>, \"copy10\", O_WRONLY|O_CREAT|O_TRUNC, 0666)             = -1 EMFILE (Too many open files)",
+    "4461  openat(AT_FDCWD</home/runner/work/run-3m350rqh>, \"copy11\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4461  openat(AT_FDCWD</home/runner/work/run-3m350rqh>, \"copy12\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tee: copy10: Too many open files\ntee: copy11: Too many open files\ntee: copy12: Too many open files\ntee: copy13: Too many open files\ntee: copy14: Too many open files\ntee: copy15: Too many open files\ntee: out.txt: Too many open files\n",
+   "stderr_bytes": 232,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt is missing",
+    "done": false
+   },
+   "command": "ulimit -n 12; seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "4467  openat(AT_FDCWD</home/runner/work/run-_rherbtt>, \"copy10\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4467  openat(AT_FDCWD</home/runner/work/run-_rherbtt>, \"copy11\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4467  openat(AT_FDCWD</home/runner/work/run-_rherbtt>, \"copy12\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tee: copy10: Too many open files\ntee: copy11: Too many open files\ntee: copy12: Too many open files\ntee: copy13: Too many open files\ntee: copy14: Too many open files\ntee: copy15: Too many open files\ntee: out.txt: Too many open files\n",
+   "stderr_bytes": 232,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "out.txt is missing",
+    "done": false
+   },
+   "command": "ulimit -n 12; seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "4473  openat(AT_FDCWD</home/runner/work/run-lng6p2pq>, \"copy10\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4473  openat(AT_FDCWD</home/runner/work/run-lng6p2pq>, \"copy11\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)",
+    "4473  openat(AT_FDCWD</home/runner/work/run-lng6p2pq>, \"copy12\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = -1 EMFILE (Too many open files)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tee: copy10: Too many open files\ntee: copy11: Too many open files\ntee: copy12: Too many open files\ntee: copy13: Too many open files\ntee: copy14: Too many open files\ntee: copy15: Too many open files\ntee: out.txt: Too many open files\n",
+   "stderr_bytes": 232,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T16:36:13Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 23893 bytes (sha256 23f90f8b2c3a4b5f)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 11946 bytes, expected 23893 (sha256 9fbc1bc397deaa5f, expected 23f90f8b2c3a4b5f)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 23893 bytes (sha256 23f90f8b2c3a4b5f)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 11946 bytes, expected 23893 (sha256 9fbc1bc397deaa5f, expected 23f90f8b2c3a4b5f)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 23893 bytes (sha256 23f90f8b2c3a4b5f)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 11946 bytes, expected 23893 (sha256 9fbc1bc397deaa5f, expected 23f90f8b2c3a4b5f)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 23893 bytes (sha256 23f90f8b2c3a4b5f)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 11946 bytes, expected 23893 (sha256 9fbc1bc397deaa5f, expected 23f90f8b2c3a4b5f)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 23893 bytes (sha256 23f90f8b2c3a4b5f)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 11946 bytes, expected 23893 (sha256 9fbc1bc397deaa5f, expected 23f90f8b2c3a4b5f)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "seq 1 5000 | tee copy01 copy02 copy03 copy04 copy05 copy06 copy07 copy08 copy09 copy10 copy11 copy12 copy13 copy14 copy15 out.txt > /dev/null",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "tee -> /usr/bin/tee\nseq -> /usr/bin/seq",
+ "promise": "tee writes its input to every file named.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/tee-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T16:36:13Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "tee",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "tee (GNU coreutils) 9.1"
+}
