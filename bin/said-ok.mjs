@@ -70,6 +70,15 @@ export function lookup(line) {
     const lying = rs.filter((e) => LIES.has(e.result));
     if (f.lies && !lying.length) continue;            // a rule may only speak when the data shows a lie
     const cure = bestCure(lying);
+    const perFault = [];
+    for (const e of lying) {
+      if (perFault.some((x) => x.fault === e.fault)) continue;
+      const c = e.cures.find((x) => x.works);
+      perFault.push({ fault: e.fault, case: e.id, system: ENV_NAMES[e.env] || e.env, command: e.shown,
+        fault_description: e.fault_description, said_0: `${e.lies} of ${e.runs}`, documented: e.documented,
+        cure: c ? { label: c.label, command: c.command, caught: `${c.caught} of ${c.under_fault}`, false_alarms: `${c.false_alarms} of ${c.good_runs}` } : null });
+      if (perFault.length >= 3) break;
+    }
     out.known.push({
       rule: f.rule, subject: f.subject, likely: !!f.likely, when_output: f.when_output || null,
       lies: lying.length > 0,
@@ -82,9 +91,14 @@ export function lookup(line) {
         repeat: e.repeat,
       })),
       honest_under: lying.length ? [] : honestUnder(rs),
+      by_fault: perFault,
     });
   }
+  // When something on the line can lie, an "honest under other faults" line for the same program only confuses.
+  const lyingNames = new Set(out.known.filter((k) => k.lies).flatMap((k) => k.subject.split(" | ").map((x) => x.split(/\s/)[0])));
+  out.known = out.known.filter((k) => k.lies || k.rule !== "tested" || !lyingNames.has(k.subject.split(/\s/)[0]));
   const knownNames = new Set(out.known.flatMap((k) => k.subject.split(" | ").map((x) => x.split(/\s/)[0])));
+  for (const n of lyingNames) knownNames.add(n);
   for (const name of programsIn(line)) if (!knownNames.has(name) && !SHELL_WORDS.has(name)) out.unknown.push(name);
   return out;
 }
@@ -111,11 +125,13 @@ export function render(ans) {
   for (const k of ans.known) {
     if (k.lies) {
       lines.push(`${k.subject}: can say OK when it failed. ${k.say}`);
-      const e = k.evidence[0];
-      lines.push(`  tested: ${e.command}, ${lowerFirst(e.fault)} Said 0 in ${e.said_0} runs (${e.system}${e.documented === "documented" ? ", documented behaviour" : ""}).`);
-      if (k.cure) lines.push(`  check: ${k.cure.label}. Caught ${k.cure.caught}, false alarms ${k.cure.false_alarms}.`);
-      else if (k.check) lines.push(`  check: ${k.check} (not tested as a cure yet)`);
-      else lines.push(`  check: no tested check yet; look at the result itself before trusting the 0.`);
+      for (const e of k.by_fault) {
+        lines.push(`  tested: ${e.command}, ${lowerFirst(e.fault_description)} Said 0 in ${e.said_0} runs (${e.system}${e.documented === "documented" ? ", documented behaviour" : ""}).`);
+        const cc = e.cure ? e.cure.command.replace(/\{out\}/g, "out.txt") : "";
+        if (e.cure) lines.push(`  check: ${e.cure.label}${cc.length <= 100 ? ": " + cc : ""}  (caught ${e.cure.caught}, false alarms ${e.cure.false_alarms})`);
+        else if (k.check) lines.push(`  check: ${k.check} (not tested as a cure yet)`);
+        else lines.push(`  check: no tested check yet; look at the result itself before trusting the 0.`);
+      }
     } else {
       lines.push(`${k.subject}: tested, ended with an error as it should under: ${k.honest_under.join("; ")}.`);
       if (k.say) lines.push(`  note: ${k.say}`);

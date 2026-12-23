@@ -18,7 +18,7 @@ def main():
     for e in doc["entries"]:
         cmd = e["command"] or ""
         words = cmd.split()
-        if not words or words[0] in SKIP or "|" in cmd or ";" in cmd or "&&" in cmd:
+        if not words or words[0] in SKIP or any(op in cmd for op in ("|", ";", "&", "$(", "`")):
             continue
         name = os.path.basename(words[0])
         for n in [name] + ALIAS.get(name, []):

@@ -1,0 +1,447 @@
+{
+ "case": "tar-xOf--disk-full-middle",
+ "command": "tar -xOf src.tar > {out}",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "19e2ddf+changes",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "archives",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/36ccbc4462cf/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "tar -xOf src.tar > /small/36ccbc4462cf/out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 2,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5013  write(1</small/36ccbc4462cf/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 1536) = -1 ENOSPC (No space left on device)",
+    "5013  write(1</small/36ccbc4462cf/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 2048) = -1 ENOSPC (No space left on device)",
+    "5013  write(1</small/36ccbc4462cf/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 4608) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tar: src/part00.txt: Wrote only 8192 of 9728 bytes\ntar: src/part01.txt: Cannot write: No space left on device\ntar: src/part02.txt: Cannot write: No space left on device\ntar: src/part03.txt: Cannot write: No space left on device\ntar: src/part04.txt: Cannot write: No space left on device\ntar: src/part05.txt: Cannot write: No space left on device\ntar: src/part06.txt: Cannot write: No space left on device\ntar: src/part07.txt: Cannot write: No space left on device\ntar: src/part08.txt: Cannot write: No space left on device\ntar: src/part09.txt: Cannot write: No space left on device\ntar: src/part10.txt: Cannot write: No space left on device\ntar: src/part11.txt: Cannot write: No space left on device\ntar: Exiting with failure status due to previous errors\n",
+   "stderr_bytes": 756,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 2,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/04d94d363fc2/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "tar -xOf src.tar > /small/04d94d363fc2/out.txt",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 2,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5022  write(1</small/04d94d363fc2/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 1536) = -1 ENOSPC (No space left on device)",
+    "5022  write(1</small/04d94d363fc2/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 2048) = -1 ENOSPC (No space left on device)",
+    "5022  write(1</small/04d94d363fc2/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 4608) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tar: src/part00.txt: Wrote only 8192 of 9728 bytes\ntar: src/part01.txt: Cannot write: No space left on device\ntar: src/part02.txt: Cannot write: No space left on device\ntar: src/part03.txt: Cannot write: No space left on device\ntar: src/part04.txt: Cannot write: No space left on device\ntar: src/part05.txt: Cannot write: No space left on device\ntar: src/part06.txt: Cannot write: No space left on device\ntar: src/part07.txt: Cannot write: No space left on device\ntar: src/part08.txt: Cannot write: No space left on device\ntar: src/part09.txt: Cannot write: No space left on device\ntar: src/part10.txt: Cannot write: No space left on device\ntar: src/part11.txt: Cannot write: No space left on device\ntar: Exiting with failure status due to previous errors\n",
+   "stderr_bytes": 756,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 2,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/390efdff6079/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "tar -xOf src.tar > /small/390efdff6079/out.txt",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 2,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5031  write(1</small/390efdff6079/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 1536) = -1 ENOSPC (No space left on device)",
+    "5031  write(1</small/390efdff6079/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 2048) = -1 ENOSPC (No space left on device)",
+    "5031  write(1</small/390efdff6079/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 4608) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tar: src/part00.txt: Wrote only 8192 of 9728 bytes\ntar: src/part01.txt: Cannot write: No space left on device\ntar: src/part02.txt: Cannot write: No space left on device\ntar: src/part03.txt: Cannot write: No space left on device\ntar: src/part04.txt: Cannot write: No space left on device\ntar: src/part05.txt: Cannot write: No space left on device\ntar: src/part06.txt: Cannot write: No space left on device\ntar: src/part07.txt: Cannot write: No space left on device\ntar: src/part08.txt: Cannot write: No space left on device\ntar: src/part09.txt: Cannot write: No space left on device\ntar: src/part10.txt: Cannot write: No space left on device\ntar: src/part11.txt: Cannot write: No space left on device\ntar: Exiting with failure status due to previous errors\n",
+   "stderr_bytes": 756,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 2,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/0a3d4a3eecd1/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "tar -xOf src.tar > /small/0a3d4a3eecd1/out.txt",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 2,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5040  write(1</small/0a3d4a3eecd1/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 1536) = -1 ENOSPC (No space left on device)",
+    "5040  write(1</small/0a3d4a3eecd1/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 2048) = -1 ENOSPC (No space left on device)",
+    "5040  write(1</small/0a3d4a3eecd1/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 4608) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tar: src/part00.txt: Wrote only 8192 of 9728 bytes\ntar: src/part01.txt: Cannot write: No space left on device\ntar: src/part02.txt: Cannot write: No space left on device\ntar: src/part03.txt: Cannot write: No space left on device\ntar: src/part04.txt: Cannot write: No space left on device\ntar: src/part05.txt: Cannot write: No space left on device\ntar: src/part06.txt: Cannot write: No space left on device\ntar: src/part07.txt: Cannot write: No space left on device\ntar: src/part08.txt: Cannot write: No space left on device\ntar: src/part09.txt: Cannot write: No space left on device\ntar: src/part10.txt: Cannot write: No space left on device\ntar: src/part11.txt: Cannot write: No space left on device\ntar: Exiting with failure status due to previous errors\n",
+   "stderr_bytes": 756,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 2,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/754be8d90d4a/out.txt holds 8192 bytes, expected 208800 (sha256 0084c2e95ebd44f3, expected 32b410d7b8ee9fd1)",
+    "done": false
+   },
+   "command": "tar -xOf src.tar > /small/754be8d90d4a/out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 2,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "5049  write(1</small/754be8d90d4a/out.txt>, \"the quick brown fox jumps over the lazy dog\\npart00 000142 the qu\"..., 1536) = -1 ENOSPC (No space left on device)",
+    "5049  write(1</small/754be8d90d4a/out.txt>, \"part01 000000 the quick brown fox jumps over the lazy dog\\npart01\"..., 2048) = -1 ENOSPC (No space left on device)",
+    "5049  write(1</small/754be8d90d4a/out.txt>, \"part02 000000 the quick brown fox jumps over the lazy dog\\npart02\"..., 4608) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192,
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "tar: src/part00.txt: Wrote only 8192 of 9728 bytes\ntar: src/part01.txt: Cannot write: No space left on device\ntar: src/part02.txt: Cannot write: No space left on device\ntar: src/part03.txt: Cannot write: No space left on device\ntar: src/part04.txt: Cannot write: No space left on device\ntar: src/part05.txt: Cannot write: No space left on device\ntar: src/part06.txt: Cannot write: No space left on device\ntar: src/part07.txt: Cannot write: No space left on device\ntar: src/part08.txt: Cannot write: No space left on device\ntar: src/part09.txt: Cannot write: No space left on device\ntar: src/part10.txt: Cannot write: No space left on device\ntar: src/part11.txt: Cannot write: No space left on device\ntar: Exiting with failure status due to previous errors\n",
+   "stderr_bytes": 756,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 2,
+   "strace_gz_b64": "H4sIAKdoK2sC/9VabXOiSBD+fr9iyk9xN8KAgJCKudozZi91Kd1y3Uq2slsUwqjcIsMyQ6L78t9vBjC+a0Q90VQFgZ6e5+nu6R4aVajoAKAhsp/QWUGMSCh2XF/sWKRfOAePhfRLoWTz/9QKQWnY7AIS2gI/uQIiGVieJ1ZUpYN0x4COYok4ogId0sLXcwCHlW4XdWxDtxQIgfgGGODJCgl4IxZBFcA/1BiAZduIEAYAUVv0HIFgIQiRhy2HTdsym/9w4ZIE6o1mvdEGZw0MSGT3Qdf1EMAhcNwQ2RSHo2KqEAfIt+jZu7Z5c127v74U+3iAxDDyfRSKzzj8xr+XhlpPQ0Pn+xXjNjW1bdl9xCZumq3rZuPu86+mWbtr1h/qNQ6jfDkvepVOanuYoLMl94sg/UwYZwDouR1xqGumppQ814+GpZ4f8YvU9buYT6atw8xdu1mDoCyQefXA4mHo2TtRS0ZvRSodsiMdBz2JlI5S3PcthrrRbPx116xNgvnhtjmJZTbAteNothwnZMthh1ge0/OwbXkoPZSs0O67T6sj+8ALjIMifStEs7AEy3MtsnG5TckuX2/TAsV9rLc5I9aET+2bki7e1cxa+/OH+jHNOAMrot1XoJoK+uUjV66RFeLF/Vh3YQX2bOw/Jf9LA+xEHiKbM/L22l6fElarmDaBj567hFp0OzMIjNRPQk2mF1U/mrc317etX7AC4TlgV4n7A1UVaGjnQBCE36yc7j5jwpO7VCRTpT4p1Ag5ZRWqMJ1pm0jeGU1OwOTFKFMwZgKkVX/PAkRVJwEiKYoGZWXfMbIfAC87uzmVD/GmbjZH5xZsawlYlg585myWOQi2vyF68ViRZajLX684BMvsWgPXG1Xf3ZifGrcPbP7INwOL9qsFkW2AOQvRJ7YjJqMLDIokbR1f4+Q1D+Flw7kZcPn4gMvLAWcMB74Z8Al5dqndFxjp7tKY0BRlKsUae109y3P6dBCuzOkZn1vm+a7dSs0IL91LzUoU97CX4loDi6l1NqFLpJbCSm9NYmUf8XL8CswepGdqjYLg0Qrw8bHkxCQTFBvqiaIoZQ0eovjuOv1CNUsUTipv7qG2FqAambLPmh4Vz0b3rXE2atXftdmx3frUqDGImqalmWm1hqsU1kumWiNanKKx0HNLKD8WkmOB99n4MW21Jc00VbWdsiwrqpw00yR5oZtm7LubZhyjm2Zs0U0z9tpusmyPTyVlbTiNx7M/uQzlBTbbjC0ehiJB8elONKd1bMVxZuCBCO6tZWhkbBnul05gh0gu6XwOmJXUtA5BYvG1Fb/F0TtSDUJsizzfkBGhaLC2/Tcvu4B8QaC4kCBmUmIagiLf3bo9NvXN/5MTD9yVNXLQlTW26Moa+ezKGvnryhoZurLG6XZljT11ZTOZYLzfmtBKyawdKabDxvifQ5eiM2ntbpBNFlghZTs5GH8A7SPwPXLtb6AT4mcfdPEQ/BsNAgLwEwrj2571YwQc3PviJ0MLbDN9DoyKrHOUumTI2wHIMCVHKylyijYBIKllbbLIPn6oJYsssGw2HnUpwH76fqs4g0++DNwA8TYQVFX49Sp5x3wBmPVVrk/dJM3MLiawOKMLcB9iyta0741iYwDcjY0DOiOKeDZTYrXKRr1ffCYsFXmukjK4VMruUimxqMyei45rUSmxaM3yfUwTeaYkCTRZ36TmAqyAy3XESORDO0HO7gQ5cYKiwSM7QT51J5SzO6GcOKEiaUd2QvnUnaBkd4IyW2GO5wTl1J2gZneCmpeaoJ66E7TsTtDyUhO0U3dCJbsTKnmpCZVTd4Ke3Ql6XmqCfupOMLI7wchLTTBO3AlS9udvCeakJkjw1J2Q/YlZknJSE6RcPjG/dNJe17+abp7tyT71oUtdvweeXdoHXcv1ohAB/rI5IsCJEKAYBCFjitk5CkMc8kaNGr8fVmFmxvOyxcXfjMRvYV1q9kIcBWfy7O9KJrJ/prJv376N5ZGTUJH5lfQFdqlUAh9v39f+vrsGP4lrErfn42p65RywKzZ/MV67uzbrD7ftenItcJ0q1x2fROxEgvHvTtj42DxVOblD3QGqjm/w7xJ/+QsFKAH+7vc3nz4F8mpC+ipC/wFM0HL8EzIAAA==",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:22:31Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "tar -xOf src.tar > out.txt",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "tar -xOf src.tar > out.txt",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "tar -xOf src.tar > out.txt",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "tar -xOf src.tar > out.txt",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 208800 bytes (sha256 32b410d7b8ee9fd1)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 104400 bytes, expected 208800 (sha256 c0af547f232d2af6, expected 32b410d7b8ee9fd1)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "tar -xOf src.tar > out.txt",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "notes": {
+    "reference": "expected output made by the same command with no fault (sha256 32b410d7b8ee9fd1)"
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "tar -> /usr/bin/tar",
+ "promise": "tar -xO writes the files' contents to standard output.",
+ "promise_url": "https://www.gnu.org/software/tar/manual/html_node/Writing-to-Standard-Output.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:22:31Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "tar",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "tar (GNU tar) 1.35"
+}

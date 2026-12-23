@@ -1,0 +1,66 @@
+# Audit: where Said OK could be wrong
+
+We tried to break our own work the way a careful critic would. Each point says what could be wrong, how much it matters, and what we did about it. Points marked **open** are not fixed yet.
+
+## 1. The test can change what it measures
+
+**strace.** Every traced run goes through strace, which slows each system call and stops the program at each one. A program that behaves differently when slow, or that checks for a tracer, could give another result.
+What we did: good runs and fault runs use the same trace settings, so they differ only by the fault. We also repeat some lies with no strace and no breaker code at all, in a plain container: `tools/confirm_without_strace.sh`. On 2026-12-23 it gave exit 0 for openssl dgst, Miller, xmllint, Lua, R, BusyBox awk and BusyBox grep writing to `/dev/full`, and exit 1 for GNU cat, the same as the traced runs. **Open:** only 7 commands are confirmed this way so far.
+
+**/dev/full is not a real disk.** Every write to `/dev/full` fails at once. A real full disk can accept part of a write, and some file systems (ext4 with delayed allocation, network file systems) report the error only at `close` or `fsync`. What we did: most commands are also tested on a small disk (tmpfs) that fills up part way through. **Open:** no test on ext4, XFS, NFS or a quota; tmpfs reports ENOSPC at write time, which is the easy case for a program. A program that ignores errors from `close` would pass our disk tests and could still lose data on a real disk.
+
+**Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Results for macOS, Windows and other kernels are not tested.
+
+## 2. The checker could be wrong
+
+**A checker that uses the tested tool.** The rule is that the checker never uses the tested program. Most checkers compute the expected result in Python. For a few stage 6 commands where the exact output is hard to compute (git log, ls -l, du, stat, pr, numfmt, fmt, tar -t, unzip -p, diff), the expected output is made by the same command in a separate folder with no fault, just before each run. So for these the checker answers "is the output whole?", not "is it right?". The record says so in its notes ("expected output made by the same command with no fault"). This is weaker, but enough for the question we ask: did the command say OK although its output is cut off?
+
+**The checker can say no.** After every good run we damage the result (cut a file in half, change a byte, remove a file) and check that the checker notices. A case whose checker fails this is marked "broken test" and is not published.
+
+## 3. How we count can flatter the result
+
+**"Commands" counts forms, not programs.** `sort -n` and `sort -u` count as two commands, because a program can check errors on one code path and not another. This makes the number of commands larger than the number of programs. `data/commands.json` gives both (`commands` and `tools` in its summary). Any headline should say which one it uses.
+
+**5 runs is not a rate.** "Said 0 in 5 of 5 runs" means the command lied every time we tried, not that it always lies. For faults where timing matters (a cut connection) we use 30 runs.
+
+**Choice of commands.** The list in `suspects.md` is a judgement, and some commands are on it because we suspected them. So the share of lying commands says nothing about commands in general.
+
+**The message rule is generous to makers.** A run counts as a "quiet lie" (it said 0 but printed a warning) when it printed anything to stderr, or a line with a word like "error" or "fail" to stdout. So `node --test` with no tests prints "# fail 0" and counts as a quiet lie, not a silent one. The rule was written before testing and we kept it, but this one result reads oddly.
+
+## 4. Versions
+
+Most results are for the versions Ubuntu 24.04 ships, which are often older than the newest release. A maker may already have fixed a lie. The draft reports in `drafts/` say this and ask for a check on the newest release before anything is sent.
+
+## 5. "Documented or not"
+
+For each lie we looked for the behaviour in the tool's own manual and quote it in `data/notes.json`. Some of this reading was done by an AI helper. **Open:** a person has not checked every quote and link yet. Several manuals say the opposite of what the tool did (xmllint, xsltproc, pdftotext, qpdf, Miller, SoX promise a non-zero exit on output errors); those are marked "not documented".
+
+## 6. "Normal use" labels
+
+The site shows each command the way a person would write it, for example `lua app.lua > out.txt`. For some languages the test actually runs the same code with `-e` or from a file the breaker writes. The real command is in each record (`command`), next to the label (`label`).
+
+## 7. Raw records edited after the run
+
+Three raw records were edited after their runs, for metadata only: two xsltproc records got an https link to the manual instead of an http one, and one case was renamed to fit the id pattern (`redirect--read-only-dir`). Each has an `edited_after_run` field that says what changed. No result was changed.
+
+## 8. The sweep is harsher than real life
+
+The stage 5 sweep fails one system call at a time with `strace --inject`. A read error on a healthy disk is rare, and strace counts calls per process, so "write number 3" fails the third write of every process. These results are kept apart from the main table and are not counted in the headline numbers.
+
+## 9. The lookup tool and the hook
+
+**The hook rate is measured on tldr-pages examples**, which are written by people for people. Commands that AI agents run may make the hook speak more often. **Open:** measure it on real agent transcripts, if any public ones can be used.
+
+**A bug we found:** the rules had two `case "go":` labels, so the rule for `go test` with no test files could never run. A new test now fails if any program has two labels.
+
+**The lookup can only say "not tested"** for programs it does not know. It never guesses, but it matches commands by their first word and, for some programs, the subcommand. A tested `openssl dgst` lie does not mean every `openssl` command lies; the answer shows the exact command that was tested.
+
+## 10. Security tools
+
+The plan says: if a security tool says "verified" when it was not, do not publish it; tell the owner and draft a report. `tools/build_data.py` holds back any lie in the security family. So far every security check we tested (sha256sum -c, md5sum -c, gpg --verify, openssl dgst -verify, ssh-keygen -Y verify) refused a changed file and ended with an error.
+
+## What would change our mind
+
+- A lie that does not repeat on the newest release of the tool: we would mark it "fixed in version X".
+- A lie that strace causes: the plain repeat would end with an error. So far none.
+- A checker that is wrong: a good run that fails, or a damaged result that passes. Both stop a case from being published.

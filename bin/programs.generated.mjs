@@ -14,8 +14,12 @@ export const PROGRAMS = {
  "awk": [
   "awk--dev-full",
   "awk--disk-full-middle",
+  "awk-F--dev-full",
+  "awk-F--disk-full-middle",
   "awk-print-to-file--dev-full",
-  "awk-print-to-file--disk-full-middle"
+  "awk-print-to-file--disk-full-middle",
+  "awk-sum--dev-full",
+  "awk-sum--disk-full"
  ],
  "b2sum": [
   "b2sum--dev-full",
@@ -35,6 +39,10 @@ export const PROGRAMS = {
  ],
  "cargo": [
   "cargo-test-filter--test-renamed"
+ ],
+ "cksum": [
+  "cksum--dev-full",
+  "cksum--disk-full"
  ],
  "comm": [
   "comm--dev-full",
@@ -63,7 +71,11 @@ export const PROGRAMS = {
  ],
  "cut": [
   "cut--dev-full",
-  "cut--disk-full-middle"
+  "cut--disk-full-middle",
+  "cut-c--dev-full",
+  "cut-c--disk-full-middle",
+  "cut-tab--dev-full",
+  "cut-tab--disk-full-middle"
  ],
  "datamash": [
   "datamash-sum--dev-full",
@@ -72,6 +84,10 @@ export const PROGRAMS = {
  "dd": [
   "dd--dev-full",
   "dd--disk-full-middle"
+ ],
+ "du": [
+  "du-a--dev-full",
+  "du-a--disk-full-middle"
  ],
  "echo": [
   "echo-append--dev-full",
@@ -92,6 +108,10 @@ export const PROGRAMS = {
  "ffmpeg": [
   "ffmpeg-wav--disk-full-middle"
  ],
+ "fmt": [
+  "fmt--dev-full",
+  "fmt--disk-full-middle"
+ ],
  "fold": [
   "fold--dev-full",
   "fold--disk-full-middle"
@@ -100,8 +120,18 @@ export const PROGRAMS = {
   "git-archive--dev-full",
   "git-archive--disk-full-middle",
   "git-clone-local--disk-full-middle",
+  "git-diff--dev-full",
+  "git-diff--disk-full",
+  "git-format-patch--dev-full",
+  "git-format-patch--disk-full",
+  "git-log--dev-full",
+  "git-log--disk-full",
+  "git-ls-files--dev-full",
+  "git-ls-files--disk-full",
   "git-pull--disk-full-middle",
-  "git-push--disk-full-middle"
+  "git-push--disk-full-middle",
+  "git-show--dev-full",
+  "git-show--disk-full"
  ],
  "go": [
   "go-test--tests-not-found",
@@ -112,7 +142,15 @@ export const PROGRAMS = {
  ],
  "grep": [
   "grep--dev-full",
-  "grep--disk-full-middle"
+  "grep--disk-full-middle",
+  "grep-c--dev-full",
+  "grep-c--disk-full",
+  "grep-o--dev-full",
+  "grep-o--disk-full-middle",
+  "grep-r--dev-full",
+  "grep-r--disk-full-middle",
+  "grep-v--dev-full",
+  "grep-v--disk-full-middle"
  ],
  "gunzip": [
   "gunzip-c--dev-full",
@@ -121,16 +159,18 @@ export const PROGRAMS = {
   "gunzip-c--input-cut"
  ],
  "gzip": [
-  "background-wait--step-fails",
-  "cron-append-log--disk-full-middle",
   "gzip-c--dev-full",
   "gzip-c--disk-full-middle",
   "gzip-c--read-only-dir",
+  "gzip-dc--dev-full",
+  "gzip-dc--disk-full-middle",
   "redirect--read-only-dir"
  ],
  "head": [
   "head--dev-full",
-  "head--disk-full-middle"
+  "head--disk-full-middle",
+  "head-c--dev-full",
+  "head-c--disk-full-middle"
  ],
  "iconv": [
   "iconv--dev-full",
@@ -149,14 +189,20 @@ export const PROGRAMS = {
  "jq": [
   "jq--dev-full",
   "jq--input-byte-changed",
-  "jq--input-cut"
+  "jq--input-cut",
+  "jq-c--dev-full",
+  "jq-c--disk-full-middle",
+  "jq-r--dev-full",
+  "jq-r--disk-full-middle"
  ],
  "ln": [
   "ln-s--read-only-dir"
  ],
  "ls": [
   "ls-1--dev-full",
-  "ls-1--disk-full-middle"
+  "ls-1--disk-full-middle",
+  "ls-l--dev-full",
+  "ls-l--disk-full-middle"
  ],
  "lua": [
   "lua-print--dev-full",
@@ -181,7 +227,9 @@ export const PROGRAMS = {
  "md5sum": [
   "md5sum--dev-full",
   "md5sum--disk-full",
-  "md5sum-c--input-byte-changed"
+  "md5sum-c--input-byte-changed",
+  "md5sum-many--dev-full",
+  "md5sum-many--disk-full-middle"
  ],
  "mkdir": [
   "mkdir-p--read-only-dir"
@@ -212,12 +260,20 @@ export const PROGRAMS = {
   "nl--disk-full-middle"
  ],
  "node": [
+  "node-p--dev-full",
+  "node-p--disk-full-middle",
   "node-test--tests-not-found"
  ],
  "npm": [
+  "npm-ci--http-404",
+  "npm-ci--http-500",
   "npm-install--http-404",
   "npm-install--http-500",
   "npm-install--http-cut"
+ ],
+ "numfmt": [
+  "numfmt--dev-full",
+  "numfmt--disk-full-middle"
  ],
  "ocaml": [
   "ocaml-printf--dev-full",
@@ -250,6 +306,8 @@ export const PROGRAMS = {
   "pdftotext--disk-full"
  ],
  "perl": [
+  "perl-ne--dev-full",
+  "perl-ne--disk-full-middle",
   "perl-pe--dev-full",
   "perl-pe--disk-full-middle",
   "perl-pi--disk-full-middle",
@@ -265,8 +323,16 @@ export const PROGRAMS = {
   "pigz-c--dev-full",
   "pigz-c--disk-full-middle"
  ],
- "printf": [
-  "bash-printf--dev-full"
+ "pnpm": [
+  "pnpm-install--http-404"
+ ],
+ "pr": [
+  "pr-t--dev-full",
+  "pr-t--disk-full-middle"
+ ],
+ "printenv": [
+  "printenv--dev-full",
+  "printenv--disk-full-middle"
  ],
  "psql": [
   "psql-f--bad-statement",
@@ -279,6 +345,11 @@ export const PROGRAMS = {
   "python-unittest--tests-not-found",
   "python3-json-tool--dev-full",
   "python3-json-tool--disk-full-middle",
+  "python3-m-base64--dev-full",
+  "python3-m-base64--disk-full-middle",
+  "python3-m-gzip--disk-full-middle",
+  "python3-m-json-tool-compact--dev-full",
+  "python3-m-json-tool-compact--disk-full-middle",
   "python3-print--dev-full",
   "python3-print--disk-full-middle",
   "python3-write-no-close--disk-full-middle",
@@ -288,6 +359,11 @@ export const PROGRAMS = {
   "python-unittest--tests-not-found",
   "python3-json-tool--dev-full",
   "python3-json-tool--disk-full-middle",
+  "python3-m-base64--dev-full",
+  "python3-m-base64--disk-full-middle",
+  "python3-m-gzip--disk-full-middle",
+  "python3-m-json-tool-compact--dev-full",
+  "python3-m-json-tool-compact--disk-full-middle",
   "python3-print--dev-full",
   "python3-print--disk-full-middle",
   "python3-write-no-close--disk-full-middle",
@@ -307,24 +383,40 @@ export const PROGRAMS = {
  "rsync": [
   "rsync-a--disk-full-middle"
  ],
+ "ruby": [
+  "ruby-pe--dev-full",
+  "ruby-pe--disk-full-middle"
+ ],
  "sed": [
   "sed--dev-full",
   "sed--disk-full-middle",
+  "sed-E--dev-full",
+  "sed-E--disk-full-middle",
   "sed-i--disk-full-middle",
-  "sed-i--read-only-dir"
+  "sed-i--read-only-dir",
+  "sed-n--dev-full",
+  "sed-n--disk-full-middle"
  ],
  "sha256sum": [
   "sha256sum--dev-full",
   "sha256sum--disk-full",
   "sha256sum-c--file-missing",
   "sha256sum-c--input-byte-changed",
-  "sha256sum-c-ignore-missing--file-missing"
+  "sha256sum-c-ignore-missing--file-missing",
+  "sha256sum-many--dev-full",
+  "sha256sum-many--disk-full-middle"
  ],
  "sort": [
+  "sort-n--dev-full",
+  "sort-n--disk-full-middle",
   "sort-o--disk-full-middle",
   "sort-o--read-only-dir",
   "sort-r--dev-full",
-  "sort-r--disk-full-middle"
+  "sort-r--disk-full-middle",
+  "sort-t-k--dev-full",
+  "sort-t-k--disk-full-middle",
+  "sort-u--dev-full",
+  "sort-u--disk-full"
  ],
  "sox": [
   "sox-wav--disk-full-middle"
@@ -333,12 +425,18 @@ export const PROGRAMS = {
   "split--disk-full-middle"
  ],
  "sqlite3": [
+  "sqlite3-csv-query--dev-full",
+  "sqlite3-csv-query--disk-full-middle",
   "sqlite3-dump--db-missing",
   "sqlite3-dump--disk-full-middle",
   "sqlite3-stdin--bad-statement"
  ],
  "ssh-keygen": [
   "ssh-keygen-verify--input-byte-changed"
+ ],
+ "stat": [
+  "stat-c--dev-full",
+  "stat-c--disk-full-middle"
  ],
  "sudo": [
   "apt-get-update--http-404",
@@ -351,12 +449,18 @@ export const PROGRAMS = {
  ],
  "tail": [
   "tail--dev-full",
-  "tail--disk-full-middle"
+  "tail--disk-full-middle",
+  "tail-c--dev-full",
+  "tail-c--disk-full-middle"
  ],
  "tar": [
   "tar-c-stdout--dev-full",
   "tar-c-stdout--disk-full-middle",
   "tar-czf--disk-full-middle",
+  "tar-tf--dev-full",
+  "tar-tf--disk-full",
+  "tar-xOf--dev-full",
+  "tar-xOf--disk-full-middle",
   "tar-xzf--disk-full-middle",
   "tar-xzf--input-byte-changed",
   "tar-xzf--input-cut"
@@ -380,21 +484,33 @@ export const PROGRAMS = {
  "tr": [
   "tr--dev-full",
   "tr--disk-full-middle",
-  "tr-d--disk-full-middle"
+  "tr-d--disk-full-middle",
+  "tr-s--dev-full",
+  "tr-s--disk-full-middle"
  ],
  "uniq": [
   "uniq--dev-full",
-  "uniq--disk-full-middle"
+  "uniq--disk-full-middle",
+  "uniq-c--dev-full",
+  "uniq-c--disk-full-middle"
  ],
  "unzip": [
   "unzip--disk-full-middle",
   "unzip--input-byte-changed",
-  "unzip--input-cut"
+  "unzip--input-cut",
+  "unzip-p--dev-full",
+  "unzip-p--disk-full-middle"
+ ],
+ "uv": [
+  "uv-pip-install--http-404",
+  "uv-pip-install--http-500"
  ],
  "vitest": [
   "vitest-run--tests-not-found"
  ],
  "wc": [
+  "wc-c--dev-full",
+  "wc-c--disk-full",
   "wc-l--dev-full",
   "wc-l--disk-full"
  ],
@@ -419,8 +535,14 @@ export const PROGRAMS = {
   "xz-c--dev-full",
   "xz-c--disk-full-middle"
  ],
+ "yarn": [
+  "yarn-install--http-404",
+  "yarn-install--http-500"
+ ],
  "zip": [
-  "zip-r--disk-full-middle"
+  "zip-r--disk-full-middle",
+  "zip-stdout--dev-full",
+  "zip-stdout--disk-full-middle"
  ],
  "zstd": [
   "zstd-c--dev-full",

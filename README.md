@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate program. So far, <!--n:lying_commands-->52<!--/--> of <!--n:commands-->179<!--/--> commands said OK when the job was not done. The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->2325<!--/--> runs with a fault.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate program. So far, <!--n:lying_commands-->55<!--/--> of <!--n:commands-->239<!--/--> commands said OK when the job was not done. The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->2915<!--/--> runs with a fault.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 
@@ -40,10 +40,13 @@ This is an early version. More commands, more faults and more systems are coming
 | `zsh -c 'cat data.txt \| gzip > data.txt.gz'` | One step (cat) fails: its input file is missing | Like bash, a pipe ends with the last step's code. | Ubuntu 5 of 5 | `setopt pipefail`: caught 5 of 5, false alarms 0 of 5 |
 | `zcat data.txt.gz \| sort > out.txt` | The input file data.txt.gz is cut off in the middle | Lines missing. zcat's error is printed, but the line ends with 0. | Alpine 5 of 5; Ubuntu 5 of 5 | no short check found yet |
 | `zcat data.txt.gz \| sort > out.txt` | One byte in the middle of the input file data.txt.gz is changed | Output wrong. zcat's error is printed, but the line ends with 0. | Alpine 5 of 5; Ubuntu 5 of 5 | no short check found yet |
+| `unzip -p src.zip > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | unzip -p ends with 0 when its output cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
 | `awk '{print $1, $2}' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message (BusyBox). | Alpine 5 of 5 | no short check found yet |
 | `grep fox data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message (BusyBox). | Alpine 5 of 5 | no short check found yet |
 | `mlr --csv cat data.csv > out.csv` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ends with 0, silently, when its output cannot be written. | Ubuntu 5 of 5 | no short check found yet |
+| `node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | node -p ends with 0 when the result cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
 | `openssl dgst -sha256 -r data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ends with 0 when the digest cannot be written. | Ubuntu 5 of 5 | no short check found yet |
+| `sqlite3 -csv data.db 'select id, name from items order by id' > out.csv` | The output goes to /dev/full, where every write fails with 'no space left on device' | sqlite3 ends with 0 when the query result cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
 | `xmllint --format data.xml > out.xml` | The output goes to /dev/full, where every write fails with 'no space left on device' | Prints a write error but ends with 0. | Ubuntu 5 of 5 | no short check found yet |
 | `xsltproc style.xsl data.xml > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Prints a write error but ends with 0. | Ubuntu 5 of 5 | no short check found yet |
 | `./app > out.txt   (a C program that prints with printf and returns 0)` | The output goes to /dev/full, where every write fails with 'no space left on device' | All output lost. No message. | Alpine 5 of 5; Ubuntu 5 of 5 | `in the program: check fclose(stdout) before returning`: caught 5 of 5, false alarms 0 of 5 |
@@ -56,9 +59,12 @@ This is an early version. More commands, more faults and more systems are coming
 | `pdftotext in.pdf out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ends with 0, silently, when the text cannot be written. | Ubuntu 5 of 5 | no short check found yet |
 | `openssl dgst -sha256 -r data.txt > out.txt` | The output goes to a small disk that is already full | Ends with 0 when the digest cannot be written. | Ubuntu 5 of 5 | no short check found yet |
 | `pdftotext in.pdf out.txt` | The output goes to a small disk that is already full | Ends with 0, silently, when the text cannot be written. | Ubuntu 5 of 5 | no short check found yet |
+| `unzip -p src.zip > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | unzip -p ends with 0 when its output cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
 | `awk '{print $1, $2}' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message (BusyBox). | Alpine 5 of 5 | no short check found yet |
 | `grep fox data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Output cut off where the disk filled up. No message (BusyBox). | Alpine 5 of 5 | no short check found yet |
 | `mlr --csv cat data.csv > out.csv` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ends with 0, silently, when its output cannot be written. | Ubuntu 5 of 5 | no short check found yet |
+| `node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | node -p ends with 0 when the result cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
+| `sqlite3 -csv data.db 'select id, name from items order by id' > out.csv` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | sqlite3 ends with 0 when the query result cannot be written. | Ubuntu 5 of 5 | `set -o pipefail, and pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
 | `xmllint --format data.xml > out.xml` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Prints a write error but ends with 0. | Ubuntu 5 of 5 | no short check found yet |
 | `xsltproc style.xsl data.xml > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Prints a write error but ends with 0. | Ubuntu 5 of 5 | no short check found yet |
 | `sqlite3 app.db .dump > dump.sql` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | A cut-off dump. No message. | Ubuntu 5 of 5 | `pipe through cat, which reports write errors`: caught 5 of 5, false alarms 0 of 5 |
@@ -85,7 +91,7 @@ This is an early version. More commands, more faults and more systems are coming
 | `sudo apt-get update` | The mirror does not answer: nothing listens on its address | Old package list kept. A warning is printed, but apt-get ends with 0. | Ubuntu 5 of 5 | `add --error-on=any`: caught 5 of 5, false alarms 0 of 5 |
 <!--/table-->
 
-"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->67<!--/--> of these <!--n:lying_cases-->100<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
+"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->67<!--/--> of these <!--n:lying_cases-->106<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
 
 A check "works" only if we tested it both ways: it caught the problem in every faulty run, and it stayed quiet in every good run.
 
@@ -102,10 +108,21 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `wget -q -O file.txt URL` | Our local server answers 404 with a short HTML error page | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `wget -qO- URL \| tar -xzf -` | Our local server answers 404 with a short HTML error page | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `sudo apt-get update` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `npm ci` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
 | `npm install saidokpkg` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `pip download -d dl saidokpkg` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
 | `pip install saidokpkg   (inside a venv)` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `pip install -r requirements.txt   (inside a venv)` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `pnpm install` | Our local server answers 404 with a short HTML error page | Ubuntu: hung in 5 of 5 runs |
+| `uv pip install saidokpkg   (inside a venv)` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `yarn install` | Our local server answers 404 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `npm ci` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
 | `npm install saidokpkg` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `pip download -d dl saidokpkg` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
 | `pip install saidokpkg   (inside a venv)` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `pip install -r requirements.txt   (inside a venv)` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `uv pip install saidokpkg   (inside a venv)` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
+| `yarn install` | Our local server answers 500 with a short HTML error page | Ubuntu: honest in 5 of 5 runs |
 | `sha256sum -c SHA256SUMS` | One step (sha256sum) fails: the file named in SHA256SUMS is missing | Ubuntu: honest in 5 of 5 runs |
 | `sha256sum -c --ignore-missing SHA256SUMS` | One step (sha256sum) fails: the file named in SHA256SUMS is missing | Ubuntu: honest in 5 of 5 runs |
 | `cp data.txt copy.txt && echo copied` | One step (cp) fails: its input file is missing | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -135,51 +152,101 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `bzip2 -c data.txt > data.txt.bz2` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `find src -type f \| sort \| cpio -o --quiet > src.cpio` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `git -C repo archive --format=tar HEAD > repo.tar` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo diff HEAD~1 > change.diff` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo format-patch --stdout HEAD~1 > change.patch` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo log --format='%H %s' > log.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo ls-files > files.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo show HEAD:src/part00.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `gunzip -c data.txt.gz > data.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `gzip -c data.txt > data.txt.gz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `gzip -dc data.txt.gz > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `pigz -c data.txt > data.txt.gz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `tar -cf - src > src.tar` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `tar -tf src.tar > list.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `tar -xOf src.tar > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `xz -c data.txt > data.txt.xz` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `zip -q -r - src > src.zip` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `awk '{print $1, $2}' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs (said 0 on another system, see above) |
+| `awk -F, '{print $2}' data.csv > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `awk '{print > "out.txt"}' data.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `awk '{printf "%s;%s\n", $2, $1}' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `awk -F, 'NR > 1 {s += $3} END {print s}' data.csv > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `b2sum data.txt > sums.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `base32 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `base64 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `cat data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `cksum < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `cmp -l a.txt b.txt > out.txt; test $? -le 1` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `comm -12 data.txt data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `csvcut -c id,price data.csv > out.csv` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `cut -d' ' -f2 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `cut -c1-11 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `cut -f2 data.tsv > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `datamash -t, -H sum 3 < data.csv > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `seq 0 5000 \| sed 's/^/@/' \| date -u -f - +%s > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `dd if=data.txt of=out.txt status=none` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `diff -u a.txt b.txt > out.diff; test $? -le 1` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `du -a --apparent-size -b files > sizes.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `echo 'one more line' >> out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `ANIMAL=fox envsubst < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `expand data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `find files -type f > list.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `fmt -w 40 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `fold -w 20 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `grep fox data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs (said 0 on another system, see above) |
+| `grep -E 'fox\|dog' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `grep -c fox data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `grep -o 'line [0-9]*' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `grep -rh fox src > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `grep -v zebra data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `head -n 4000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `head -c 100000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `iconv -f UTF-8 -t ISO-8859-1 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `jq . data.json > pretty.json` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `jq -c '.items[]' data.json > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `jq '.items \| length' data.json > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `jq -r '.items[].name' data.json > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `ls -1 files > list.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `ls -l --time-style=+ files > list.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `lz4 -q -c data.txt > data.txt.lz4` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `md5sum data.txt > sums.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `md5sum files/* > sums.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `nl -ba data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `numfmt --to=iec < nums.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `od -An -v -tx1 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `openssl base64 -in data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `paste -d, data.txt data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `perl -ne 'print if /fox/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `perl -pe 's/fox/cat/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `pr -t -2 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `printenv BIG > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `python3 -m json.tool data.json > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `python3 -m base64 -e data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `python3 -m json.tool --compact data.json > out.json` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `rev data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `rg --no-filename fox data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `ruby -pe '$_.sub!("fox", "cat")' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `sed 's/fox/cat/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `sed -E 's/(quick) (brown)/\2 \1/' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `sed -n '1000,3000p' data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `seq 60000 > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `sha256sum data.txt > sums.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `sha256sum files/* > sums.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `sort -n nums.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `sort -r data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `sort -t, -k3,3n data.csv > out.csv` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `sort -u words.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `stat -c '%n %s' files/* > stat.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `tac data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `tail -n 4000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `tail -c 100000 data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `tee out.txt < data.txt > /dev/null` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `tee -a out.txt < data.txt > /dev/null` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `tr a-z A-Z < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `tr -s ' ' < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `uniq data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `uniq -c words.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
+| `wc -c < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `wc -l < data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `xxd -p data.txt > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `yes \| head -n 60000 > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
@@ -198,11 +265,23 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `convert in.png out.ppm` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `pandoc in.md -o out.html` | The output goes to /dev/full, where every write fails with 'no space left on device' | Ubuntu: honest in 5 of 5 runs |
 | `printf '...\\n' $(seq 0 4999) > out.txt` | The output goes to /dev/full, where every write fails with 'no space left on device' | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `git -C repo diff HEAD~1 > change.diff` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo format-patch --stdout HEAD~1 > change.patch` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo log --format='%H %s' > log.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo ls-files > files.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `git -C repo show HEAD:src/part00.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `tar -tf src.tar > list.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `awk -F, 'NR > 1 {s += $3} END {print s}' data.csv > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `b2sum data.txt > sums.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `cksum < data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `datamash -t, -H sum 3 < data.csv > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `echo 'one more line' >> out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `grep -c fox data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `jq '.items \| length' data.json > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `md5sum data.txt > sums.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `sha256sum data.txt > sums.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `sort -u words.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `wc -c < data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `wc -l < data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `7z x -bd -y -o{outdir} pkg.zip` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `bzip2 -c data.txt > data.txt.bz2` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -212,6 +291,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `git -C repo archive --format=tar HEAD > repo.tar` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `gunzip -c data.txt.gz > data.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `gzip -c data.txt > data.txt.gz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `gzip -dc data.txt.gz > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `install -m 644 big.txt {outdir}/` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `mv big.txt {outdir}/` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Ubuntu: broken test in 0 of 0 runs |
 | `pigz -c data.txt > data.txt.gz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -219,50 +299,88 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `split -l 500 big.txt {outdir}/part-` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tar -cf - src > src.tar` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tar -czf src.tar.gz src` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `tar -xOf src.tar > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tar -xzf pkg.tar.gz -C {outdir}` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `unzip -q pkg.zip -d {outdir}` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `xz -c data.txt > data.txt.xz` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `zip -qr src.zip src` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `zip -q -r - src > src.zip` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `git add . && git commit -m 'add files'` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `awk '{print $1, $2}' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs (said 0 on another system, see above) |
+| `awk -F, '{print $2}' data.csv > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `awk '{print > "out.txt"}' data.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `awk '{printf "%s;%s\n", $2, $1}' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `base32 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `base64 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `cat data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `cat data.txt data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `cmp -l a.txt b.txt > out.txt; test $? -le 1` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `comm -12 data.txt data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `csvcut -c id,price data.csv > out.csv` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `cut -d' ' -f2 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `cut -c1-11 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `cut -f2 data.tsv > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `seq 0 5000 \| sed 's/^/@/' \| date -u -f - +%s > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `dd if=data.txt of=out.txt status=none` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `diff -u a.txt b.txt > out.diff; test $? -le 1` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `du -a --apparent-size -b files > sizes.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `ANIMAL=fox envsubst < data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `expand data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `find files -type f > list.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `fmt -w 40 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `fold -w 20 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `grep fox data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs (said 0 on another system, see above) |
+| `grep -E 'fox\|dog' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `grep -o 'line [0-9]*' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `grep -rh fox src > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `grep -v zebra data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `head -n 4000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `head -c 100000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `iconv -f UTF-8 -t ISO-8859-1 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `jq -c '.items[]' data.json > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `jq -r '.items[].name' data.json > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `ls -1 files > list.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `ls -l --time-style=+ files > list.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `lz4 -q -c data.txt > data.txt.lz4` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `md5sum files/* > sums.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `nl -ba data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `numfmt --to=iec < nums.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `od -An -v -tx1 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `openssl base64 -in data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `paste -d, data.txt data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `perl -ne 'print if /fox/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `perl -pe 's/fox/cat/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `perl -pi -e 's/fox/cat/' {file}` | The output goes to a small disk with only 4 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `pr -t -2 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `printenv BIG > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `python3 -m json.tool data.json > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `python3 -m base64 -e data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `python3 -m gzip {file}` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `python3 -m json.tool --compact data.json > out.json` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `rev data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `rg --no-filename fox data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `ruby -pe '$_.sub!("fox", "cat")' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `sed 's/fox/cat/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `sed -E 's/(quick) (brown)/\2 \1/' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `sed -i 's/fox/cat/' {file}` | The output goes to a small disk with only 4 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `sed -n '1000,3000p' data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `seq 60000 > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `sha256sum files/* > sums.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `sort -n nums.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `sort data.txt -o sorted.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `sort -r data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `sort -t, -k3,3n data.csv > out.csv` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `stat -c '%n %s' files/* > stat.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tac data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tail -n 4000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `tail -c 100000 data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tee out.txt < data.txt > /dev/null` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `tee -a out.txt < data.txt > /dev/null` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `tr a-z A-Z < data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `tr -d 'aeiou' < data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `tr -s ' ' < data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `uniq data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `uniq -c words.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `xxd -p data.txt > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `yes \| head -n 60000 > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `zstd -q -c data.txt > data.txt.zst` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
@@ -316,14 +434,38 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 
 ## One call at a time: the sweep
 
-The tests above use one realistic fault each. The sweep asks a wider question: if any single system call on the command's own data fails (a write, a read, opening or closing a file), does the command still say OK? We traced a good run of <!--n:sweep_commands-->2<!--/--> commands, chose the calls that touch their data, and failed each one with `strace --inject`, 5 times each: <!--n:sweep_points-->18<!--/--> points, <!--n:sweep_runs-->90<!--/--> runs. <!--n:sweep_lying-->0<!--/--> commands said OK at least once. A failed read that a command takes for the end of its input is the most common way. The full list, with every point, is in [data/sweep.json](data/sweep.json). How the points are chosen is in [METHOD.md](METHOD.md#the-sweep-stage-5).
+The tests above use one realistic fault each. The sweep asks a wider question: if any single system call on the command's own data fails (a write, a read, opening or closing a file), does the command still say OK? We traced a good run of <!--n:sweep_commands-->68<!--/--> commands, chose the calls that touch their data, and failed each one with `strace --inject`, 5 times each: <!--n:sweep_points-->869<!--/--> points, <!--n:sweep_runs-->4,345<!--/--> runs. <!--n:sweep_lying-->20<!--/--> commands said OK at least once. A failed read that a command takes for the end of its input is the most common way. The full list, with every point, is in [data/sweep.json](data/sweep.json). How the points are chosen is in [METHOD.md](METHOD.md#the-sweep-stage-5).
 
 <!--table:sweep-->
 | Command | Said 0 when this one call failed | Also lies in the main tests |
 | --- | --- | --- |
+| `./app > out.txt   (a C program that prints with printf and returns 0)` | a write (ENOSPC), a write (EIO) | yes |
+| `./app > out.txt   (a C++ program that prints with std::cout)` | a write (ENOSPC), a write (EIO) | yes |
+| `cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
+| `set -e; cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
+| `./app > out.txt   (a Go program that prints with fmt.Printf)` | a write (ENOSPC), a write (EIO) | yes |
+| `cat data.txt \| gzip > data.txt.gz` | opening a file (EACCES), a write (ENOSPC), a write (EIO) | yes |
+| `find logs -name '*.log' -exec gzip {} \;` | opening a file (EACCES), a read (EIO), a write (ENOSPC), a write (EIO) | yes |
+| `make   (the recipe is: cat data.txt \| gzip > data.txt.gz)` | a write (ENOSPC), a write (EIO) | yes |
+| `node app.js > out.txt   (app.js prints with console.log)` | a write (ENOSPC), a write (EIO) | yes |
+| `pg_dump {db} \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
+| `x=$(cat data.txt); printf '%s\n' "$x" > copy.txt` | a read (EIO), opening a file (EACCES) | yes |
+| `cp data.txt copy.txt; echo copied` | a copy (EIO), opening a file (EACCES) | yes |
+| `perl -pe 's/fox/cat/' data.txt > out.txt` | a read (EIO), opening a file (EACCES) | yes |
+| `zip -qr out.txt src` | opening a file (EACCES), a read (EIO) | no |
+| `printf '...\\n' $(seq 0 4999) > out.txt` | a read (EIO) | no |
+| `mysqldump {db} \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
+| `parallel gzip ::: logs/*.log` | a write (ENOSPC), a write (EIO) | no |
+| `ruby app.rb > out.txt   (app.rb prints with puts)` | a write (ENOSPC), a write (EIO) | no |
+| `sqlite3 app.db < schema.sql` | a read (EIO) | yes |
+| `while read -r f; do gzip "$f"; done < list.txt` | a read (EIO) | yes |
 <!--/table-->
 
 A single injected error is a harsher test than real life: a read error on a healthy disk is rare. So these results are kept apart from the main table.
+
+## Does it help an AI agent?
+
+A first, small trial. Fresh AI agents wrote a bash script for five ordinary jobs: download a file, compress logs, dump a database, sort some files, save a program's output. Half could look commands up in Said OK, half could not. Each script then ran under a fault that makes the obvious command say 0. With the lookup, <!--n:trial_with-->20<!--/--> of <!--n:trial_with_of-->20<!--/--> scripts caught the fault. Without it, <!--n:trial_without-->15<!--/--> of <!--n:trial_without_of-->20<!--/--> did; <!--n:trial_without_said0-->4<!--/--> said 0 and <!--n:trial_without_broken-->1<!--/--> failed even with no fault. The whole difference is one job: saving a Node.js program's output on a full disk, where `console.log` loses the output and says nothing. The agents already knew the other traps. The agents were all one model family, the prompt that offered the lookup also hinted that exit codes can lie, and 4 scripts per job is small. Design, prompts and every script: [tools/agent_trial](tools/agent_trial/README.md), results in [data/agent-trial.json](data/agent-trial.json).
 
 ## Use it
 

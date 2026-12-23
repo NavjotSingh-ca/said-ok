@@ -83,6 +83,16 @@ def sweep_table(doc):
     return "\n".join(rows)
 
 
+def trial_numbers():
+    p = os.path.join(ROOT, "data", "agent-trial.json")
+    if not os.path.exists(p):
+        return {k: "?" for k in ("trial_with", "trial_with_of", "trial_without", "trial_without_of", "trial_without_said0", "trial_without_broken")}
+    s = json.load(open(p))["summary"]
+    return {"trial_with": s["with"]["caught"], "trial_with_of": s["with"]["scripts"],
+            "trial_without": s["without"]["caught"], "trial_without_of": s["without"]["scripts"],
+            "trial_without_said0": s["without"]["said_0"], "trial_without_broken": s["without"]["fails_with_no_fault"]}
+
+
 def numbers(doc):
     s = doc["summary"]
     entries = doc["entries"]
@@ -98,6 +108,7 @@ def numbers(doc):
         "systems": ", ".join(s["systems"]),
         **hook_numbers(),
         **sweep_numbers(),
+        **trial_numbers(),
     }
 
 

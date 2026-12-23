@@ -41,10 +41,13 @@ Every number here comes from data/commands.json. A command not listed is not tes
 - `node --test` when tests not found: said 0 (Ubuntu 24.04 5/5). Check: check that at least one test passed, `set -o pipefail; node --test | grep '^# pass [1-9]'`
 - `zcat data.txt.gz | sort > out.txt` when input cut short: said 0 (Alpine 3.21 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; zcat data.txt.gz | sort > out.txt`
 - `zcat data.txt.gz | sort > out.txt` when one byte of input changed: said 0 (Alpine 3.21 5/5, Ubuntu 24.04 5/5). Check: set -o pipefail, `set -o pipefail; zcat data.txt.gz | sort > out.txt`
+- `unzip -p src.zip > out.txt` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; unzip -p src.zip | cat > out.txt`
 - `awk '{print $1, $2}' data.txt > out.txt` when output to /dev/full: said 0 (Alpine 3.21 5/5). Check: none found
 - `grep fox data.txt > out.txt` when output to /dev/full: said 0 (Alpine 3.21 5/5). Check: none found
 - `mlr --csv cat data.csv > out.csv` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: none found
+- `node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" > out.txt` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" | cat > out.txt`
 - `openssl dgst -sha256 -r data.txt > out.txt` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: none found
+- `sqlite3 -csv data.db 'select id, name from items order by id' > out.csv` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; sqlite3 -csv data.db 'select id, name from items order by id' | cat > out.txt`
 - `xmllint --format data.xml > out.xml` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `xsltproc style.xsl data.xml > out.txt` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `./app > out.txt   (a C program that prints with printf and returns 0)` when output to /dev/full: said 0 (Alpine 3.21 5/5, Ubuntu 24.04 5/5). Check: in the program: check fclose(stdout) before returning, `./app_safe > out.txt`
@@ -57,9 +60,12 @@ Every number here comes from data/commands.json. A command not listed is not tes
 - `pdftotext in.pdf out.txt` when output to /dev/full: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `openssl dgst -sha256 -r data.txt > out.txt` when disk full: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `pdftotext in.pdf out.txt` when disk full: said 0 (Ubuntu 24.04 5/5). Check: none found
+- `unzip -p src.zip > out.txt` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; unzip -p src.zip | cat > out.txt`
 - `awk '{print $1, $2}' data.txt > out.txt` when disk fills up: said 0 (Alpine 3.21 5/5). Check: none found
 - `grep fox data.txt > out.txt` when disk fills up: said 0 (Alpine 3.21 5/5). Check: none found
 - `mlr --csv cat data.csv > out.csv` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: none found
+- `node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" > out.txt` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; node -p "Array.from({length: 20000}, (_, i) => i).join('\n')" | cat > out.txt`
+- `sqlite3 -csv data.db 'select id, name from items order by id' > out.csv` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: set -o pipefail, and pipe through cat, which reports write errors, `set -o pipefail; sqlite3 -csv data.db 'select id, name from items order by id' | cat > out.txt`
 - `xmllint --format data.xml > out.xml` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `xsltproc style.xsl data.xml > out.txt` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: none found
 - `sqlite3 app.db .dump > dump.sql` when disk fills up: said 0 (Ubuntu 24.04 5/5). Check: pipe through cat, which reports write errors, `sqlite3 app.db .dump | cat > out.txt`

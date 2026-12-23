@@ -118,7 +118,7 @@ def build():
         for name in sorted(os.listdir(d)):
             if name.endswith(".json"):
                 rec = json.load(open(os.path.join(d, name)))
-                if rec.get("status") == "not applicable":
+                if rec.get("status") == "not applicable" or rec.get("family") == "agent trial":
                     continue
                 need = 30 if rec.get("fault", {}).get("id") in TIMING_FAULTS else 5
                 if rec.get("repeats", 0) < need or (rec.get("status") == "ok" and not enough_repeats(rec)):

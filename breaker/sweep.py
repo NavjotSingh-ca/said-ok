@@ -58,7 +58,7 @@ def sweep_cases():
     """One case per command: the first case of each tool, in the order of the registry."""
     seen, out = set(), []
     for c in CASES:
-        if not getattr(c, "traced", True) or c.tool in seen:
+        if not getattr(c, "traced", True) or c.tool in seen or c.family == "agent trial":
             continue
         seen.add(c.tool)
         out.append(c)

@@ -56,6 +56,8 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             case.fault.apply(ctx)
         command = ctx.render(command_template or case.command)
+        # Environment values may name a path or address that the fault changed ({out}, {url}).
+        ctx.env = {k: ctx.render(v) for k, v in ctx.env.items()}
         if getattr(case, "traced", True):
             run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
                                   shell=case.shell, extra_calls=getattr(case, "extra_calls", None))
@@ -77,7 +79,9 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
                                             done, run["exit_code"], result["printed_message"])
         if keep_trace and run["_trace_raw"]:
             result["strace_gz_b64"] = core.pack_trace(run["_trace_raw"])
-        if damage_check:
+        if damage_check and done is not True:
+            result["checker_selftest"] = {"ok": False, "detail": "not tried: the good run's result was not done"}
+        elif damage_check:
             # METHOD.md rule 2: damage the good result, the checker must say no.
             case.checker.damage(ctx)
             d_done, d_detail = case.checker(ctx, run)
@@ -104,6 +108,8 @@ def run_case(case, server, repeats=None):
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "status": "ok", "problems": [],
     }
+    if getattr(case, "trial", None):
+        record["trial"] = case.trial
     import shutil as _sh
     missing = [p for p in case.programs() if not _sh.which(p)]
     if missing:
