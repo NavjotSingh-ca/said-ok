@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate program. So far, <!--n:lying_commands-->70<!--/--> of <!--n:commands-->269<!--/--> commands said OK when the job was not done. The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->5685<!--/--> runs with a fault.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->70<!--/--> of <!--n:commands-->269<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->269<!--/--> commands use <!--n:tools-->164<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS<!--/-->, in <!--n:runs-->5685<!--/--> runs with a fault.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 

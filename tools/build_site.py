@@ -246,7 +246,7 @@ def build():
   <div class="line"><span class="k">what happened</span><span class="truth">The server answered 404. release.tar.gz is the error page.</span></div>
 </div>
 
-<p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found %(lying_commands)d of %(commands)d tested commands that said 0 when the job was not done.</p>
+<p class="lead">A command ends with 0 to say "OK, it worked". Scripts and AI agents trust that 0 and carry on. We broke things on purpose, checked every result with a separate program, and found %(lying_commands)d of %(commands)d tested commands (%(tools)d programs, some written several ways) that said 0 when the job was not done.</p>
 <p class="facts">%(cases)d tests on %(systems)s, %(runs)s runs with a fault. Every lie below has proof that the fault happened, raw records, and, where we found one, a check that was tested both ways. Made by a person and an AI.</p>
 
 <label for="q">Look up a command</label>
@@ -290,7 +290,7 @@ def build():
 </body>
 </html>
 """ % {
-        "css": CSS, "js": JS, "lying_commands": s["lying_commands"], "commands": s["commands"], "cases": s["cases"],
+        "css": CSS, "js": JS, "lying_commands": s["lying_commands"], "commands": s["commands"], "tools": s["tools"], "cases": s["cases"],
         "systems": e(systems), "runs": "{:,}".format(s["runs"]), "lie_html": lie_html,
         "honest": honest_rows(entries, set(lies)), "repo": REPO,
         "sweep_intro": e(sweep_intro()), "sweep_rows": sweep_rows(),
