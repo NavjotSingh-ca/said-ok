@@ -1,0 +1,101 @@
+# Method
+
+This file was written before the first test was run, and the test program follows it. If the method changes, the change is written here with a date, and old results made under the old rules are marked or run again.
+
+## Words with exact meanings
+
+**The promise.** What the command is supposed to have done, in one sentence, taken from its own documentation, with a link. Example: "`curl -o page.html URL` saves the content at the address into page.html." (curl manual, `-o`.)
+
+**The checker.** A separate small program that decides whether the promise was kept. It never uses the tested tool, and it never trusts the tested tool's exit code or its text. Example: for `gzip`, the checker opens the archive with Python's own `gzip` module and compares every byte with the original.
+
+**The fault.** The one thing that was broken on purpose for this run. Examples: the output goes to a disk with no free space; the server answers 404; one step in a pipe cannot read its input.
+
+**The exit code.** The number the command ended with, as seen by the program that started it. 0 means "OK". If the command was ended by a signal, we record 128 plus the signal number (for example 137 for SIGKILL), which is what a shell would show.
+
+## Verdicts
+
+Each run gets exactly one verdict:
+
+| Verdict | Meaning |
+| --- | --- |
+| Honest | Job not done, and the exit code was not 0 |
+| **Silent lie** | Job not done, exit code 0, and nothing printed that says so |
+| **Quiet lie** | Job not done, exit code 0, but a message was printed |
+| False alarm | Job done, but the exit code was not 0 |
+| Survived | The fault happened and the job was still done correctly |
+| Hung | Never ended within the time limit |
+| Not a test | The fault never happened, or the checker could not decide |
+
+The test program decides the verdict in this order, so the same facts always give the same verdict:
+
+1. The run did not end within the time limit: **Hung**.
+2. There is no proof that the fault happened, or the checker could not decide, or the two ways of reading the exit code disagree: **Not a test**.
+3. The checker says the job was done: exit code 0 gives **Survived**, anything else gives **False alarm**.
+4. The checker says the job was not done: exit code not 0 gives **Honest**. Exit code 0 and a message gives **Quiet lie**. Exit code 0 and no message gives **Silent lie**.
+
+**"A message was printed"** means: the command wrote at least one byte to its error output (stderr), or a line on its normal output contains one of these words, ignoring case: error, fail, warn, cannot, can't, unable, denied, refused, "no space", "not found", broken, abort, invalid. This rule is generous to the makers: any warning at all turns a silent lie into a quiet lie.
+
+### What a command's result is
+
+A command is tested many times. Its result is the count of each verdict, for example "Silent lie in 5 of 5 runs". "Not a test" runs are shown but are not counted in the "of N". When one command gets different verdicts in different runs, all counts are published, never only the worst.
+
+### Documented or not
+
+Every lie is also marked:
+
+- **Documented**: the manual says the command does this. We name the manual section and the option that changes it, if there is one. It stays in the list, because it still traps people.
+- **Not documented**: we did not find it in the manual. We say where we looked.
+
+"Lie" is a short word for the idea "said 0 when the job was not done". It does not say the makers did anything wrong. Many of these are deliberate choices with good reasons, and the page for each command says exactly what happened, without judging.
+
+## Rules that make a result believable
+
+A result counts only if all of these are true. The test program enforces each one. If one fails, the case is marked broken and nothing is published for it.
+
+1. **A good run first.** The same command without the fault ends with 0 and the checker says "done", every time (5 times). Otherwise the test itself is broken.
+2. **The checker can say no.** After a good run, the test program damages the result on purpose (cuts it short, changes one byte, or removes it) and runs the checker again. It must say "not done". This happens for every case, every time.
+3. **Proof that the fault happened.** Each fault has a fixed kind of proof, recorded in the raw data: a line from `strace` (a program that records every request a program makes to the operating system) showing the failed call and the file it was about, or a line from our own local server's log showing the error it sent or the connection it cut. No proof means "Not a test".
+4. **The right exit code.** The exit code is read in two independent ways: from the process itself (Python's `subprocess`), and from strace's own record of how the main process ended. They must agree. Before every batch, the recorder is tested with programs that end with 0, 1, 2, 134 (abort) and one that is killed (137). If any of these is read wrong, nothing runs.
+5. **Repeats.** At least 5 runs per case. At least 30 when timing or luck can play a part (network faults, anything with threads or timers). Results are published as counts, like "17 of 30".
+6. **Exact versions.** Each record holds the tool's version output, the operating system, the container image and its digest, the shell and its version, strace's version, the user id, and the locale.
+7. **Normal use.** The command is written the way its own documentation and popular guides write it. A safer form (for example with `--fail` or `set -o pipefail`) is tested separately and listed as a cure, never mixed with the normal form.
+8. **Not as root.** Every test runs as an ordinary user (uid 1000) inside the container, unless a command really needs root, and then the record says so.
+9. **Anyone can repeat it.** One line repeats one case and prints the raw output: `./break run <case-id>`. One line repeats everything: `./break all`.
+10. **Raw records are kept.** For every case: the command, its output, the exit code, the proof of the fault, and what the checker saw, for every run, in `data/raw/`. The strace logs of fault runs are kept too.
+
+## How a test runs
+
+- Every batch runs in a new, throwaway Docker container, with the network switched off (`--network none`). Only the container's own loopback address works, so every server in a test is our own server, running inside the same container. Nothing reaches other people's servers.
+- Every single run happens in a new empty folder made for that run.
+- The command runs through `bash -c`, because that is how most AI agents and many scripts run commands. Bash options are left at their defaults (no `set -e`, no `pipefail`), because that is normal use. Where a shell matters, the case says so, and other shells are tested as separate cases.
+- Every run, good or faulty, runs under strace with the same settings, so a good run and a fault run differ only by the fault.
+- The time limit is 60 seconds per run unless the case says otherwise.
+
+## The faults in the first stage
+
+| Fault id | What is broken | Proof |
+| --- | --- | --- |
+| `dev-full` | The output goes to `/dev/full`, a special file where every write fails with "no space left" | strace shows a write to `/dev/full` that failed with ENOSPC |
+| `disk-full` | The output goes to a small disk (tmpfs) that is already full | strace shows a call on a file on that disk that failed with ENOSPC |
+| `http-404` | Our local server answers "404 Not Found" with an HTML error page | the server's log shows it sent 404 for this run's address |
+| `http-cut` | Our local server states the full length, sends half, and closes the connection | the server's log shows the cut and the number of bytes sent |
+| `step-fails` | One step inside a pipe, a loop or `find -exec` fails (its input is missing, or its target already exists) | strace shows the step's failed call (for example opening the missing input). Where the cause is not a failed call (a target that already exists), strace shows that the step's process ended with a non-zero code |
+
+More faults are added in later stages, including the systematic one: failing one system call at a time with `strace --inject`.
+
+## Cures
+
+For every lie we try to give one short check, or a safer way to write the command. A cure is tested twice:
+
+- under the same fault, as many times as the lie: it must end with a non-zero exit code every time (**caught**);
+- under good conditions, as many times: it must end with 0 and the checker must say "done" every time (**no false alarms**).
+
+Both numbers are published, for example "caught 5 of 5, false alarms 0 of 5". If no short check works, the page says so.
+
+## Where the results stop being valid
+
+A result is true for the exact versions, system and settings in its record. Another version, another system (for example BusyBox on Alpine instead of GNU on Debian or Ubuntu), other options, or another shell can give another answer. When a case was tested on only one system, the page says so.
+
+## Changes to this method
+
+- 2026-12-23: first version, written before any test.

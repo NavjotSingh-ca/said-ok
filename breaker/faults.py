@@ -1,0 +1,184 @@
+"""The faults: what is broken on purpose, and how we prove it happened.
+
+Each fault has:
+  apply(ctx)            break the world for a fault run (good runs skip this)
+  proof(ctx, run)       -> (True/False, evidence lines)
+  cleanup(ctx)          undo anything outside the run folder
+"""
+
+import os
+import re
+
+from core import pids_exits, pid_programs, remove_run_dir
+
+SMALL_DISK = "/small"   # a tmpfs mounted by the host script, 1 MiB
+
+
+class Fault:
+    id = "none"
+    description = ""
+    timing = False      # True: 30 repeats (METHOD.md rule 5)
+
+    def apply(self, ctx):
+        pass
+
+    def proof(self, ctx, run):
+        return False, ["no proof defined"]
+
+    def cleanup(self, ctx):
+        pass
+
+    def describe(self):
+        return {"id": self.id, "description": self.description}
+
+
+def _failed_calls(trace, path_part, errno):
+    """Lines where a call on a file whose path contains `path_part` failed with errno."""
+    pat = re.compile(r"^\d+\s+\w+\(\d+<[^>]*" + re.escape(path_part) + r"[^>]*>.*= -1 " + errno + r"\b", re.M)
+    lines = pat.findall(trace)
+    if not lines:
+        pat2 = re.compile(r'^\d+\s+\w+\(.*"[^"]*' + re.escape(path_part) + r'[^"]*".*= -1 ' + errno + r"\b", re.M)
+        lines = pat2.findall(trace)
+    return [m if isinstance(m, str) else m[0] for m in lines]
+
+
+def _lines(trace, regex):
+    return [m.group(0) for m in re.finditer(regex, trace, re.M)]
+
+
+class DevFull(Fault):
+    id = "dev-full"
+    description = "The output goes to /dev/full, where every write fails with 'no space left on device'."
+
+    def apply(self, ctx):
+        ctx.vars["out"] = "/dev/full"
+
+    def proof(self, ctx, run):
+        lines = _lines(run["_trace"], r"^\d+\s+(write|writev|pwrite64|pwritev2?|sendfile|splice|copy_file_range)\(\d+</dev/full>.*= -1 ENOSPC.*$")
+        return bool(lines), lines[:3]
+
+
+class DiskFull(Fault):
+    """The output goes to a small disk that is full (free=0) or nearly full."""
+
+    def __init__(self, free=0):
+        self.free = free
+        self.id = "disk-full" if free == 0 else "disk-full-middle"
+        self.description = ("The output goes to a small disk that is already full."
+                            if free == 0 else
+                            "The output goes to a small disk with only %d KiB free, so it fills up in the middle." % (free // 1024))
+
+    def apply(self, ctx):
+        base = os.path.join(SMALL_DISK, ctx.token)
+        os.mkdir(base)
+        ctx.small_dir = base
+        ctx.vars["out"] = os.path.join(base, os.path.basename(ctx.vars["out"]))
+        ctx.vars["outdir"] = base
+        # fill the disk, then give back exactly `free` bytes
+        filler = os.path.join(SMALL_DISK, ctx.token + ".fill")
+        ctx.filler = filler
+        with open(filler, "wb") as f:
+            chunk = b"\0" * 65536
+            try:
+                while True:
+                    f.write(chunk)
+                    f.flush()
+            except OSError:
+                pass
+        if self.free:
+            size = os.path.getsize(filler)
+            os.truncate(filler, max(0, size - self.free))
+        st = os.statvfs(SMALL_DISK)
+        ctx.notes["free_bytes_before_run"] = st.f_bavail * st.f_frsize
+
+    def proof(self, ctx, run):
+        lines = _lines(run["_trace"], r"^\d+\s+\w+\(.*" + re.escape(SMALL_DISK + "/" + ctx.token) + r".*= -1 ENOSPC.*$")
+        return bool(lines), ["free bytes before run: %s" % ctx.notes.get("free_bytes_before_run")] + lines[:3]
+
+    def cleanup(self, ctx):
+        if getattr(ctx, "filler", None) and os.path.exists(ctx.filler):
+            os.unlink(ctx.filler)
+        if getattr(ctx, "small_dir", None) and os.path.isdir(ctx.small_dir):
+            remove_run_dir(ctx.small_dir, SMALL_DISK)
+
+
+class HttpStatus(Fault):
+    def __init__(self, status=404):
+        self.status = status
+        self.id = "http-%d" % status
+        self.description = "Our local server answers %d with a short HTML error page." % status
+
+    def apply(self, ctx):
+        for plan in ctx.plans:
+            plan.mode = "status"
+            plan.status = self.status
+
+    def proof(self, ctx, run):
+        ev = [e for p in ctx.plans for e in p.log if e.get("event") == "sent-status"]
+        return bool(ev), [str(e) for e in ev[:3]]
+
+
+class HttpCut(Fault):
+    id = "http-cut"
+    description = ("Our local server states the full length, sends half of the file, "
+                   "then closes the connection.")
+    timing = True
+
+    def apply(self, ctx):
+        for plan in ctx.plans:
+            plan.mode = "cut"
+            plan.cut_after = len(plan.body) // 2
+
+    def proof(self, ctx, run):
+        ev = [e for p in ctx.plans for e in p.log if e.get("event") == "cut"]
+        return bool(ev), [str(e) for e in ev[:3]]
+
+
+class StepFails(Fault):
+    """One step in a pipe, loop or find -exec fails.
+
+    `arrange(ctx)` sets up the cause (for example: leave the input out).
+    Proof: a process running `program` ended with a non-zero code, and the
+    trace shows `evidence` (a regex) when one is given.
+    """
+    id = "step-fails"
+
+    def __init__(self, program, cause, arrange, evidence=None):
+        self.program = program
+        self.cause = cause
+        self.arrange = arrange
+        self.evidence = evidence
+        self.description = "One step (%s) fails: %s." % (program, cause)
+
+    def apply(self, ctx):
+        ctx.fault_on = True
+        self.arrange(ctx)
+
+    def proof(self, ctx, run):
+        trace = run["_trace"]
+        progs = pid_programs(trace)
+        exits = pids_exits(trace)
+        failed = ["pid %s (%s) exited with %d" % (pid, progs[pid], code)
+                  for pid, code in exits.items()
+                  if progs.get(pid) == self.program and code != 0]
+        ev = _lines(trace, self.evidence) if self.evidence else []
+        # With a failed call to show, that call is the proof. Without one
+        # (for example "target already exists"), the step's non-zero exit is.
+        ok = bool(ev) if self.evidence else bool(failed)
+        return ok, failed[:3] + ev[:3]
+
+
+class Inject(Fault):
+    """Fail one system call with strace --inject (used in the sweep)."""
+
+    def __init__(self, syscall, errno, when):
+        self.syscall, self.errno, self.when = syscall, errno, when
+        self.id = "inject-%s-%s-%s" % (syscall, errno, when)
+        self.description = "The %s call number %s fails with %s." % (syscall, when, errno)
+
+    def apply(self, ctx):
+        ctx.inject = "%s:error=%s:when=%s" % (self.syscall, self.errno, self.when)
+
+    def proof(self, ctx, run):
+        lines = _lines(run["_trace"], r"^.*\(INJECTED\)$")
+        return bool(lines), lines[:3]

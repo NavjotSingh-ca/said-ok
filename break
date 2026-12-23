@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Repeat Said OK's tests on your own machine. Needs Docker and Python 3.
+
+    ./break list                      show all case ids
+    ./break run CASE_ID [CASE_ID...]  repeat cases and print the raw result
+    ./break all                       repeat every case
+    ./break run CASE_ID --env debian  choose the system (ubuntu, debian, alpine)
+
+Each batch runs in a new throwaway container with the network switched off.
+Raw records are written to data/raw/<env>/<case>.json.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+IMAGES = {"ubuntu": "saidok-ubuntu", "debian": "saidok-debian", "alpine": "saidok-alpine"}
+
+
+def docker(*args, **kw):
+    return subprocess.run(["docker", *args], **kw)
+
+
+def base_digest(env):
+    with open(os.path.join(ROOT, "images", env, "Dockerfile")) as f:
+        for line in f:
+            if line.startswith("FROM "):
+                return line.split()[1]
+    return "unknown"
+
+
+def ensure_image(env, build_args):
+    tag = IMAGES[env]
+    if docker("image", "inspect", tag, capture_output=True).returncode != 0:
+        print("building %s ..." % tag, file=sys.stderr)
+        cmd = ["build", "-t", tag]
+        for a in build_args:
+            cmd += ["--build-arg", a]
+        if os.environ.get("SAIDOK_BUILD_NETWORK"):
+            cmd += ["--network", os.environ["SAIDOK_BUILD_NETWORK"]]
+        cmd.append(os.path.join(ROOT, "images", env))
+        if docker(*cmd).returncode != 0:
+            sys.exit("image build failed")
+    out = docker("image", "inspect", tag, "--format", "{{.Id}}", capture_output=True, text=True)
+    return tag, out.stdout.strip()
+
+
+def breaker_version():
+    """Which version of the breaker made a result: the git commit, and whether it had changes."""
+    head = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "breaker"], capture_output=True, text=True).stdout.strip()
+    return (head or "unknown") + ("+changes" if dirty else "")
+
+
+def run(env, ids, all_cases=False, repeats=None, build_args=()):
+    tag, image_id = ensure_image(env, build_args)
+    outdir = tempfile.mkdtemp(prefix="saidok-out-")
+    os.chmod(outdir, 0o777)
+    argv = ["run", "--rm", "--network", "none",
+            "--mount", "type=tmpfs,destination=/small,tmpfs-size=1048576,tmpfs-mode=1777",
+            "-v", os.path.join(ROOT, "breaker") + ":/breaker:ro",
+            "-v", outdir + ":/out",
+            "-e", "SAIDOK_IMAGE=" + tag, "-e", "SAIDOK_IMAGE_ID=" + image_id,
+            "-e", "SAIDOK_BASE_DIGEST=" + base_digest(env),
+            "-e", "SAIDOK_RUNNER=" + os.environ.get("SAIDOK_RUNNER", "local"),
+            "-e", "SAIDOK_BREAKER_VERSION=" + breaker_version(),
+            tag, "python3", "-I", "/breaker/run_case.py", "--out", "/out"]
+    if all_cases:
+        argv.append("--all")
+    if repeats:
+        argv += ["--repeats", str(repeats)]
+    argv += ids
+    rc = docker(*argv).returncode
+    dest = os.path.join(ROOT, "data", "raw", env)
+    os.makedirs(dest, exist_ok=True)
+    for name in sorted(os.listdir(outdir)):
+        if name.endswith(".json"):
+            shutil.copyfile(os.path.join(outdir, name), os.path.join(dest, name))
+            if not all_cases and len(ids) <= 3:
+                show(os.path.join(dest, name))
+    shutil.rmtree(outdir)
+    return rc
+
+
+def show(path):
+    rec = json.load(open(path))
+    print("\n== %s  (%s)" % (rec["case"], rec.get("environment", {}).get("os")))
+    print("command:  %s" % rec.get("command"))
+    print("fault:    %s" % rec.get("fault", {}).get("description"))
+    print("status:   %s %s" % (rec.get("status"), "; ".join(rec.get("problems", []))[:500]))
+    for r in rec.get("fault_runs", [])[:1]:
+        print("first fault run: exit %s, verdict %s" % (r["exit_code"], r["verdict"]))
+        print("  checker: %s" % r["checker"]["detail"])
+        print("  proof:   %s" % (r["fault_evidence"][:2]))
+        print("  stderr:  %r" % r["stderr"][:300])
+    print("verdicts: %s" % rec.get("verdict_counts"))
+    for c in rec.get("cures", []):
+        print("cure %r: caught %d of %d, false alarms %d of %d" % (
+            c["label"], c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"]))
+    print("raw record: %s" % os.path.relpath(path, ROOT))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("action", choices=["list", "run", "all"])
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--env", default="ubuntu", choices=sorted(IMAGES))
+    ap.add_argument("--repeats", type=int)
+    ap.add_argument("--build-arg", action="append", default=[])
+    a = ap.parse_args()
+    if a.action == "list":
+        sys.path.insert(0, os.path.join(ROOT, "breaker"))
+        from cases import CASES
+        for c in CASES:
+            print(c.id)
+        return 0
+    if a.action == "run" and not a.ids:
+        ap.error("give at least one case id (see ./break list)")
+    return run(a.env, a.ids, a.action == "all", a.repeats, a.build_arg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

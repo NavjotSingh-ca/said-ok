@@ -1,0 +1,182 @@
+"""Run cases inside the test container and write one raw record per case.
+
+Usage (inside the container; the host script `break` does this for you):
+    python3 -I /breaker/run_case.py --out /out CASE_ID [CASE_ID ...]
+    python3 -I /breaker/run_case.py --out /out --all
+"""
+
+import argparse
+import json
+import os
+import secrets
+import sys
+import tempfile
+import time
+import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import core  # noqa: E402
+from cases import BY_ID, CASES  # noqa: E402
+from server import LocalServer  # noqa: E402
+
+WORKROOT = os.path.expanduser("~/work")
+
+
+class Ctx:
+    def __init__(self, case, server):
+        self.dir = tempfile.mkdtemp(prefix="run-", dir=WORKROOT)
+        self.token = secrets.token_hex(6)
+        self.server = server
+        self.plans = []
+        self.vars = {"out": case.out, "url": ""}
+        self.notes = {}
+        self.inject = None
+        self.fault_on = False
+        self.expected = None
+
+    def path(self, var):
+        p = self.vars[var]
+        return p if os.path.isabs(p) else os.path.join(self.dir, p)
+
+    def render(self, template):
+        out = template
+        for k, v in self.vars.items():
+            out = out.replace("{" + k + "}", v)
+        return out
+
+
+def one_run(case, server, faulty, command_template=None, keep_trace=False, damage_check=False):
+    ctx = Ctx(case, server)
+    try:
+        case.setup(ctx)
+        if faulty:
+            case.fault.apply(ctx)
+        command = ctx.render(command_template or case.command)
+        run = core.run_traced(command, ctx.dir, inject=ctx.inject, time_limit=case.time_limit)
+        done, detail = case.checker(ctx, run)
+        result = {k: v for k, v in run.items() if not k.startswith("_")}
+        result["exit_agrees"] = run["strace_exit"] == run["exit_code"]
+        result["printed_message"] = core.printed_message(run)
+        result["checker"] = {"done": done, "detail": detail}
+        if faulty:
+            proven, evidence = case.fault.proof(ctx, run)
+        else:
+            proven, evidence = None, []
+        result["fault_proven"] = proven
+        result["fault_evidence"] = evidence
+        if faulty:
+            result["verdict"] = core.decide(run["timed_out"], proven, result["exit_agrees"],
+                                            done, run["exit_code"], result["printed_message"])
+        if keep_trace:
+            result["strace_gz_b64"] = core.pack_trace(run["_trace_raw"])
+        if damage_check:
+            # METHOD.md rule 2: damage the good result, the checker must say no.
+            case.checker.damage(ctx)
+            d_done, d_detail = case.checker(ctx, run)
+            result["checker_selftest"] = {"done_after_damage": d_done, "detail": d_detail,
+                                          "ok": d_done is False}
+        if ctx.notes:
+            result["notes"] = ctx.notes
+        return result
+    finally:
+        case.fault.cleanup(ctx)
+        core.remove_run_dir(ctx.dir, WORKROOT)
+
+
+def run_case(case, server, repeats=None):
+    n = repeats or case.repeats
+    record = {
+        "case": case.id, "tool": case.tool, "family": case.family,
+        "command": case.command, "promise": case.promise, "promise_url": case.promise_url,
+        "fault": case.fault.describe(), "repeats": n, "time_limit_s": case.time_limit,
+        "version": core.sh(case.version), "notes": case.notes,
+        "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "status": "ok", "problems": [],
+    }
+    # Rule 1: good runs first. Rule 2: the checker can say no, after every good run.
+    good = [one_run(case, server, False, damage_check=True) for _ in range(n)]
+    record["good_runs"] = good
+    for i, g in enumerate(good):
+        if g["timed_out"] or g["exit_code"] != 0 or g["checker"]["done"] is not True or not g["exit_agrees"]:
+            record["problems"].append("good run %d failed: exit %s, checker %s" % (i, g["exit_code"], g["checker"]))
+        if not g["checker_selftest"]["ok"]:
+            record["problems"].append("good run %d: checker did not notice the damaged result" % i)
+    if record["problems"]:
+        record["status"] = "broken test"
+        return record
+    # The fault runs. Keep the strace log of each one (rule 10).
+    faulty = [one_run(case, server, True, keep_trace=True) for _ in range(n)]
+    record["fault_runs"] = faulty
+    counts = {}
+    for r in faulty:
+        counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
+    record["verdict_counts"] = counts
+    # Cures: under the fault (must be caught) and in good runs (must stay quiet).
+    lied = any(r["verdict"] in ("Silent lie", "Quiet lie") for r in faulty)
+    record["cures"] = []
+    if lied:
+        for cure in case.cures:
+            under = [one_run(case, server, True, command_template=cure.command) for _ in range(n)]
+            calm = [one_run(case, server, False, command_template=cure.command) for _ in range(n)]
+            proven = [r for r in under if r["fault_proven"]]
+            caught = [r for r in proven if r["exit_code"] != 0]
+            false_alarms = [r for r in calm if r["exit_code"] != 0 or r["checker"]["done"] is not True]
+            record["cures"].append({
+                "label": cure.label, "kind": cure.kind, "command": cure.command,
+                "caught": len(caught), "under_fault": len(proven),
+                "not_a_test": len(under) - len(proven),
+                "false_alarms": len(false_alarms), "good_runs": len(calm),
+                "works": len(proven) == n and len(caught) == n and not false_alarms,
+                "examples": {"under_fault": under[0], "good": calm[0]},
+            })
+    record["finished"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    return record
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--repeats", type=int)
+    ap.add_argument("--list", action="store_true")
+    args = ap.parse_args()
+    if args.list:
+        for c in CASES:
+            print(c.id)
+        return 0
+    if os.getuid() == 0:
+        print("refusing to run as root (METHOD.md rule 8)", file=sys.stderr)
+        return 2
+    os.makedirs(WORKROOT, exist_ok=True)
+    selected = CASES if args.all else [BY_ID[i] for i in args.ids]
+    env = core.environment()
+    recorder = core.recorder_selftest(WORKROOT)
+    server = LocalServer()
+    failures = 0
+    for case in selected:
+        print("running %s ..." % case.id, file=sys.stderr, flush=True)
+        try:
+            rec = run_case(case, server, args.repeats)
+        except Exception:
+            rec = {"case": case.id, "status": "error", "problems": [traceback.format_exc()]}
+            failures += 1
+        rec["environment"] = env
+        rec["recorder_selftest"] = recorder
+        path = os.path.join(args.out, case.id + ".json")
+        with open(path + ".tmp", "w") as f:
+            json.dump(rec, f, indent=1, sort_keys=True)
+        os.replace(path + ".tmp", path)
+        summary = rec.get("verdict_counts") or rec.get("status")
+        print("  %s: %s" % (case.id, summary), file=sys.stderr, flush=True)
+        for cure in rec.get("cures", []):
+            print("    cure %r: caught %d of %d, false alarms %d of %d" % (
+                cure["label"], cure["caught"], cure["under_fault"], cure["false_alarms"], cure["good_runs"]),
+                file=sys.stderr, flush=True)
+    server.stop()
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

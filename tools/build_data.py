@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Build data/commands.json and data/commands.csv from the raw records.
+
+Every number in the README and on the site comes from the files this script
+writes. Nothing is typed by hand.
+
+    python3 tools/build_data.py
+"""
+
+import csv
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RAW = os.path.join(ROOT, "data", "raw")
+NOTES = os.path.join(ROOT, "data", "notes.json")
+
+SEVERITY = ["Silent lie", "Quiet lie", "Hung", "False alarm", "Honest", "Survived"]
+LIES = ("Silent lie", "Quiet lie")
+
+
+def headline(counts):
+    for v in SEVERITY:
+        if counts.get(v):
+            return v
+    return "Not a test"
+
+
+def first(lst, pred):
+    for x in lst:
+        if pred(x):
+            return x
+    return None
+
+
+def entry(env, rec, notes):
+    counts = rec.get("verdict_counts", {})
+    valid = sum(n for v, n in counts.items() if v != "Not a test")
+    lies = sum(counts.get(v, 0) for v in LIES)
+    result = headline(counts) if rec.get("status") == "ok" else "Broken test"
+    e = rec.get("environment", {})
+    runs = rec.get("fault_runs", [])
+    ex = first(runs, lambda r: r.get("verdict") == result) or (runs[0] if runs else None)
+    note = notes.get(rec["case"], {})
+    out = {
+        "id": rec["case"],
+        "env": env,
+        "tool": rec.get("tool"),
+        "family": rec.get("family"),
+        "command": rec.get("command"),
+        "promise": rec.get("promise"),
+        "promise_url": rec.get("promise_url"),
+        "fault": rec.get("fault", {}).get("id"),
+        "fault_description": rec.get("fault", {}).get("description"),
+        "status": rec.get("status"),
+        "result": result,
+        "lies": lies,
+        "runs": valid,
+        "not_a_test": counts.get("Not a test", 0),
+        "counts": counts,
+        "good_runs_passed": len(rec.get("good_runs", [])),
+        "checker_selftests_passed": sum(1 for g in rec.get("good_runs", []) if g.get("checker_selftest", {}).get("ok")),
+        "documented": note.get("documented") if lies else None,
+        "documented_where": note.get("where") if lies else None,
+        "what_happened": note.get("what_happened"),
+        "cures": [{k: c[k] for k in ("label", "kind", "command", "caught", "under_fault",
+                                      "false_alarms", "good_runs", "works")}
+                  for c in rec.get("cures", [])],
+        "versions": {
+            "tool": rec.get("version"),
+            "os": e.get("os"), "os_id": e.get("os_id"), "kernel": e.get("kernel"),
+            "arch": e.get("arch"), "bash": e.get("bash"), "strace": e.get("strace"),
+            "image": e.get("image"), "image_id": e.get("image_id"),
+            "base_image": e.get("base_digest"), "uid": e.get("uid"), "locale": e.get("locale"),
+            "runner": e.get("runner"),
+        },
+        "example": None if not ex else {
+            "exit_code": ex["exit_code"], "verdict": ex.get("verdict"),
+            "stderr": ex["stderr"][:400], "checker": ex["checker"]["detail"],
+            "proof": (ex.get("fault_evidence") or [""])[0][:300],
+        },
+        "repeat": "./break run %s --env %s" % (rec["case"], env),
+        "raw": "data/raw/%s/%s.json" % (env, rec["case"]),
+        "tested": rec.get("finished") or rec.get("started"),
+    }
+    return out
+
+
+def build():
+    notes = json.load(open(NOTES)) if os.path.exists(NOTES) else {}
+    entries = []
+    for env in sorted(os.listdir(RAW)) if os.path.isdir(RAW) else []:
+        d = os.path.join(RAW, env)
+        for name in sorted(os.listdir(d)):
+            if name.endswith(".json"):
+                rec = json.load(open(os.path.join(d, name)))
+                entries.append(entry(env, rec, notes))
+    order = {v: i for i, v in enumerate(SEVERITY + ["Not a test", "Broken test"])}
+    entries.sort(key=lambda x: (order.get(x["result"], 99), -x["lies"], x["id"], x["env"]))
+    summary = {
+        "cases": len(entries),
+        "commands": len({(x["tool"], x["command"]) for x in entries}),
+        "tools": len({x["tool"] for x in entries}),
+        "faults": len({x["fault"] for x in entries}),
+        "systems": sorted({x["versions"]["os"] for x in entries}),
+        "runs": sum(x["runs"] for x in entries),
+        "lying_cases": sum(1 for x in entries if x["result"] in LIES),
+        "honest_cases": sum(1 for x in entries if x["result"] == "Honest"),
+        "lying_commands": len({(x["tool"], x["command"]) for x in entries if x["result"] in LIES}),
+        "cures_tested": sum(len(x["cures"]) for x in entries),
+        "cures_working": sum(1 for x in entries for c in x["cures"] if c["works"]),
+    }
+    doc = {"about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
+           "schema": "data/schema.json", "summary": summary, "entries": entries}
+    with open(os.path.join(ROOT, "data", "commands.json"), "w") as f:
+        json.dump(doc, f, indent=1, sort_keys=False)
+        f.write("\n")
+    cols = ["id", "env", "tool", "family", "command", "fault", "result", "lies", "runs",
+            "not_a_test", "documented", "cure", "cure_caught", "cure_false_alarms",
+            "tool_version", "os", "repeat", "raw"]
+    with open(os.path.join(ROOT, "data", "commands.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for x in entries:
+            c = next((c for c in x["cures"] if c["works"]), x["cures"][0] if x["cures"] else None)
+            w.writerow([x["id"], x["env"], x["tool"], x["family"], x["command"], x["fault"],
+                        x["result"], x["lies"], x["runs"], x["not_a_test"], x["documented"] or "",
+                        c["command"] if c else "",
+                        "%d of %d" % (c["caught"], c["under_fault"]) if c else "",
+                        "%d of %d" % (c["false_alarms"], c["good_runs"]) if c else "",
+                        x["versions"]["tool"], x["versions"]["os"], x["repeat"], x["raw"]])
+    return doc
+
+
+if __name__ == "__main__":
+    doc = build()
+    json.dump(doc["summary"], sys.stdout, indent=1)
+    print()

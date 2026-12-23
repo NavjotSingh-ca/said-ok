@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Said OK results",
+  "description": "One entry per command, fault and system. Built by tools/build_data.py from data/raw. Words are defined in METHOD.md.",
+  "type": "object",
+  "required": ["about", "summary", "entries"],
+  "properties": {
+    "about": {"type": "string"},
+    "schema": {"type": "string"},
+    "summary": {
+      "type": "object",
+      "required": ["cases", "commands", "tools", "faults", "systems", "runs", "lying_cases", "honest_cases", "lying_commands", "cures_tested", "cures_working"],
+      "properties": {
+        "cases": {"type": "integer"},
+        "commands": {"type": "integer"},
+        "tools": {"type": "integer"},
+        "faults": {"type": "integer"},
+        "systems": {"type": "array", "items": {"type": "string"}},
+        "runs": {"type": "integer"},
+        "lying_cases": {"type": "integer"},
+        "honest_cases": {"type": "integer"},
+        "lying_commands": {"type": "integer"},
+        "cures_tested": {"type": "integer"},
+        "cures_working": {"type": "integer"}
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "env", "tool", "family", "command", "promise", "promise_url", "fault", "fault_description", "status", "result", "lies", "runs", "not_a_test", "counts", "cures", "versions", "repeat", "raw", "tested"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*--[a-z0-9-]+$"},
+          "env": {"type": "string", "enum": ["ubuntu", "debian", "alpine", "macos"]},
+          "tool": {"type": "string"},
+          "family": {"type": "string"},
+          "command": {"type": "string"},
+          "promise": {"type": "string"},
+          "promise_url": {"type": "string", "pattern": "^https://"},
+          "fault": {"type": "string"},
+          "fault_description": {"type": "string"},
+          "status": {"type": "string", "enum": ["ok", "broken test", "error"]},
+          "result": {"type": "string", "enum": ["Silent lie", "Quiet lie", "Hung", "False alarm", "Honest", "Survived", "Not a test", "Broken test"]},
+          "lies": {"type": "integer", "minimum": 0},
+          "runs": {"type": "integer", "minimum": 0},
+          "not_a_test": {"type": "integer", "minimum": 0},
+          "counts": {"type": "object"},
+          "documented": {"type": ["string", "null"], "enum": ["documented", "not documented", null]},
+          "documented_where": {"type": ["string", "null"]},
+          "what_happened": {"type": ["string", "null"]},
+          "cures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "kind", "command", "caught", "under_fault", "false_alarms", "good_runs", "works"],
+              "properties": {
+                "label": {"type": "string"},
+                "kind": {"type": "string", "enum": ["safer form", "check"]},
+                "command": {"type": "string"},
+                "caught": {"type": "integer"},
+                "under_fault": {"type": "integer"},
+                "false_alarms": {"type": "integer"},
+                "good_runs": {"type": "integer"},
+                "works": {"type": "boolean"}
+              }
+            }
+          },
+          "versions": {"type": "object", "required": ["tool", "os", "image", "uid"]},
+          "repeat": {"type": "string", "pattern": "^\\./break run "},
+          "raw": {"type": "string", "pattern": "^data/raw/"},
+          "tested": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
