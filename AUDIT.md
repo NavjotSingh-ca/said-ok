@@ -66,7 +66,9 @@ The plan says: if a security tool says "verified" when it was not, do not publis
 Every published lie now has a check that we tested both ways, except for two commands:
 
 - `tsc --outDir dist` on a full disk: `node --check` on the output did not help (0 of 5), because the cut file was still valid JavaScript, only shorter. A fix needs a change to the program, not to the command line.
-- `make` with a pipe in its recipe, on macOS: running the recipe with pipefail did not catch it there (0 of 5); on Linux it does.
+- `kubectl apply` when the program in the container dies at once: `kubectl rollout status` right after it also ended with 0 (0 of 5), because the container counted as running for a moment before it died.
+
+(`make` with a pipe on macOS now has one: GNU make 3.81 there has no `.SHELLFLAGS`, but `make SHELL='/bin/bash -o pipefail'` caught it 5 of 5.)
 
 Some checks only work with something the command itself cannot know. A download cut short, when the server never said how long the file was, is caught only by comparing with the publisher's SHA-256 checksum (30 of 30), so it works only where the publisher gives one. A sign-in page saved in place of the file is caught by looking at the file's first bytes for a web page, which assumes the file you wanted is not a web page itself.
 

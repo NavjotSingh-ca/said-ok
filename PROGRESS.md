@@ -23,11 +23,20 @@ This file is the memory of the project. If everything else is lost, this file an
 - macOS full-disk cases are "not applicable": HFS+, FAT and APFS RAM disks were tried, and none gave a full disk that could be made and proven (METHOD.md). The FAT results are held back, not published.
 - GitHub Pages is on (2026-12-23). Another Claude added the "Works well with" section and marketplace entries for the owner's other projects (commits bb8cf1f and a394d82). Pull before you go on.
 
-## Next
+## Next (not done; the owner asked to stop here on 2026-12-23)
 
-- Families from the plan still not tested, each with its reason in README.md: kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign. The packaging ones need a local copy of their registry, like the apt and npm mirrors we already have.
-- pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
-- The GitHub release v0.1.0 is out (the owner published it on 2026-12-23). npm and the MCP registry are still the owner's steps (release/RELEASE.md).
+- apk update (Alpine): the cases are written (breaker/cases_twelve.py, a signed mirror of our own), but on GitHub the good runs failed (apk kept an older list), so the test is broken and nothing is published. Find out why before trusting it.
+- scp on Alpine: the image has the SSH server but not the client, so the scp cases are "not applicable" there. Add openssh-client.
+- Not tested at all, each with its reason in README.md: terraform, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign.
+- tsc on a full disk and kubectl apply still have no tested check.
+- pnpm on a cut download is not tested on Ubuntu (each run hangs about 5 minutes); on Debian and Alpine it hangs.
+- npm and the MCP registry: the owner's steps in release/RELEASE.md.
+
+## Done in the fourth round (2026-12-23)
+
+- scp to a full disk on our own SSH server, with the SFTP protocol and the old one: honest on Ubuntu and Debian.
+- make with a pipe on macOS (GNU make 3.81): `make SHELL='/bin/bash -o pipefail'` catches it, 5 of 5.
+- kubectl apply with a program that dies at once, on a kind cluster on a GitHub machine: ends with 0, and kubectl rollout status right after it also ended with 0 (0 of 5 caught), so there is no tested check yet.
 
 ## Done in the third round (2026-12-23, after "Keep working")
 

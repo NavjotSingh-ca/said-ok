@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->92<!--/--> of <!--n:commands-->322<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->322<!--/--> commands use <!--n:tools-->186<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS, macOS 26.7.3<!--/-->, in <!--n:runs-->8,960<!--/--> runs with a fault. On macOS only server errors, cut downloads and failing steps are tested so far, because macOS has no strace to prove the other faults.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->93<!--/--> of <!--n:commands-->324<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->324<!--/--> commands use <!--n:tools-->188<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS, macOS 26.7.3<!--/-->, in <!--n:runs-->8,985<!--/--> runs with a fault. On macOS only server errors, cut downloads and failing steps are tested so far, because macOS has no strace to prove the other faults.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 
@@ -151,6 +151,7 @@ This is an early version. More commands, more faults and more systems are coming
 | `redis-cli < commands.txt` | One command in the middle of the list is wrong (a SET with no value) | One command failed. The error is among the replies, and redis-cli ends with 0. | Alpine 5 of 5; Debian 5 of 5; Ubuntu 5 of 5 | `keep the replies and look for ERR`: caught 5 of 5, false alarms 0 of 5 |
 | `docker compose up -d` | The program in the container ends at once with exit code 3 | Starts the services and ends with 0, even when the program dies at once. Use --wait. | Ubuntu on a GitHub machine 5 of 5 | `add --wait`: caught 5 of 5, false alarms 0 of 5 |
 | `docker run -d alpine:3.21 myprogram` | The program in the container ends at once with exit code 3 | Starts the container and ends with 0, even when its program dies at once. | Ubuntu on a GitHub machine 5 of 5 | `wait a moment, then ask docker whether it is still running`: caught 5 of 5, false alarms 0 of 5 |
+| `kubectl apply -f app.yaml` | The program in the container ends at once with exit code 3 | Creates the deployment and ends with 0, even when its program dies at once. kubectl rollout status did not catch it either. | Ubuntu on a GitHub machine 5 of 5 | no short check found yet |
 | `sudo systemctl start myservice` | The service's program ends at once with exit code 3 | Starts the service and ends with 0, even when its program dies at once. | Ubuntu on a GitHub machine 5 of 5 | `wait a moment, then ask systemctl whether it is active`: caught 5 of 5, false alarms 0 of 5 |
 | `cargo test -q parse` | The tests were renamed in the code (parse_... to check_...), so the filter matches none | 0 tests ran. Reports ok, ends with 0. | Alpine 5 of 5; Debian 5 of 5; Ubuntu 5 of 5 | `check that at least one test passed`: caught 5 of 5, false alarms 0 of 5 |
 | `go test ./...` | The test file is named math_tests.go; go test only reads files ending in _test.go | 0 tests ran. Prints [no test files], ends with 0. | Alpine 5 of 5; Debian 5 of 5; Ubuntu 5 of 5 | `check that at least one test passed`: caught 5 of 5, false alarms 0 of 5 |
@@ -165,7 +166,7 @@ This is an early version. More commands, more faults and more systems are coming
 | `nginx -s reload` | The new configuration listens on a second port, which another program already uses | The new configuration did not load, but nginx -s reload ends with 0, and nginx -t does not catch it. | Alpine 5 of 5; Debian 5 of 5; Ubuntu 5 of 5 | `wait a moment, then look for [emerg] in the error log`: caught 5 of 5, false alarms 0 of 5 |
 <!--/table-->
 
-"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->196<!--/--> of these <!--n:lying_cases-->372<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
+"Said 0" counts the runs where the command ended with 0 although the checker found the job not done. <!--n:documented-->196<!--/--> of these <!--n:lying_cases-->373<!--/--> results are documented behaviour: the manual says it, and there is an option or a safer way to write the command. They are in this list because they still trap people and AI agents who trust the 0. Each command's record says where the manual says it.
 
 A check "works" only if we tested it both ways: it caught the problem in every faulty run, and it stayed quiet in every good run.
 
@@ -200,6 +201,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `curl -sSL URL \| sh` | Our local server answers 429 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `wget -q -O file.txt URL` | Our local server answers 429 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `wget -qO- URL \| tar -xzf -` | Our local server answers 429 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `sudo apk update` | Our local server answers 500 with a short HTML error page | Alpine: broken test in 0 of 0 runs |
 | `npm ci` | Our local server answers 500 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; macOS: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `npm install saidokpkg` | Our local server answers 500 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; macOS: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `pip download -d dl saidokpkg` | Our local server answers 500 with a short HTML error page | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; macOS: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -235,6 +237,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `aria2c -q -o file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
 | `curl -s -o file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
 | `wget -q -O file.txt URL` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
+| `sudo apk update` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: broken test in 0 of 0 runs |
 | `npm ci` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
 | `npm install saidokpkg` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
 | `pip download -d dl saidokpkg` | Our local server states the full length, sends half of the file, then closes the connection | Alpine: honest in 30 of 30 runs; Debian: honest in 30 of 30 runs; macOS: honest in 30 of 30 runs; Ubuntu: honest in 30 of 30 runs |
@@ -434,8 +437,8 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `wc -c < data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs |
 | `wc -l < data.txt > out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs (said 0 on another system, see above) |
 | `wc -w < data.txt > out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs (said 0 on another system, see above) |
-| `scp -O data.txt server:out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
-| `scp data.txt server:out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `scp -O data.txt server:out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `scp data.txt server:out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `qpdf in.pdf out.pdf` | The output goes to a small disk that is already full | Alpine: honest in 5 of 5 runs (said 0 on another system, see above) |
 | `7z x -bd -y -odest pkg.zip` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `bzcat data.txt.bz2 > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -587,8 +590,8 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `git clone -q repo dest/clone` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `git pull origin main   (the local repository is on a disk that is nearly full)` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `git push origin main   (the remote repository is on a disk that is nearly full)` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
-| `scp -O data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
-| `scp data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `scp -O data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `scp data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `./app > out.txt   (an Ada program that prints with Put_Line)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `mono app.exe > out.txt   (a C# program that prints with Console.WriteLine)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `deno app.js > out.txt   (app.js prints with console.log)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -654,6 +657,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `vitest run` | The test file is named math.check.mjs, which vitest does not look for | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `mysql mydb < schema.sql` | One INSERT in the middle of the SQL file breaks a rule: a second row with the same id | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `sqlite3 app.db < schema.sql` | One INSERT in the middle of the SQL file breaks a rule: a second row with the same id | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `sudo apk update` | The mirror does not answer: nothing listens on its address | Alpine: broken test in 0 of 0 runs |
 <!--/table-->
 
 ## One call at a time: the sweep
@@ -763,8 +767,8 @@ git clone https://github.com/NavjotSingh-ca/said-ok && cd said-ok
 
 - A result is true for the exact versions in its record. Another version, another system, or other options can give another answer.
 - Ubuntu 24.04, Debian 12 and Alpine 3.21 (where most tools are BusyBox) are tested; macOS only for server errors, cut downloads and failing steps. Windows is not tested. The same command can give another answer on another system, and often does.
-- Docker, Docker Compose and systemctl are tested only on a fresh GitHub machine (Ubuntu 24.04, no container around them), because our throwaway containers have no Docker daemon and no systemd; systemctl runs there with sudo. Only one fault was tried there: the program dies at once, or a build step fails.
-- Not tested yet: kubectl and terraform (they need a cluster or a cloud that our throwaway containers do not have), scp (it needs an SSH server run as root), apk and dnf (they need their own package mirror, which we have not built), poetry, gem, composer, Maven and Gradle (each needs a local copy of its package registry, not built yet), mongosh (no MongoDB server in the images), and DuckDB and cosign (no package in the three systems; they would have to come from release downloads, not added yet). Deno is not on Alpine, because it has no build for Alpine's C library.
+- Docker, Docker Compose, systemctl and kubectl are tested only on a fresh GitHub machine (Ubuntu 24.04, no container around them), because our throwaway containers have no Docker daemon, no systemd and no cluster; systemctl runs there with sudo, and kubectl talks to a small kind cluster made on that machine. Only one fault was tried there: the program dies at once, or a build step fails.
+- Not tested yet: terraform (it needs a cloud or a provider setup we have not built), apk (our test of it broke), dnf (it needs its own package mirror, which we have not built), poetry, gem, composer, Maven and Gradle (each needs a local copy of its package registry, not built yet), mongosh (no MongoDB server in the images), and DuckDB and cosign (not in the images yet). scp is not tested on Alpine, and Deno is not on Alpine, because it has no build for Alpine's C library.
 - Only the faults listed in [METHOD.md](METHOD.md) were tried. "Honest" means honest under those faults, not under every fault.
 - "Lie" is a short word for "said 0 when the job was not done". It does not say the makers did anything wrong.
 

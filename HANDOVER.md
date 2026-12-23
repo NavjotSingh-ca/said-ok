@@ -22,7 +22,7 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 ## What is weak
 
 - macOS: only server errors, cut downloads and failing steps; we found no way to make and prove a full disk there (see METHOD.md).
-- Docker, LibreOffice and Tesseract are new and tested on fewer systems than the rest.
+- Docker, systemctl, kubectl, nginx, Bun, scp, LibreOffice and Tesseract are new and tested on fewer systems than the rest. The apk test is broken and unpublished. Work stopped on 2026-12-23 at the owner's word; PROGRESS.md "Next" lists what is left.
 - The sweep shows that some "honest" results lie under other faults (AUDIT.md section 13).
 - No person has reviewed the work yet; the second check was another Claude.
 

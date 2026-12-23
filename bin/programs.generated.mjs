@@ -9,6 +9,11 @@ export const PROGRAMS = {
   "rscript-cat--dev-full",
   "rscript-cat--disk-full-middle"
  ],
+ "apk": [
+  "apk-update--http-500",
+  "apk-update--http-cut",
+  "apk-update--mirror-down"
+ ],
  "apt-get": [
   "apt-get-update--http-404",
   "apt-get-update--http-500",
@@ -288,6 +293,9 @@ export const PROGRAMS = {
   "jq-c--disk-full-middle",
   "jq-r--dev-full",
   "jq-r--disk-full-middle"
+ ],
+ "kubectl": [
+  "kubectl-apply--program-dies"
  ],
  "ln": [
   "ln-s--read-only-dir"
