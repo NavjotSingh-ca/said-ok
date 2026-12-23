@@ -1,0 +1,492 @@
+{
+ "case": "sqlite3-dump--disk-full-middle",
+ "command": "sqlite3 app.db .dump > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "sqlite3 app.db .dump | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the dump holds all 1500 + 500 rows",
+      "done": true
+     },
+     "command": "sqlite3 app.db .dump | cat > dump.sql",
+     "duration_s": 0.022,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the dump does not load: OperationalError",
+      "done": false
+     },
+     "command": "sqlite3 app.db .dump | cat > /small/e8b96deaa1ce/dump.sql",
+     "duration_s": 0.018,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 8192, after: 0",
+      "1899  write(1</small/e8b96deaa1ce/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 8192
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:ecf52b4a0a5dc7346725d380505c2b1167614ae995e0c0eb544d4a377d07bec0",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "the dump does not load: OperationalError",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > /small/c310fefd9c74/dump.sql",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1873  write(1</small/c310fefd9c74/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1873  write(1</small/c310fefd9c74/dump.sql>, \"INSERT INTO items VALUES(296,'item 296');\\nINSERT INTO items VALU\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1873  write(1</small/c310fefd9c74/dump.sql>, \"393,'item 393');\\nINSERT INTO items VALUES(394,'item 394');\\nINSER\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump does not load: OperationalError",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > /small/13a0a90242e6/dump.sql",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1878  write(1</small/13a0a90242e6/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1878  write(1</small/13a0a90242e6/dump.sql>, \"INSERT INTO items VALUES(296,'item 296');\\nINSERT INTO items VALU\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1878  write(1</small/13a0a90242e6/dump.sql>, \"393,'item 393');\\nINSERT INTO items VALUES(394,'item 394');\\nINSER\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump does not load: OperationalError",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > /small/c0e1a05594e0/dump.sql",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1883  write(1</small/c0e1a05594e0/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1883  write(1</small/c0e1a05594e0/dump.sql>, \"INSERT INTO items VALUES(296,'item 296');\\nINSERT INTO items VALU\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1883  write(1</small/c0e1a05594e0/dump.sql>, \"393,'item 393');\\nINSERT INTO items VALUES(394,'item 394');\\nINSER\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump does not load: OperationalError",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > /small/a70153a083e3/dump.sql",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1888  write(1</small/a70153a083e3/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1888  write(1</small/a70153a083e3/dump.sql>, \"INSERT INTO items VALUES(296,'item 296');\\nINSERT INTO items VALU\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1888  write(1</small/a70153a083e3/dump.sql>, \"393,'item 393');\\nINSERT INTO items VALUES(394,'item 394');\\nINSER\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump does not load: OperationalError",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > /small/75119dc88efe/dump.sql",
+   "duration_s": 0.048,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1893  write(1</small/75119dc88efe/dump.sql>, \"VALUES(198,'item 198');\\nINSERT INTO items VALUES(199,'item 199')\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1893  write(1</small/75119dc88efe/dump.sql>, \"INSERT INTO items VALUES(296,'item 296');\\nINSERT INTO items VALU\"..., 4096) = -1 ENOSPC (No space left on device)",
+    "1893  write(1</small/75119dc88efe/dump.sql>, \"393,'item 393');\\nINSERT INTO items VALUES(394,'item 394');\\nINSER\"..., 4096) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T06:06:17Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "dump.sql",
+ "problems": [],
+ "programs": "sqlite3 -> /usr/bin/sqlite3",
+ "promise": "sqlite3 DB .dump writes the database as SQL text.",
+ "promise_url": "https://sqlite.org/cli.html#converting_an_entire_database_to_a_text_file",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:05:46Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "sqlite3",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "3.40.1 2022-12-28 14:03:47 df5c253c0b3dd24916e4ec7cf77d3db5294cc9fd45ae7b9c5e82ad8197f3alt1"
+}
