@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
     def _serve(self, head):
         plan = self.server.plans.get(self.path)
         if plan is None:
-            self.send_response(410)
+            self.send_response(404)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -104,8 +104,8 @@ class QuietServer(ThreadingHTTPServer):
 
 
 class LocalServer:
-    def __init__(self):
-        self.httpd = QuietServer(("127.0.0.1", 0), Handler)
+    def __init__(self, port=0):
+        self.httpd = QuietServer(("127.0.0.1", port), Handler)
         self.httpd.daemon_threads = True
         self.httpd.plans = {}
         self.port = self.httpd.server_address[1]
@@ -119,3 +119,4 @@ class LocalServer:
 
     def stop(self):
         self.httpd.shutdown()
+        self.httpd.server_close()

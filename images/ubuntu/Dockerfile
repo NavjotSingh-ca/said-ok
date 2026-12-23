@@ -25,5 +25,9 @@ RUN if [ -n "$BUILD_PROXY" ]; then npm config set -g proxy "$BUILD_PROXY" && npm
 RUN userdel -r ubuntu 2>/dev/null; useradd -m -u 1000 runner \
     && printf 'runner ALL=(root) NOPASSWD: /usr/bin/apt-get\n' > /etc/sudoers.d/runner-apt \
     && chmod 0440 /etc/sudoers.d/runner-apt
+# apt's only source is the test mirror on 127.0.0.1:18080 that the tests start themselves.
+RUN rm -f /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list \
+    && rm -f /etc/apt/apt.conf.d/docker-gzip-indexes \
+    && printf 'deb [trusted=yes] http://127.0.0.1:18080/repo ./\n' > /etc/apt/sources.list.d/saidok.list
 USER runner
 WORKDIR /home/runner

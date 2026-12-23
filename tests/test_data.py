@@ -84,7 +84,8 @@ class Data(unittest.TestCase):
                 self.assertTrue(r["fault_proven"], e["id"])
                 self.assertTrue(r["fault_evidence"], e["id"])
                 self.assertTrue(r["exit_agrees"], e["id"])
-                self.assertIn("strace_gz_b64", r, e["id"])
+                if r.get("traced", True):
+                    self.assertIn("strace_gz_b64", r, e["id"])
             self.assertTrue(all(x["ok"] for x in raw["recorder_selftest"]), e["id"])
             self.assertNotEqual(raw["environment"]["uid"], 0, e["id"])
             self.assertTrue(e["documented"] in ("documented", "not documented"),

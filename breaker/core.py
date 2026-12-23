@@ -115,6 +115,45 @@ def join_resumed(trace):
     return "\n".join(out)
 
 
+def run_untraced(command, cwd, env=None, time_limit=TIME_LIMIT, shell="bash"):
+    """For commands that cannot run under strace (sudo: a traced program loses its setuid rights).
+
+    The exit code is still read two ways: from the process, and by a separate
+    shell that starts the command and writes down the status it saw.
+    """
+    side = cwd.rstrip("/") + ".exit"
+    wrapper = '%s -c "$1"; s=$?; echo $s > "$2"; exit $s' % shell
+    full_env = dict(os.environ)
+    full_env.update(env or {})
+    started = time.time()
+    proc = subprocess.Popen(["sh", "-c", wrapper, "wrapper", command, side], cwd=cwd, env=full_env,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            start_new_session=True)
+    timed_out = False
+    try:
+        out, err = proc.communicate(timeout=time_limit)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        os.killpg(proc.pid, signal.SIGKILL)
+        out, err = proc.communicate()
+    seen = None
+    if os.path.exists(side):
+        try:
+            seen = int(open(side).read().strip())
+        except ValueError:
+            seen = None
+        os.unlink(side)
+    rc = proc.returncode
+    exit_code = 128 - rc if rc < 0 else rc
+    return {
+        "command": command, "shell": shell, "inject": None, "traced": False,
+        "exit_code": exit_code, "signal": signal.Signals(-rc).name if rc < 0 else None,
+        "strace_exit": seen, "timed_out": timed_out, "duration_s": round(time.time() - started, 3),
+        "stdout": out[:KEEP_OUTPUT].decode("utf-8", "replace"), "stderr": err[:KEEP_OUTPUT].decode("utf-8", "replace"),
+        "stdout_bytes": len(out), "stderr_bytes": len(err), "_trace": "", "_trace_raw": "",
+    }
+
+
 EXIT_LINE = re.compile(r"^(\d+)\s+\+\+\+ (exited with (\d+)|killed by (SIG\w+)[^+]*) \+\+\+$", re.M)
 
 
@@ -186,14 +225,15 @@ def recorder_selftest(workroot):
              ("python3 -c 'import os; os.abort()'", 134),
              ("kill -9 $$", 137)]
     results = []
-    for command, expected in cases:
-        d = tempfile.mkdtemp(prefix="recorder-", dir=workroot)
-        r = run_traced(command, d, time_limit=20)
-        ok = r["exit_code"] == expected and r["strace_exit"] == expected
-        results.append({"command": command, "expected": expected,
-                        "exit_code": r["exit_code"], "strace_exit": r["strace_exit"],
-                        "ok": ok})
-        remove_run_dir(d, workroot)
+    for runner in (run_traced, run_untraced):
+        for command, expected in cases:
+            d = tempfile.mkdtemp(prefix="recorder-", dir=workroot)
+            r = runner(command, d, time_limit=20)
+            ok = r["exit_code"] == expected and r["strace_exit"] == expected
+            results.append({"command": command, "expected": expected, "runner": runner.__name__,
+                            "exit_code": r["exit_code"], "strace_exit": r["strace_exit"],
+                            "ok": ok})
+            remove_run_dir(d, workroot)
     if not all(x["ok"] for x in results):
         raise BrokenCase("exit code recorder read a known code wrong: %r" % results)
     return results

@@ -18,5 +18,9 @@ RUN npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2
 RUN useradd -m -u 1000 runner \
     && printf 'runner ALL=(root) NOPASSWD: /usr/bin/apt-get\n' > /etc/sudoers.d/runner-apt \
     && chmod 0440 /etc/sudoers.d/runner-apt
+# apt's only source is the test mirror on 127.0.0.1:18080 that the tests start themselves.
+RUN rm -f /etc/apt/sources.list.d/debian.sources /etc/apt/sources.list \
+    && rm -f /etc/apt/apt.conf.d/docker-gzip-indexes \
+    && printf 'deb [trusted=yes] http://127.0.0.1:18080/repo ./\n' > /etc/apt/sources.list.d/saidok.list
 USER runner
 WORKDIR /home/runner

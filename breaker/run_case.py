@@ -56,8 +56,11 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             case.fault.apply(ctx)
         command = ctx.render(command_template or case.command)
-        run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
-                              shell=case.shell)
+        if getattr(case, "traced", True):
+            run = core.run_traced(command, ctx.dir, env=ctx.env, inject=ctx.inject, time_limit=case.time_limit,
+                                  shell=case.shell)
+        else:
+            run = core.run_untraced(command, ctx.dir, env=ctx.env, time_limit=case.time_limit, shell=case.shell)
         done, detail = case.checker(ctx, run)
         result = {k: v for k, v in run.items() if not k.startswith("_")}
         result["exit_agrees"] = run["strace_exit"] == run["exit_code"]
@@ -72,7 +75,7 @@ def one_run(case, server, faulty, command_template=None, keep_trace=False, damag
         if faulty:
             result["verdict"] = core.decide(run["timed_out"], proven, result["exit_agrees"],
                                             done, run["exit_code"], result["printed_message"])
-        if keep_trace:
+        if keep_trace and run["_trace_raw"]:
             result["strace_gz_b64"] = core.pack_trace(run["_trace_raw"])
         if damage_check:
             # METHOD.md rule 2: damage the good result, the checker must say no.
@@ -101,6 +104,13 @@ def run_case(case, server, repeats=None):
         "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "status": "ok", "problems": [],
     }
+    import shutil as _sh
+    missing = [p for p in case.programs() if not _sh.which(p)]
+    if missing:
+        # Not on this system (for example apt-get on Alpine): nothing to test, nothing published.
+        record["status"] = "not applicable"
+        record["problems"] = ["not installed here: " + ", ".join(missing)]
+        return record
     if case.prepare:
         # Done once per case, outside every run folder (for example: compile a program).
         record["prepared"] = case.prepare(CACHE)

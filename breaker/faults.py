@@ -46,6 +46,12 @@ def _lines(trace, regex):
     return [m.group(0) for m in re.finditer(regex, trace, re.M)]
 
 
+def targets(ctx):
+    """The server plans a network fault hits: the ones marked as the target, or all."""
+    marked = [p for p in ctx.plans if getattr(p, "target", False)]
+    return marked or ctx.plans
+
+
 class DevFull(Fault):
     id = "dev-full"
     description = "The output goes to /dev/full, where every write fails with 'no space left on device'."
@@ -121,7 +127,7 @@ class HttpStatus(Fault):
         self.description = "Our local server answers %d with a short HTML error page." % status
 
     def apply(self, ctx):
-        for plan in ctx.plans:
+        for plan in targets(ctx):
             plan.mode = "status"
             plan.status = self.status
 
@@ -137,7 +143,7 @@ class HttpCut(Fault):
     timing = True
 
     def apply(self, ctx):
-        for plan in ctx.plans:
+        for plan in targets(ctx):
             plan.mode = "cut"
             plan.cut_after = len(plan.body) // 2
 

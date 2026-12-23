@@ -118,6 +118,8 @@ def build():
         for name in sorted(os.listdir(d)):
             if name.endswith(".json"):
                 rec = json.load(open(os.path.join(d, name)))
+                if rec.get("status") == "not applicable":
+                    continue
                 if rec.get("status") == "ok" and not enough_repeats(rec):
                     skipped.append("%s/%s" % (env, rec["case"]))
                     continue
