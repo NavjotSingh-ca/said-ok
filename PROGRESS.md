@@ -20,16 +20,23 @@ This file is the memory of the project. If everything else is lost, this file an
 
 ## Now
 
-- The last stage 6 repeats on Ubuntu (pnpm retries for minutes, so its cases are slow).
-- Public repeats on GitHub for Debian and Alpine with all cases (the Alpine job is running again after a workflow fix).
+- Full re-run of the Ubuntu cases on the final image (264 cases that ran on earlier images), so all Ubuntu results come from one image.
+- On GitHub: Debian and Alpine runs of the 31 newest command forms and the new checks for BusyBox lies; the macOS run; the slowest shard (0) of the full Debian and Alpine repeat.
 - Waiting for the owner: GitHub Pages must be switched on (Settings, Pages, Deploy from a branch, main, /docs). Tools here cannot change repository settings.
 
 ## Next
 
-- Bring the Debian and Alpine records in from the results branches, and add notes for system-specific lies.
-- A full re-run of every Ubuntu case on the final image, so all Ubuntu results come from one image.
-- macOS: GitHub's macOS machines have no Docker and no strace, so only the HTTP faults (proof from our own server) and a small disk made with hdiutil can be tested there. Not started.
-- Stage 9: polish (site checked in a browser, clean install of every tool), then prepare the release for the owner's button.
+- Bring in the remaining GitHub results and add notes for any new system-specific lies.
+- Read the macOS results and say plainly what was and was not tested there.
+- Final pass: every .md file true, every number from the data; then stop at the release (release/RELEASE.md).
+
+## Done in stage 9 so far
+
+- Clean install of the npm package in a fresh Node 18 container: found and fixed a bug (run through npm's link, as npx runs it, the tool printed nothing). The check workflow now does this clean install on every push.
+- 31 more everyday command forms, which takes the total past 300 (strings and GNU parallel are new lies; a pipe to cat catches both).
+- 20 lies picked at random and repeated from zero on GitHub: 20 of 20 still lie (data/from-zero).
+- The site looked at in a real browser on GitHub (site-check workflow): no sideways scroll, search works, no outside requests, no axe-core WCAG A/AA problems.
+- Release prepared and not published: release/RELEASE.md, release/NOTES.md, server.json, mcpName in package.json.
 
 ## Decisions and why
 

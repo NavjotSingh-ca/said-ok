@@ -9,11 +9,13 @@ What we did: good runs and fault runs use the same trace settings, so they diffe
 
 **/dev/full is not a real disk.** Every write to `/dev/full` fails at once. A real full disk can accept part of a write, and some file systems (ext4 with delayed allocation, network file systems) report the error only at `close` or `fsync`. What we did: most commands are also tested on a small disk (tmpfs) that fills up part way through. **Open:** no test on ext4, XFS, NFS or a quota; tmpfs reports ENOSPC at write time, which is the easy case for a program. A program that ignores errors from `close` would pass our disk tests and could still lose data on a real disk.
 
-**Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Results for macOS, Windows and other kernels are not tested.
+**Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Windows and other kernels are not tested. macOS is tested only for the faults whose proof needs no strace (server errors, cut connections, a step that fails because its input is missing, a RAM disk that fills up), and only on GitHub's macOS machines, without a container. There the proof for a full disk is weaker: the disk was nearly full before the run and full after it, not a recorded failed call.
+
+**Our own machine.** A lie could come from something odd on the build machine. To check, we picked 20 lies at random, wrote the seed down first, and ran them again from zero on GitHub's machines (fresh clone, images built again). All 20 still lied (`data/from-zero`).
 
 ## 2. The checker could be wrong
 
-**A checker that uses the tested tool.** The rule is that the checker never uses the tested program. Most checkers compute the expected result in Python. For a few stage 6 commands where the exact output is hard to compute (git log, ls -l, du, stat, pr, numfmt, fmt, tar -t, unzip -p, diff), the expected output is made by the same command in a separate folder with no fault, just before each run. So for these the checker answers "is the output whole?", not "is it right?". The record says so in its notes ("expected output made by the same command with no fault"). This is weaker, but enough for the question we ask: did the command say OK although its output is cut off?
+**A checker that uses the tested tool.** The rule is that the checker never uses the tested program. Most checkers compute the expected result in Python. For a few stage 6 commands where the exact output is hard to compute (git log, ls -l, du, stat, pr, numfmt, fmt, tar -t, unzip -p, diff, and in the last batch shuf, xxd -p, hexdump, strings, file, column, GNU parallel, uname, id, grep -l and ls -R), the expected output is made by the same command in a separate folder with no fault, just before each run. So for these the checker answers "is the output whole?", not "is it right?". The record says so in its notes ("expected output made by the same command with no fault"). This is weaker, but enough for the question we ask: did the command say OK although its output is cut off?
 
 **The checker can say no.** After every good run we damage the result (cut a file in half, change a byte, remove a file) and check that the checker notices. A case whose checker fails this is marked "broken test" and is not published.
 
@@ -58,6 +60,14 @@ The stage 5 sweep fails one system call at a time with `strace --inject`. A read
 ## 10. Security tools
 
 The plan says: if a security tool says "verified" when it was not, do not publish it; tell the owner and draft a report. `tools/build_data.py` holds back any lie in the security family. So far every security check we tested (sha256sum -c, md5sum -c, gpg --verify, openssl dgst -verify, ssh-keygen -Y verify) refused a changed file and ended with an error.
+
+## 11. Lies with no tested check
+
+Not every lie has a check that we tested. The data says "no tested check yet" for these, and the lookup tool says the same. Some have none because the command itself cannot know: when a server closes the connection early and never said how long the file was (`http-cut-no-length`), curl and wget have nothing to compare against; only a checksum from the publisher would catch it. Others (tsc on a full disk, awk printing to a file, R's `cat(file=)`) need a change to the program, not to the command line, and we did not write one.
+
+## 12. The site
+
+We looked at the site in a real browser on GitHub's machines (`.github/workflows/site-check.yml`, served from the machine itself): at phone and desktop width it does not scroll sideways, the search finds pg_dump, every keyboard stop we checked shows a focus outline, the page loads nothing from outside, and axe-core found no WCAG 2 A or AA problems. **Open:** no test with a screen reader by a person.
 
 ## What would change our mind
 
