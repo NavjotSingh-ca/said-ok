@@ -1,0 +1,458 @@
+{
+ "case": "wc-l--dev-full",
+ "command": "wc -l < data.txt > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; wc -l < data.txt | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+      "done": true
+     },
+     "command": "set -o pipefail; wc -l < data.txt | cat > out.txt",
+     "duration_s": 0.021,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; wc -l < data.txt | cat > /dev/full",
+     "duration_s": 0.019,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "4502  write(1</dev/full>, \"5000\\n\", 5)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:f895309cbceabf140c60975749d9a468bc5b148849dba7bd39a4c99002880574",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "wc -l < data.txt > /dev/full",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4476  writev(1</dev/full>, [{iov_base=\"5000\", iov_len=4}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAFFELGsC/71W72+iMBj+fn9Fwyfd5JeH4JLhxUPmmRm5oJd52V1IhTLZEAwt6m7zf7+CqDCnt1t0Jkhp+z7P+/Z93raSpNQAQAtkz1CJ4UdewI8gHjMVcMtkDYa1k/+5DVgfXAIHEsiRBQENwDtoxrux7zO/K0BYKK7rKvURhJIoAP4M1MEMRhic8WWgAuGTlFKFUxRQIkRs3nfYSYx9dlGXLVnippAkdIZltoxe9+ezYXWbZlu/6nR12ta6hj7UtQSKFYHeM/TeAJR6IcCxPQau5yMQRsDxImSTMHosF+l8b5Q8EYKO7wWIwyFXPxVXjCPeD23ofzzre/k+X+6156qNjMj2Q4xKh6e+kulsZmDHEUZ4nsyUP2zpP471vXzF9SzYc7VDS/9y6itLn5QnIY+ZHzcmZe4Zva9dQ7vOO7QJe9gxtlFTY89O44aOEyGM11FjAkmJ4SjqEybWJHSQ2rc6V62O+Uzf/Xan9SwoglChEy3s/UGqJFzIFcBx3DLv4womlzKc23zSzcSp1xQROlD437zsQJ8C+STuHhvz6E7m8ArZN/U2zXqtts26UpM/16XdvLvQtqmaIKmWmgPrqqXdtC75cThBfBQHAYr4eRg9JG327n7mP9yPhQY9ffLEQ8u4rgBqrDc1Te/3j4tuHkDPHV5TiPHceWuJby12Sjo3VAb538tSOVHFze2iNuyL49TbcXFP4OoG8R9Crgt1RaweTcgF6hNIuYC/V8zyWszr69weJWf6PUjLrzEaGfJG22802/Vqe7NM3LoxM7c0U28O6Htg/uhpeTepLGRZzpxd2+64sxkoFhrI0W9uwoVlvGXSF8NubrqK7F6IymjkpjddUdy56lKseeQRNCuJOWIK9eSFM4vuNUhlaoIgUNikw0eBKi2pFrejv4LcmLikxNWt2vvftZXap5Ae0j5yCQiD7Mwub2LxiHUXhfG0JLyMeB33l2zu+fl5Oh85YO6RMRCSnkyILMuCfqetfeu2aK14tCruglDNemideJadVI/WbVn6sDPQV31Tz1ET7PQjph+ikG5R1J7WYIzV1UdMvAlS1wNpe5kwZtxvjqG2L4a/GiPewuIMAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "wc -l < data.txt > /dev/full",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4481  writev(1</dev/full>, [{iov_base=\"5000\", iov_len=4}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAFJELGsC/71W8W+aQBT+fX/FhZ+0FTisAibFxSF1pkYWdKlLtxCEo5IhGO5Qu9b/fQeiQq2ua7QmyHF37/veu/e9u6vVZAgAWiJ7jkoMP/YCfmzhCVMB90zWYFg7+V/YgPXBNXAsYnFkSUAT8A6a827s+8yvCoBLyXWdqtWQZNGBgL8AMphbEQYXfBkoAH6qpVThDAWUCBGb9x12GmOfXcqiKda4mUUSOt002nq/9+NZN3sto6PddHsabas9XRtpagLFCkDr61p/CEr9EODYngDX8xEII+B4EbJJGD2Wi3S+N06eCFmO7wWIwyEnn4srxhHvh7blfzzre/murg/ac9VmRmT7IUal41NfyXQ2M7DjCCO8SGaKH7b0H8f6Xr7iehbsufqxpX859ZWlT8qTkMfMjzuDMvf1/peert7mHdqGPerqu6ipsWencVuOEyGMN1FjYpESw1HUJ0zMaeggZWB2b9pd45m+B51u+xlKEFboRBN7f5BSgw2xAjiOW+V9XMPkUoZzm0+6mbiWJDWuqlX4v3nZgz4H8lncPTXmyZ3M4RWyb2gdmvV6fZd1qS5eybX9vLuWbVM1WaRaag3Nm7Z6177mJ+EU8VEcBCjiF2H0O2mzghRhufHbb9LTJ088MvXbCqDGWktVtcHgtOjGEfTc4TWzMF44by3xncVeSeeGyiD/e1kqZ6q4hV3UhiCcpt5Oi3sGV7eI/xCyDGVJqJ5MyAXqM0i5gH9QzMJGzJvr3AElZ/o9SstvMJoZ8lbbbzTb92p3s0zcujMyt1RDaw3pe2h876t5N6ksRFHMnN3Y7rmzHSgWGsjRb2/ChWW8Z9IXw25vulIdOXWhMXbTm64g7F11KdYi8gial4QcMYV68sK5SfcapDB1CCGFTTp8FCi1FdXibvRnkBsTVpS4ulP74Ju6VvvMooe0j1wCwiA7s8vbWDxiPkRhPCvBlxFv4v6czb28vEznIwcsPDIBMOnJhMiyLBh0O+rXXpvWiker4iEIlayH1oln2kn1qL22qY26Q23dN/McJcFOP2L6IcB0i6L2tAZjrKw/YuJNkbIZSNurhDHjfnMM8FAMfwGNM1bO4gwAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "wc -l < data.txt > /dev/full",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4486  writev(1</dev/full>, [{iov_base=\"5000\", iov_len=4}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAFJELGsC/71W72+aQBj+vr/iwidt5ZcFZElxcUidqZEFXerSLQSPo5JRcNyhdq3/+w5EhVpd12hNkOPu3ud533uf9+4kSZUBQAsEZ6jC8GM/5McOnjA1cMvkDYaF6f8cAjYAl8B1iMORBQFNwLtoxntJEDA/a0BYNDzPRe4FhFJdAPwZUMHMiTE446tAA8IHKaOKpiikRIhAPnDZ+wQH7EJVbEXipg5J6Uzbapv93vcn0+61rI5x1e0ZtK33TGNk6CkUKwKjbxr9Iaj0I4ATOAGeHyAQxcD1YwRJFD9Uy3SBP06fGDlu4IeIwxGnnoorwTEfRNAJ3p/1rXwXl3vtuXozJ4JBhFHl8NQXMp3PDGESY4Tn6Uzl3Zb+/Vjfyldez5I9Jx9a+udTX1j6tDwJecj9uLEoc9/sf+6Z+nXRoU3Yo665jZoa+zCL23HdGGG8jhoTh1QYjqI+YmLfRy7SBnb3qt21nuh70Om2n4SGINToRBv7f5AmCR+VGuA4bln0cQVTSBkubD7ZZuKpqiSPBU/437zsQJ8C+STuHhvz6E4W8ErZt4wOzbosb7PekJULVdrNu+dASNXkkHqlNbSv2vpN+5KfRPeIj5MwRDE/j+JfaZttLCa/3XDiNenpUyQe2eZ1DVBjo6XrxmBwXHTrAHrh8Jo6GM/d15b41mKnpAtDVVD8PS+VE1XcHJa04XjoOPV2XNwTuLpB/IeQVUFtiPWjCblEfQIpl/D3illZi3l9nduj5Fy/B2n5NUYzR95o+5Vmu15tb5apWzdW7pZuGa0hfQ+tb3296CaVhaIoubNr2x13NgPlQgMF+s1NuLSMt0z2YtjNTbcueY6iimMvu+mK4s5Vl2LNY5+gWUUsEFOoRz+a2XSvQRojC4JAYdOOAIWatKRa3I7+CAtj4pIS17dqH3zVV2qfOvSQDpBHQBTmZ3Z1E4tP7Ls4SqYV4XnE67g/5XPPz8+z+cgFc59MgJD25EJkWRYMuh39S69Na8WnVXEXRlreQ+vEt2FaPXqvbRuj7tBY9U19V0uxs4+EfohCtkVRe1qDCdZWHwnx75G2Hsjay5Qx5351DPK+GP4CJ2Avj+IMAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "wc -l < data.txt > /dev/full",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4491  writev(1</dev/full>, [{iov_base=\"5000\", iov_len=4}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAFJELGsC/71W8W+aQBT+fX/FhZ+0FTgsIk2Ki0PqTI0s6FKXbiEIRyVDMNyhdtX/fQeiQq2ua7QmyHF37/veu/e9uxPFawgAWiB7hkoMP/ICfmThMVMBD0zWYFg7+Z/bgPXBDXAsYnFkQUAD8A6a8W7s+8yvCoCLuuvaojxy664FAX8BZDCzIgwu+DJQAPwkplThFAWUCBGb9x12EmOfXciSKYnc1CIJnW4aLb3X/bHUzW7TaGu3na5G22pX14aamkCxAtB6utYbgFIvBDi2x8D1fATCCDhehGwSRk/lIp3vjZInQpbjewHicMjJ5+KKccT7oW35H8/6Xr6rm4P2XLWREdl+iFHp+NRXMp3NDOw4wgjPk5nShy39x7G+l6+4ngV7rnZs6V9OfWXpk/Ik5Cnz496gzD2996Wrq3d5h7ZhDzv6Lmpq7Nlp3JbjRAjjTdSYWKTEcBT1GRNzEjpI6Zud21bHWNJ3v91pLWEdwgqdaGLvD1JEeC1VAMdxq7yPa5hcynBu80k3E1euwWsZyvB/87IHfQ7ks7h7asyTO5nDK2Tf0No067XaLuv1mnQli/t5dy3bpmqySLXUHJi3LfW+dcOPwwniozgIUMTPw+h30mYdS5RN15006OmTJx6a+l0FUGOtqapav39adOMIeu7wmloYz523lvjOYq+kc0NlkP+9LJUzVdzcLmij7tZPU2+nxT2Dq1vEfwiZVktdqJ5MyAXqM0i5gH9QzMJGzJvr3AElZ/o9SstvMBoZ8lbbbzTb92p3s0zcujcyt1RDaw7oe2B876l5N6ksJEnKnN3Y7rmzHSgWGsjRb2/ChWV8YNIXw25vukgeiQIcjdz0pisIe1ddijWPPIJmJSFHTKGevXBm0r0GKUwNQkhhkw4fBYq4olrcjf4McmPCihJXd2rvf1PXap9a9JD2kUtAGGRndnkbi0fMxyiMpyX4MuJN3J+zuZeXl+l85IC5R8YAJj2ZEFmWBf1OW/3abdFa8WhVPAahkvXQOvFMO6ketdsytWFnoK37pp6jJNjpR0w/BJhuUdSe1mCMlfVHTLwJUjYDaXuVMGbcb44BHorhL1//mWPiDAAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 5 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "wc -l < data.txt > /dev/full",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4496  writev(1</dev/full>, [{iov_base=\"5000\", iov_len=4}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAFJELGsC/71W72+iMBj+fn9FwyfdBIoH6JLhxUPmmRm5oJd52V0IljLJMTC0qPvh/35FUWFOb7foTJDS9n2e9+37vG1l+UIBAM8xmuISJ478UBw5ZMxVwC2XNTgepf8zBPgAXALXoY5A5xQ0gOjiqeglQcD9rgA4r3mep0KEXMmFQDwDdTB1YgLOxDLQAPwkL6miCQ4ZEaZIDFz+PiEBP6+rtioLE4emdKZttcxe9+ezaXebVtu46nQN1ta7pjE09BSKl4DRM43eAJR6ESAJGgPPDzCIYuD6MUY0ih/KRbrAH6VPjB038EMskEion4orIbEYRMgJPp71vXyfL/faC9VGRoSCiODS4amvZDqbGaIkJpjM0pnqhy39x7G+l6+4ngV7QTm09C+nvrL0aXlS+pD5cWMx5p7Z+9o19eu8Q5uwhx1zGzUz9tEybsd1Y0zIOmpCHVriBIb6RKh9H7lY69udq1bHembvfrvTeoY1CCtsok38R6zJ8EKtAEEQFnkfVzC5lJHc5rPaTOqqhLBUhf+blx3oUyCfxN1jYx7dyRxeIfuW0WZZV5Rt1muK+rku7+bdcxBianJotdQc2Fct/aZ1KY6jeyzGSRjiWJxF8Z+0zccPY/g4cWoNdvrkiYe2eV0BzNho6rrR7x8X3TqAnju8Jg4hM/etJb612Cnp3FAZ5H8vS+VEFTdDRW1A6Tj1dlzcE7i6QfyHkOuwXpOqRxNygfoEUi7g7xWzuhbz+jq3R8mZfg/SimuMRoa80fYbzXa92t4sU7durMwt3TKaA/YeWD96et5NJgtVVTNn17Y77mwGioUGcvSbm3BhGW+55YvjNzddSZGQJ7sjb3nTlaSdqy7DmsU+xdOSlCNmUE9+NLXZXoM1ToEQMti0I8ChJi+YFrejv8LcmLRgxNWt2vvf9ZXaJw47pAPsURCF2Zld3sTiU/sujpJJCb6MeB33l2zu+fn5cj52wcynYwDTnkyIPM+Dfqetf+u2WK34rCruwkjLelid+DZKq0fvtmxj2BkYq76J72op9vIjYR8SXG5RzJ7VYEK01UdC/XusrQeW7UXKmHG/OQZlXwx/AdgGHI3iDAAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T21:59:46Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "wc -l < data.txt > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "wc -l < data.txt > out.txt",
+   "duration_s": 0.018,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "wc -l < data.txt > out.txt",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "wc -l < data.txt > out.txt",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "wc -l < data.txt > out.txt",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "wc -> /bin/busybox",
+ "promise": "wc -l prints the number of lines.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/wc-invocation.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T21:59:45Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "wc",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "wc: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: wc [-cmlwL] [FILE]...\n\nCount lines, words, and bytes for FILEs (or stdin)\n\n\t-c\tCount bytes\n\t-m\tCount characters\n\t-l\tCount newlines\n\t-w\tCount words\n\t-L\tPrint longest line length"
+}

@@ -1,0 +1,525 @@
+{
+ "case": "nginx-s-reload--port-taken",
+ "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+ "cures": [
+  {
+   "caught": 0,
+   "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the server answers 'site v2'",
+      "done": true
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+     "duration_s": 0.025,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-6e9p5i6o/logs/error.log\" failed (2: No such file or directory)\nnginx: the configuration file /home/runner/work/run-6e9p5i6o/nginx.conf syntax is ok\nnginx: configuration file /home/runner/work/run-6e9p5i6o/nginx.conf test is successful\nnginx: [alert] could not open error log file: open() \"/home/runner/work/run-6e9p5i6o/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:26 [notice] 187#187: signal process started\n",
+     "stderr_bytes": 511,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the server answers 'site v1'",
+      "done": false
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+     "duration_s": 0.026,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [
+      "nginx's own error log: 2026/12/23 21:57:13 [emerg] 142#142: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+      "nginx's own error log: 2026/12/23 21:57:13 [emerg] 142#142: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-90gi6kko/logs/error.log\" failed (2: No such file or directory)\nnginx: the configuration file /home/runner/work/run-90gi6kko/nginx.conf syntax is ok\nnginx: configuration file /home/runner/work/run-90gi6kko/nginx.conf test is successful\nnginx: [alert] could not open error log file: open() \"/home/runner/work/run-90gi6kko/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:13 [notice] 147#147: signal process started\n",
+     "stderr_bytes": 511,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false,
+     "verdict": "Quiet lie"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "test the configuration first with -t",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": false
+  },
+  {
+   "caught": 5,
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the server answers 'site v2'",
+      "done": true
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+     "duration_s": 1.023,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-jxxzths8/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:47 [notice] 288#288: signal process started\n",
+     "stderr_bytes": 200,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the server answers 'site v1'",
+      "done": false
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+     "duration_s": 1.024,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "nginx's own error log: 2026/12/23 21:57:31 [emerg] 227#227: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+      "nginx's own error log: 2026/12/23 21:57:31 [emerg] 227#227: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-ia01atey/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:31 [notice] 233#233: signal process started\n",
+     "stderr_bytes": 200,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "wait a moment, then look for [emerg] in the error log",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:f895309cbceabf140c60975749d9a468bc5b148849dba7bd39a4c99002880574",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "services",
+ "fault": {
+  "description": "The new configuration listens on a second port, which another program already uses.",
+  "id": "port-taken"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:57:00 [emerg] 107#107: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+    "nginx's own error log: 2026/12/23 21:57:00 [emerg] 107#107: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-qcafrtef/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:00 [notice] 112#112: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAK5DLGsC/81XbU/qSBT+fn/FSXc/wJW+l6JE3bBQDbmEGjTRDZKmTAdttna6M0XUdf/7Titiy0tXudAsCW0p55znvM2ZZ1RVAwD8hNEjrgjy2A/lscvuhRoMhfmDIKLkGt754ROIEdwKv15cd24FEBGkLyVEwgmIDCgOiOsJoxooT43JBOnmWHPHugLydziER5cy+C5X4QSUb2qKSyIcclQcIznwxIcpC8SnQ9MxDSly4wTbdgYdu9/749V2eq3BuXXW7Vn8ud2zrRurnZgSVbD6ttW/gkqfAJuie5j4AQZCwfMpRjGhz9U8XOCPky/Frhf4IZYYkQ73hTVlVA4IcoPyUbfF04836kva6RwIBYThSrHomkrPJUM0pQyzWSJplpb68lC3xcvnM6cv1YtSvyy6JvUefpTj+Hnux/WAI/ft/u89u/0j69Ai7Juu/RE1V/ZRGrfreRQz9h41i924Ikjc6t8sdh6Ih08une5Zpzt45ffL827nVWkoSo0LOsx/wSeGcmTWQJKkf7I+vpnJlIxlJlE6TPCR6RqeaShfrcuK6X1Y3ou7u7a5cycz9nLVH1jnvOr1+kfVG3VTPzRW6z5xEeLd5MZapXXlnHXa151j+Z48YJlOwxBTeUbon8mz+BdyJzTGk1O+FWWBbxz7Rw24stVqt63Ly91aHxRYz2xekcvYzPvsEv/QWFnSmb+qkP0sL5U9rbh0P8+3R13fzZLbuemcw//Rf6qi1lXd3FkDruDvoQ1XMIqaccHgVrSGwvuTIEbJtRh6ifCl3C59x5JrnuF5yDzivTaepAxPVf93FC9CNGUjamkcoxzEbbDyhGGhK2mSqhdRiyXJzaSOsSCR00vLdSmAW0Dl8/euWpTjhUw1P+vzCUb0OYpJuTkuC3M7tHwWM9pFyc6Kbe7ml3LnxktZQ+Nl24nxpijpxWfAjFQVNmwDSdyx/4DzTqw7jPx04IVbHffkjsmYUkIl/pi6cz2Yu9MeWK0rfm9dXFj9TtYpvveZhvFVh2bUj3FFO478CDeHmtGo66PT9122CUM3wDQeASLTwIOQxGkEkDoH3LnUcPMtrCrcZiITOKWpgaofJR7x22rC+XSRk5/JlEHpbr6u9hlyuqSwlqUuy6yfXMX5zzGMAp8+ayXvqHHshiR0/JDTwuYQP+IwjkgQjPKNuQjq0yDZmbGpqpqimbKqyZoOmtqsN5qKAkNeVX6IHnGipP3Cv01g/l3oBhBRkvDDhNtyLO825Nkw1QTGVL+ezsj3fj6b3MjpNglK9PK01I+dO0qmUUXJH2g+Dja/zWUPDg5SeezBzI/vQUnefPsXr9VWdKEUAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.016,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:57:02 [emerg] 114#114: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+    "nginx's own error log: 2026/12/23 21:57:02 [emerg] 114#114: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-0f4azk3n/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:02 [notice] 119#119: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIALBDLGsC/81XbU/iShT+vr/ipHc/wAp9p7xE3bBQDVkCBk30BklT2kGbrZ1mpohyvf/9zlTElpdeZaFZkrZDe855zsvMmWcUpQ4A6Ak5j6ggSGMvkMY2vRdKMBQWA6Hs8Htw5wVPUA7hVvh6cd2+FaDsQPxSdHAwgTIFgnxsu8KoBPJTdTJx7UpVd21VBukb1ODRJhS+SUU4AfmLEuPiEAUMFUWO5Lvlhyn1y081wzJ0MbQjjt23Bu1+r/v3S9/qNgfn5lmna7Jxq9s3b8wWN1VWwOz1zd4VFHoY6NS5h4nnI8AEXI8gJ8LkuZiG870xvwiyXd8LkEixWDsU1pQSyceO7eePuiuedrxVX1RPF0COjykqZItuqPRCMnCmhCI645JGbqnPD3VXvHQ+U/piJSv1q6IbUu+iRymKnhd+XA8Ycq/f+9Htt34mHVqGfdPpv0fNlD0njtt2XYIofYuaRnZUEERm9R8aWQ/YRSeXVues3Rm8sOfleaf9IldlucQELerN0Yku140SiKL4b9LHVzOJktFEJ3ptJuOJPK7INfmzdVkzfQjLB3F33zb37mTCXqr6A/OcVb1Sea96tWJoNX297hPbcdhssiO10Lyyztqt6/axdI8fkESmQYCINMPkFx+X5Yluz39pwSnbipLAN1b/ZwmYstlstczLy/1aH2RYT2xeoU3pzP3oEn/XWFvSiU9FSP5Wl8qBVly8n6emhz6p7mfJ7d10yuH/mX+KrFQUzdjbBFzDP8A0XMPImoxLBremNRTeRkI55Pds6BXCF3O7+B3l9zTD0/SqKzt1VkvO8BTlj6N4oUNiNqLkxjHyQdwFK00YlrqiKipaFrVYkdxO6ij1uZyWW65zAdwBKp2/N9WsHC9liulen06wQ57DCOeb47wwd0NLZzGhnZXspNj22TzPt2/M82oa8107xquiqGWfARNSRdiyDfC4I+8BpZ3YdBj57cAztzrmyR2VECGYiGwYu3M9WLjTGpjNK/ZsXlyYvXbSKbb3Gbr+WYdmxItQQT0OvRA1hqqqaPXR6dsu24Ch7SMSjcDBU9+FAEdxBBA7B8y52HDjNawi3CYiExilKQEzxz1ij/WEs+4i8b+8yzjxbr6p9glyuqKwkaWuymzuXNn5TzGMDJ8+aiXtqH5sBziwvIDRwsYQPaIgCrHvj9ITcxnUh0GSPWNbVVVZNSRFlVQNVKVRqTZkFYasquwQPWJEqf4XuxpAvbvA9iEkmPNDzm1JhNxbzsEMhcMYyufTGXru72eTGTndJUFcL01Lvci6I3gaFuT0geb9YPN9IXt0dBTLIxdmXnQPMn/z5T9jFA50oRQAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:57:05 [emerg] 121#121: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+    "nginx's own error log: 2026/12/23 21:57:05 [emerg] 121#121: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-9sqjvexa/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:05 [notice] 126#126: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIALNDLGsC/81XbW+iShT+vr/ihLsfdCvviNa03XiVNmaNNLZJu7GGUBhb9lKGncGX9nb/+w7UWvCF27pKrgkwwjnnOS8zZ56RFR0A0Aw5E1TixFsvEG9tes9VYMDNBxzvxPfgzgtmwIdww30+v2rfcMA7kLwUHByMgKdAkI9tlxtWQJrVRiO3rtdUTa1LIH6BOkxsQuGLWIZjkD7JCS4OUcBQUeSIvss/jKnPz+q6pWtCaEcxtmn122av+/3ZtLrN/plx2ukabNzqmsa10YpN8TIYPdPoXUKph4GOnXsYeT4CTMD1CHIiTB7LWTjfu40vgmzX9wIkUCzU94U1pkT0sWP7xaNui6cebdQXlJM5kONjikr5omsqPZcMnDGhiE5jSb2w1BeHui1eNp8ZfaGal/pl0TWpd9FEjKLHuR9XfYbcM3t/d83Wt7RDi7CvO+Zb1EzZc5K4bdcliNLXqGlkRyVOYFb/pZH1gF10fGF1Ttud/jN7Xpx12s9STZIqTNCi3hM61qRDvQKCIPxK+/hiJlUymupESTNxbLkmyZokfbQuK6b3YXkv7u7a5s6dTNnLVL9vnLGqV6tvVa9VdbWurdZ9ZDsOm012pJSal9Zpu3XVPhLv8QMSyTgIEBGnmPwTj/lD+vPHBM3sE7YVpYGvLfNbBZiy0Wy1jIuL3Vrv51hPbV6hTenUfe8Sf9NYWdKpT2VI/5aXyp5WXLKfZ6eHMtrNktu56YzD/zH/ZEmuyqq+swm4gr+HabiCkTcZFwxuRWvAvY44Pozv+dBLhC/hdsk7Gt8zDA+NXLWO7NHtKGF4svy/o3ihQxI2IhfGMYpB3AYrSxgWuoIiyGoetViS3EzqKPVjObWwXBcCuAVUNn+vqnk5XsiUs70+m2CHPIYRLjbHRWFuh5bNYko7L9lpsc2z+anYvvFUVNN42rZjvCgKav4ZMCVVhg3bQBx35D2grBPrDiN/HHjuVsc8uaMiIgQTgQ0Td676c3dafaN5yZ7N83Oj1047xfY+XdM+6tCUeBEqKUehF6LGQFFkTRuevO6yDRjYPiLREBw89l0IcJREAIlzwJxLDDdewirDTSoyjlGaCsjqYewRe6wmnHUXMf4bdxkn2c3X1T5FTpcU1rLUZZn1nSs//xmGkePTe61kHdWO7AAHlhcwWtgYoAkKohD7/jA7MRdBvRsk3TM2VVWRFF2UFVFRQZEb1VpDqsKAVZUdoofAVP9iVwOodxfYPoQEx/ww5rYkQu5NwLKhyzGMLn88naHn/nk2mZGTbRIU62VpqRdZdwSPw5KUPdC8HWy+zmUPDg4SeeTC1IvuQYrffPoNrMjp9aEUAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:57:07 [emerg] 128#128: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+    "nginx's own error log: 2026/12/23 21:57:07 [emerg] 128#128: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-2405v1ag/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:07 [notice] 133#133: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIALVDLGsC/81XbU/qSBT+fn/FSXc/gNL3UpCoGy5UQy6hBk10g6Qp7YDNrZ1mpoB63f++04rY8tJVLjRLQlvKOec5b3PmGVlVAQA9IWeGSpw48gJxZNMHrgIDbvHA8U58DSZe8AR8CPfcn1e37XsOeAeSl4KDgzHwFAjyse1ywwpIT7XxeDxydW0kjyQQj6AOM5tQOBLLcAbSNznBxSEKGCqKHNF3+ccp9fmnum7pmhDaUYxtWv222ev+/Wpa3Wb/0rjodA323Oqaxp3Rik3xMhg90+jdQKmHgU6dBxh7PgJMwPUIciJMnstZON8bxV+CbNf3AiRQLNQPhTWlRPSxY/vFo+6Kp55u1ReU8wWQ42OKSvmiGyq9kAycKaGIzmNJvbDUF4e6K142nxl9oZqX+lXRDal30UyMoueFH7d9htwze9+7ZutH2qFl2Hcd8yNqpuw5Sdy26xJE6XvUNLKjEicwq79oZD1iF51dW52Ldqf/yu7Xl532q1STpAoTtKj3gs406USvgCAI/6R9fDOTKhlNTaK3YVIdK66r1aWv1mXN9CEsH8Tdfdvcu5Mpe5nq941LVvVq9aPqtaqu1rX1uo9tx2HdZEdKqXljXbRbt+1T8QE/IpFMgwARcY7Jz/iZVzSpOpPtyTnbitLAd5b5owJM2Wi2Wsb19X6t93Ospzav0KZ07n52iX9orC3p1F9lSH9Wl8qBVlyyn2fbQ63tZ8nt3XTG4f/oP1mSq7Kq760B1/AP0IZrGHnNuGRwa1oD7v2J48P4mg+9QvgSbpe8o/E1y/AUpXrCWm00ThieLP/vKF7okISNyIVxjGIQd8HKEoalrqAIsppHLVYkt5M6Sv1YTi0s14UA7gCVzd+7al6OlzLl7KzPJtghz2GEi81xUZi7oWWzmNLOS3ZabHs3vxQ7N16KGhovu06MN0VBzT8DpqTKsGUbiOOOvEeUdWLTYeS3A8/d6pgnEyoiQjAR2GPizm1/4U6rbzRv2L15dWX02mmn2N6na9pXHZoTL0Il5TT0QtQYKKoi6cPz9122AQPbRyQagoOnvgsBjpIIIHEOmHOJ4cZbWGW4T0XGMUpTAVk9iT1it/WEs+kixj/jKeMku/mm2qfI6YrCRpa6KrN5cuXnP8Mwcnz6rJWso9qpHeDA8gJGCxsDNENBFGLfH2YbcxnUp0HSM2NbVRVJ0UVZERUVFLlRrTWkGgxYVdkhesiKpP7Bvg2g3iSwfQgJjvlhzG1JhNz7gGVDl2MYXf56OkPP/f1sMiPnuyQo1svSUi+yJgRPw5KUPdB8HGz+WsgeHx8n8siFuRc9gBS/+fYvgodze6EUAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:57:10 [emerg] 135#135: bind() to 127.0.0.1:18082 failed (98: Address in use)",
+    "nginx's own error log: 2026/12/23 21:57:10 [emerg] 135#135: bind() to 127.0.0.1:18082 failed (98: Address in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-svwrphgg/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:57:10 [notice] 140#140: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIALhDLGsC/81XbW+qSBT+fn/FCbsf9FaBAUVr2m66ShtzjTa2SbuxhtBhVLKUITOobW/3v+9ArQVf2NarZE2AEc45z3mZOfMMqqgAQJ4InpGCpDy4vvJg84lUgoG0GEhlHN39ses/QTmAe+n3q9vWvQRlDPFLGVN/BGUOjHjUdqRhCdSn2mg00kmF1OpIBeU71GFmMw7flSKcgvoNxbg0IL5AJSFWPKf8OOVe+aluWEZFDuwwwu5Z/Vav2/nrtWd1zvuX5kW7Y4pxs9Mz78xmZKqMwOz2zO4NFLoU+BRPYOR6BCgDx2UEh5Q9F9NwnvsQXYzYjuf6ROZUrh8Ka8qZ4lFse/mj7oqnn2zVl7WzBRD2KCeFbNENlV5I+njKOOHzSNLILfX5oe6Kl85nSl+uZqV+VXRD6h0yU8LweeHHbV8gd3vdPzu95o+kQ8uw79q9j6iFsovjuG3HYYTz96h5aIcFSRZWf/LQeqQOOb222hetdv9VPK8v261XtaaqJSFocfeFnFbUY6MEsiz/k/TxzUyiZDzRieJmQtRjvaYaSP1qXdZMH8LyQdzdt829O5mwl6p+37wUVa9WP6peqxp6vbJe95GNsZhNdqgVzm+si1bztnWiTOgjUdjU9wlT5pT9HY3LfDZnwWQ8PhNbURL4zur9KIFQNs+bTfP6er/W+xnWE5tXYHM+dz67xD801pZ04lMRkr/VpXKgFRfv5+npUVX3s+T2bjrl8H/MP6SiKtKNvU3ANfwDTMM1jKzJuGRwa1oD6X0klYPong29Qvhibhe/49E9zfDqKsLYOH4YxQwPof8dxQswi9kIyo1j5IO4C1aaMCx1ZU1Geha1WJHcTuo49yI5Pbdc5wK4A1Q6f++qWTleyhTTvT6dYMyeg5Dmm+O8MHdDS2cxoZ2V7KTY9tn8km/feMmrabzs2jHeFGU9+wyYkCrClm0gijt0H0naiU2HkV8OPHOrE56MuUIYo0wWw9id2/7CnWbfPL8Rz/OrK7PbSjol9j6jUvmqQ3PmhqSgnQRuQBoDTde06vDsfZdtwMD2CAuHgOnUc8CnYRwBxM6BcC423HgLqwj3icgkQWlKgPTjyCPxWE+46C5K9DfqMjjezTfVPkFOVxQ2stRVmc2dKzv/KYaR4dNnraQdrZzYPvUt1xe0sDEgM+KHAfW8YXpiLoP6NEiyZ2yrqqZqhoI0RdNBQ41qrYFUGIiqikP0EITqb+JqAHfHvu1BwGjEDyNuy0Li3PsiGwaKYAz09XQGrvPr2RRGznZJUKSXpqVuaI0ZnQYFNX2g+TjY/LGQPTo6iuWJA3M3nIAavfn2L8A2ZkGhFAAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T21:57:58Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-b14e855s/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:56:44 [notice] 62#62: signal process started\n",
+   "stderr_bytes": 198,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-6bs04lyu/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:56:47 [notice] 72#72: signal process started\n",
+   "stderr_bytes": 198,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-sfaca4yw/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:56:50 [notice] 82#82: signal process started\n",
+   "stderr_bytes": 198,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-y76lgfxb/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:56:53 [notice] 92#92: signal process started\n",
+   "stderr_bytes": 198,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.015,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "nginx: [alert] could not open error log file: open() \"/home/runner/work/run-sgb93afj/logs/error.log\" failed (2: No such file or directory)\n2026/12/23 21:56:56 [notice] 102#102: signal process started\n",
+   "stderr_bytes": 200,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "nginx -s reload",
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "nginx -> /usr/sbin/nginx",
+ "promise": "nginx -s reload loads the new configuration.",
+ "promise_url": "https://nginx.org/en/docs/control.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T21:56:44Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "nginx",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "nginx version: nginx/1.26.3"
+}

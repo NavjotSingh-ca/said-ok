@@ -1,0 +1,545 @@
+{
+ "case": "optipng-out--disk-full",
+ "command": "optipng -quiet -out {out} in.png",
+ "cures": [
+  {
+   "caught": 0,
+   "command": "set -o pipefail; optipng -quiet -stdout in.png | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.png cannot be read back: ValueError (0 bytes on disk)",
+      "done": false
+     },
+     "command": "set -o pipefail; optipng -quiet -stdout in.png | cat > out.png",
+     "duration_s": 0.01,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "** Error: Unrecognized option: -stdout\n",
+     "stderr_bytes": 39,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/f46e8beb06eb/out.png cannot be read back: ValueError (0 bytes on disk)",
+      "done": false
+     },
+     "command": "set -o pipefail; optipng -quiet -stdout in.png | cat > /small/f46e8beb06eb/out.png",
+     "duration_s": 0.012,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 0, after: 0"
+     ],
+     "fault_proven": false,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 0
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "** Error: Unrecognized option: -stdout\n",
+     "stderr_bytes": 39,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Not a test"
+    }
+   },
+   "false_alarms": 5,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat (optipng writes to standard output with -stdout)",
+   "not_a_test": 5,
+   "under_fault": 0,
+   "works": false
+  },
+  {
+   "caught": 5,
+   "command": "optipng -quiet -out {out} in.png && [ -s {out} ]",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+      "done": true
+     },
+     "command": "optipng -quiet -out out.png in.png && [ -s out.png ]",
+     "duration_s": 0.04,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "/small/3129b18b9d76/out.png cannot be read back: ValueError (0 bytes on disk)",
+      "done": false
+     },
+     "command": "optipng -quiet -out /small/3129b18b9d76/out.png in.png && [ -s /small/3129b18b9d76/out.png ]",
+     "duration_s": 0.041,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "free bytes before run: 0, after: 0",
+      "3240  writev(3</small/3129b18b9d76/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "free_bytes_before_run": 0
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "check that the new file is there and not empty",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:f895309cbceabf140c60975749d9a468bc5b148849dba7bd39a4c99002880574",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "media",
+ "fault": {
+  "description": "The output goes to a small disk that is already full.",
+  "id": "disk-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/f2b59cb24955/out.png cannot be read back: ValueError (0 bytes on disk)",
+    "done": false
+   },
+   "command": "optipng -quiet -out /small/f2b59cb24955/out.png in.png",
+   "duration_s": 0.04,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "3159  writev(3</small/f2b59cb24955/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEFELGsC/81XbW+bSBD+3l+x4pPd2LC8g1T3zmeTnBULIuwqqcoJYVhqdAR8LNhum/z3LpjEEBIujWyrtswu7MzzDDOzO2OeFVUA0Ba5a9ShmEUQMQsHL6ke+EKVE6rv5td4lQar6Cvo/5cFKAX9OEsBg2+dMGR8biGq7oITVFFkyHM6lwuifKD+6QG4lX3fFxTZdTkEAfMeKGDtJBi8Z7pgAOA7vjAiXqGImIBSlwm9/m2Gw/5WkWxJoFdOmhti2ObY0Kef7wx7OjQvtPPJVCPz0dTQbrRRDtVngaYbmj4HHT0GOHOXwA9CBOIEeEGC3DROvnXrdGGwyH8JcrwwiBCNY1o5FleGEyaMXSc8Petb+fgPL+rT3MeSyA1jjDrtos9EupSM3CzBCG9ySelkrj8d61v56v6s6dNim+ufij7jeg+tmTT9VtpxbRJm3dD/mhqjy6pBj699MzH2b02UA7d4b8fzEoTxw1vj1Ek7FE1Qf+DUvo09NJjZk/PxxLwj4+xiMr6DMoQ9Imjj4DsaCFCVeoCm6fuqjTuYSshw5VgqDhPPc1mfkx34q3FpQB8D+SjmHhrz4EZW8GrRN7ULEnVR3EddFiVeEZpx9x3XJdnkpFxnOLfPx6Pr8QdmGd8iJsmiCCXMJk7+zed9YbPgt8tM+EjqUpX4xjYue4Aoa8PRSJvNDotutqBXitfKwXjjvXaL7zUaW7qy1AXVz9OtcqQdV1b8eoJI6mE23RHAj2V0Hfb/kltVJeVgud2kP0KKN0naMv2xV2yqfaH2c2rXJxYz0hLmY0u3mC/XG0ZeVDxRkBd+0TCy7G/XMRJbWSkvsezpmpZTcb6Nrd6FVLRpUaVhW8fSkH25W/xeiJ3M4yeg+2Wiuu92ijTf3o5XpLqg4dxy6z1PXlK2niPMDqFhwauUmpXo0Z7mYSsJwv6wVURJYl8sZ63Hza46yCrnKLL35ibqlQyK8BsylDnYymDY12aZDyNTG87JODc/6aNqfhA7JEkqs+RltIfc2CRBitaddllSS34E8domnRcaUBbHslf6hZVYkcVz5AKLbzL5e2yWc56F5YzjJIvccA+3gsXJ0pW+uyFI4mQ8nG8tngDxoliMBD5fsHjIQ8u3hD8vCZ5g8VK+LJORE4f3Fi8IORHPWxyEFMm5HshNDFE0kFl4T5L10WL903S6X4X3pKZx+/DMrka78Kwc8jcqRH4K4qj8V9V9uoNanFSvykFqf03ibNWB9WZx3zT+UcqenZ0V8sgDmyBdApg/efcTxoSbCwoSAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/f9374e6cf0ab/out.png cannot be read back: ValueError (0 bytes on disk)",
+    "done": false
+   },
+   "command": "optipng -quiet -out /small/f9374e6cf0ab/out.png in.png",
+   "duration_s": 0.041,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "3163  writev(3</small/f9374e6cf0ab/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEFELGsC/81XbW+bSBD+3l+x4pPd2LCwsLalunc+m+SsWBBhV0lVToiXpUFHwMdiO22T/94FkxhCwqWRbdWW2YWdeZ5hZnZnjESMACC3xF2TFic4QSQ4Nr3mOuALV0y4rptd42UaLKOvoPvfKiAp6MarFAj0xg5DwR+gnkyw60PbEdhzPpMLomzg/ukAeNvzfdfxROQQFwLhPeiDtZ1Q8F5ogyGA71BuRLwkETOBpK4Qet2bFQ27t31sYZlf2mlmiG4ZE12bfb7TrdnIOFNPpzOVzcczXb1SxxlUVwSqpqvaArS0GNCVew38ICQgToAXJMRN4+Rbu0oXBk72S4jthUFEeBrz/UNxrWgihLFrh8dnfSsf+vCiPi99LIjcMKak1Sz6TKQLychdJZTQTSaJj+b647G+la/qz4o+rzS5/qnoM673yFpI02+FHZcGY9Z07a+ZPj4vG/T42ldTfffWTDlw8/e2PS8hlD68NU3ttMXxDPUHTa2b2CPDuTU9nUyNOzbOz6aTO9iDsMMELRp8J0MZDnAH8Dx/X7ZxC1MKGS0dS/lh4knSwPMlBH81LjXoQyAfxNx9Y+7dyBJeJfqGesairii7qPcUjPpyPe6+7bosm+xUao0W1ulkfDn5IFzHN0RIVlFEEmETJ/9m866NqWj3PP8jq0tl4itLP+8ApqyOxmN1Pt8vutGAXipeS5vSjffaLb7TqG3p0lIblD9Pt8qBdlxR8asJIkr72XQHAD+U0VXY/0vuwQD395bbdfoDpHidpCnTH3vFutoXbjfntn1iPmMtYTY2dIvZcrVhdPuej/uO4+cNoyj+dh0js1XEWYkVj9e0HIvzbWzVLqSkzSsDHjZ1LDXZl7vF77nY0Tx+BLpfJqr6bqvIo+Z2vCTVBjXnFlvvefKCsvEcEbYINQtepVSvRI/21A9bLMu7w7avYCy+WM4aj5u8OhAJEyI6b64Or2YY/IYMRQ42MujWpVHkw9hQRws2LoxP2ricH8wOjHGRJS+jPeTGJglSsm41y7Ja8iOI1xbrvMiQMyVRvNDOzMSMTCSxC8y/yfTviVHMkQiLmSRhk91ID7eyKfXwhba9YUjKdDJa3JqIASFFyUcGny2YCCJo+qb85znDk02Es+UeGyVldG8iWc6IEDIlCDmWcx2QmRiSaNgT4T1L1keLtU+z2W4V3rOaJu3CM78Yb8OztNnfqJD4KYij4l9V++kOanBStSoHqfU1iVfLFqw2i7um8Y9C9uTkJJcnHtgE6TWA2ZN3PwFQ15lDChIAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/031bf9df0177/out.png cannot be read back: ValueError (0 bytes on disk)",
+    "done": false
+   },
+   "command": "optipng -quiet -out /small/031bf9df0177/out.png in.png",
+   "duration_s": 0.04,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "3167  writev(3</small/031bf9df0177/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEFELGsC/81XbXOaQBD+3l9xwydtFI53nKltLZLUiQMZtJN0SodBOCpTApbDl7bJf++BJEJIaJpRpzpyB7f7PMvu3u3Ks5IMANogd4VaFDMLImbm4DnVAV+oYkJ13ewaL9JgEX0D3R/LAKWgGy9TwOBrJwwZyLMzv+f5kJVlhjynM7kgygbqawfAjez7yBdcZSZwEDCvgQJWToLBa6YN+gC+4nMj4gWKiAkodZnQ614vcdjdKJItCfTCSTNDDNscGvr4841hjwfmmXY6Gmtkro4N7UpTM6guCzTd0PQpaOkxwEt3DvwgRCBOgBckyE3j5Ge7ShcGs+yXIMcLgwjROKaVQ3EtccKEseuEx2d9KR//5kl9mntbELlhjFGrWfSRSBeSkbtMMMLrTFI6muuPx/pSvqo/K/q02OT6h6KPuN5DKyZNfxZ2XJqEWTf0D2NDPS8bdP/aVyNj99ZEOXDz93Y8L0EY3701Tp20RdEE9TdO7evYQ/2JPTodjswbMk7ORsMbKEPYIYI2Dn6hvgB7UgfQNH1btnELUwoZLh1L+WHiIQHBmeLBf41LDfoQyAcxd9+YezeyhFeJvqmdkaiL4i7qsijxilCPu++4LskmJ+Vag6l9OlQvh2+YeXyNmGQZRShh1nHyPZt3e8mPzfc58t6SulQmvrKN8w4gytpAVbXJZL/oZgN6qXgtHIzX3nO3+E6jtqVLS21Q/jzcKgfacUXFryaI7O5n0x0A/FBGV2H/lty9nqTsLbfr9AdI8TpJU6bf94p1tS/Ubk5t+8R8RlrCbGzoFrPlasPI9VyPU4SZnzeMLPvfdYzEVlbKSix7vKblWJwvY6t2ISVtWuzRsKljqck+3S3+ysWO5vEj0P0zUdV3W0Wab27HS1JtUHNusfUeJy8oG88RZotQs+BZSvVKdG9P/bCVBGF32CqiJLFPlrPG4yavDr4rO17Pe3kT9UwGJPyHDEUONjIY9qVZ5INqaoMpGafmJ10t5wexQ5KkIkueRrvLjXUSpGjVapYlteR3EK9s0nmhPmVxLHuhn1mJFVk8Ry4w/yajj0OzmPMsLGYcJ1nkhru7FSxOli707Q1BEkfDwXRj8QSIF8V8JPDZgsVDHlq+Jbw/J3iCxUvZskxGThzcWrwgZEQ8b3EQUiTnOiAzMURRX2bhLUnWe4v1T+PxbhXekprG7cIzuVC34Vk45G9UiPwUxFHxr6r9cAc1OKlalYPU/pbEy0ULVpvFXdP4rpA9OTnJ5ZEH1kE6BzB78uoP4Y3zegoSAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/d2bcc6201139/out.png cannot be read back: ValueError (0 bytes on disk)",
+    "done": false
+   },
+   "command": "optipng -quiet -out /small/d2bcc6201139/out.png in.png",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "3171  writev(3</small/d2bcc6201139/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEFELGsC/81XUXOiSBB+318xxZNuFAYGBq1a985TkrNiQQrdSq6WKwph2FBHwGNQk93kv9+AJEJIuGxKrdXSGZju/prunukPJKoiAOSWuGvS4oRFEAkLh15zHfCVKyZc183+42UaLKNvoPvvKiAp6MarFAj0xglDwZMWroslKIqoL7D7fCYXRNnA/d0B8Fb1fYKQIvcVBQLhI+iBtZNQ8FFogwGAH1DuRLwkEXOBpK4Qet2bFQ27tz1sY5lfOmnmiGGbY0Of/nVv2NOheaadTqYam4+mhnaljTJTXRFouqHpc9DSY0BX7jXwg5CAOAFekBA3jZO7dhUuDBbZLyGOFwYR4WnM9w6FtaKJEMauEx4f9b146NOr+rz0uQByw5iSVrPoC5kuJCN3lVBCN5kkPlroj4f6XrxqPCv6vNIU+ueiL4TeI2shTe8KPy5Nhqwb+h9TY3Redujpsa8mxu6pmXLg5s/teF5CKH18apo6aYvjmdUfNLVvYo8MZvbkdDwx79k4O5uM76EKYYcJ2jT4TgYy7OMO4Hn+oezj1kwpZbR0LOWHia/6oiqpIvzZvNRMH8LyQdzdt829O1myV8m+qZ2xrCvKLuuqglFPrufdd1yXVZOTSq3h3D4djy7Hn4Tr+IYIySqKSCJs4uSfbN5dKOjOhsvwM+tLZeAr2zjvAKasDUcjbTbbr3WzwXqpeS0dSjfeW7f4TqO2pUtLbVD+PN8qB9pxRcevFgiG+9l0BzB+KKerZv+vuPt93NtbbdfhD1DidZCmSn/iinW1r9xuzm15Yj5jlDAbG9hitlwljAruSQQ6Cz8njKL4yzFG5quIsxYrHo+0HAvzfWhVFlLS5pU+D5sYS032dbb4PRc7WsSPAPfTQNXYbRV51EzHS1JtUAtusfVeBi8gG88RYWuh5sGblOqd6Mmf+mGLZXl32PYUjMVX21njcbN9KWWtwem5zrtJ1BsRPPEXRChqsBHBsC/Noh5Gpjacs3FuftFH5fpgfmCMiyp53dpjbWySICXrVrMs6yU/gnhtM+ZFBpwlieKFfmYlVmQhif3B/JtM/hybxRyJsJhJErbYhfR4KVuSii/07QWzpEzGw/mthZghpCj5yMxnCxaCCFq+Jf9+zuzJFsLZsspGSRk+WEiWMyCELAlCjtVcB2QuhiQaMNb8wIr1yWP9y3S6W4UPrKdJu/TMLkbb9Cwd9hoVEj8FcVS8VbWf76CGIFW7cpDa35J4tWzBKlnckcbfCtmTk5NcnnhgE6TXAGZ3PvwH6jckmwoSAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "/small/c72226bb35f7/out.png cannot be read back: ValueError (0 bytes on disk)",
+    "done": false
+   },
+   "command": "optipng -quiet -out /small/c72226bb35f7/out.png in.png",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "free bytes before run: 0, after: 0",
+    "3175  writev(3</small/c72226bb35f7/out.png>, [{iov_base=\"\\211PNG\\r\\n\\32\\n\\0\\0\\0\\rIHDR\\0\\0\\0\\310\\0\\0\\0\\226\\10\\2\\0\\0\\0\\24\\276PN\\0\\0\\2\\215IDATx\\332\\355\\332\\211\\215\\3030\\f\\4@K\\314\\365\\337\\3625A}\\344\\0\\333\\200\"..., iov_len=710}, {iov_base=NULL, iov_len=0}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 0
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEFELGsC/81XYXOaTBD+3l9xwydtFA4ODp2pfV+LJK8TBzJoJ+mUDoNwNLQEfAE1TZP/3gNJhJDQNKNOdeQObvd5lt292xXxsgQAuSbOirQYbu6H3NxOLpkO+MwUE6brZNdokfqL8Cvo/r/0SQq60TIFXHJlBwHnyIIg4PkcSZ7M0edsJueH2cB86QB4LXueK4mCiB0eAu4t6IGVHSfgLdcGAwDfoNyIaEFCagJJHS5wu1fLJOhe97CFRXZhp5khumWMdG3y6Va3JkPjRD0eT1Q6Vya6eqEqGVSXB6qmq9oMtLQIJEvnEnh+QEAUA9ePiZNG8Y92lS7w59kvJrYb+CFhk4jt7YtrmcRcEDl2cHjW1/Khd8/qs8L7gsgJooS0mkWfiHQhGTrLOCHJOpPEB3P94Vhfy1f1Z0WflZpc/1j0Cde7ZMWl6Y/CjnODMmu69mGiK6dlgx5e+2Ksb9+aKvtO/t6268YkSe7fOknttMWwFPVnklpXkUsGU2t8PBobt3ScnoxHt1CGsEMFrcS/IQMR9nEHsCx7V7ZxA1MKWVI6lvLDhPB9z+k7ffincalB7wN5L+buGnPnRpbwKtE31BMadUnaRl2WMOqJ9bh7tuPQbLJToTWcWccj5Xz0jruMrggXL8OQxNw6ir9n8673nfekb+jmPa1LZeILSz/tAKqsDhVFnU53i240oJeK18JOkrX70i2+1aht6dJSG5Q/j7fKnnZcUfGrCTLv7WbT7QF8X0ZXYX+X3P0+7u0st+v0e0jxOklTpj/0inW1z8x2zmz6xHxGW8JsbOgWs+Vqw8gTGSEbzb28YeT5v65jpLbyOCux/OGalkNxvo6t2oWUtFmpz8KmjqUm+3y3eJOLHczjB6D7Y6Kq7zaKLGpux0tSbVBzbrH1niYvKBvPEW6DULPgRUr1SvRgT/2wxaK4PWx7Esb8s+Ws8bjZVAfUF2Ro41c3US9lcP9ChiIHGxl069wo8kEx1OGMjjPjo6aU84PagTEusuR5tPvcWMd+SlatZllaS3760cqinRcZMKbA82faiRmboYkEeoH5Nx7/NzKKOeJhMaNgJr0R7m9FU5Dxmba5oUjSeDScXZuIAiFJykcKny2YCCJoeqb47ynFE02Es2WZjoI0vDORKGZECJkChAzNuQ7ITAxIOJB5eEeT9cFi7eNksl2Fd7SmCdvwTM+UTXgWNv0bFRAvBVFY/KtqP95BDU6qVmU/tb7G0XLRgtVmcds0/lPIHh0d5fLEBWs/vQQwe/LmF1PztFAKEgAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T21:59:30Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.png cannot be read back: error (355 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "optipng -quiet -out out.png in.png",
+   "duration_s": 0.04,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.png cannot be read back: error (355 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "optipng -quiet -out out.png in.png",
+   "duration_s": 0.038,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.png cannot be read back: error (355 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "optipng -quiet -out out.png in.png",
+   "duration_s": 0.04,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.png cannot be read back: error (355 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "optipng -quiet -out out.png in.png",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.png holds the expected 90000 bytes (sha256 73610e02013f55d6)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.png cannot be read back: error (355 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "optipng -quiet -out out.png in.png",
+   "duration_s": 0.039,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "out.png",
+ "problems": [],
+ "programs": "optipng -> /usr/bin/optipng",
+ "promise": "optipng writes the optimized image.",
+ "promise_url": "https://optipng.sourceforge.net/optipng-0.7.8.man1.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T21:59:28Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "optipng",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "OptiPNG version 0.7.8"
+}
