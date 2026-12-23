@@ -77,6 +77,8 @@ We looked at the site in a real browser on GitHub's machines (`.github/workflows
 
 **The macOS full-disk cases broke three times**, and none was published. The last cause was ours: the code that fills the disk left a half-written buffer, which Python wrote again, and failed on, when the file was closed. See METHOD.md.
 
+**A result that the file system may have made.** The first macOS full-disk run that worked used a FAT disk. 23 commands said 0 there, many of them macOS's own tools (seq, tail, rev, column, fmt). But Python, which is honest on Linux, also said 0, and its message came only when the file was closed. That points to FAT on macOS failing writes late. We held all 23 back and ran the cases again on APFS.
+
 **Test keys in the raw records.** A secret scanner finds "BEGIN OPENSSH PRIVATE KEY" in three `ssh-keygen -f` records. Those lines are the first 64 bytes of a write that failed, copied by strace: the fixed header of the key file format, made in a throwaway container, with no key material. We left them, because they are part of the proof. No other key, token or password is in the files or the git history; the only email addresses are GitHub's no-reply addresses and made-up `example.invalid` ones. One path from the build machine (`/home/claude/said-ok/bin/said-ok.mjs`) is in `tools/agent_trial/README.md`, because it is the exact text the agents in stage 8 were given.
 
 **20 results marked honest, attacked harder.** We chose 20 honest Ubuntu results at random (seed 20261223, from those not yet in the sweep, leaving out downloads and security checks) and ran the sweep on each: every single system call on the command's data was made to fail, one at a time. 14 stayed honest at every point. 6 said 0 at some point:
