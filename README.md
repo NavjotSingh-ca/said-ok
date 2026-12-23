@@ -647,7 +647,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 
 ## One call at a time: the sweep
 
-The tests above use one realistic fault each. The sweep asks a wider question: if any single system call on the command's own data fails (a write, a read, opening or closing a file), does the command still say OK? We traced a good run of <!--n:sweep_commands-->100<!--/--> commands, chose the calls that touch their data, and failed each one with `strace --inject`, 5 times each: <!--n:sweep_points-->1248<!--/--> points, <!--n:sweep_runs-->6,240<!--/--> runs. <!--n:sweep_lying-->31<!--/--> commands said OK at least once. A failed read that a command takes for the end of its input is the most common way. The full list, with every point, is in [data/sweep.json](data/sweep.json). How the points are chosen is in [METHOD.md](METHOD.md#the-sweep-stage-5).
+The tests above use one realistic fault each. The sweep asks a wider question: if any single system call on the command's own data fails (a write, a read, opening or closing a file), does the command still say OK? We traced a good run of <!--n:sweep_commands-->105<!--/--> commands, chose the calls that touch their data, and failed each one with `strace --inject`, 5 times each: <!--n:sweep_points-->1483<!--/--> points, <!--n:sweep_runs-->7,415<!--/--> runs. <!--n:sweep_lying-->37<!--/--> commands said OK at least once. A failed read that a command takes for the end of its input is the most common way. The full list, with every point, is in [data/sweep.json](data/sweep.json). How the points are chosen is in [METHOD.md](METHOD.md#the-sweep-stage-5).
 
 <!--table:sweep-->
 | Command | Said 0 when this one call failed | Also lies in the main tests |
@@ -655,6 +655,7 @@ The tests above use one realistic fault each. The sweep asks a wider question: i
 | `pdftotext in.pdf out.txt` | a write (ENOSPC), a write (EIO), a read (EIO) | yes |
 | `./app > out.txt   (a C program that prints with printf and returns 0)` | a write (ENOSPC), a write (EIO) | yes |
 | `./app > out.txt   (a C++ program that prints with std::cout)` | a write (ENOSPC), a write (EIO) | yes |
+| `./app > out.txt   (a C++ program that prints with std::cout)` | a write (ENOSPC), a write (EIO) | no |
 | `mlr --csv cat data.csv > out.txt` | a write (ENOSPC), a write (EIO) | yes |
 | `sox in.wav out.txt` | a write (ENOSPC), a write (EIO) | yes |
 | `xmllint --format data.xml > out.txt` | a write (ENOSPC), a write (EIO) | yes |
@@ -674,6 +675,8 @@ The tests above use one realistic fault each. The sweep asks a wider question: i
 | `printf '...\\n' $(seq 0 4999) > out.txt` | a read (EIO) | no |
 | `find src -type f \| sort \| cpio -o --quiet > out.txt` | a read (EIO) | no |
 | `csvcut -c id,price data.csv > out.txt` | a write (ENOSPC), a write (EIO) | no |
+| `/bin/echo $(seq 30000) > out.txt` | a read (EIO) | no |
+| `./app > out.txt   (a Haskell program that prints with printf)` | a write (ENOSPC), a write (EIO) | no |
 | `lz4 -q -c data.txt > out.txt` | a write (ENOSPC), a write (EIO) | no |
 | `mysqldump mydb \| gzip > out.txt` | a write (ENOSPC), a write (EIO) | yes |
 | `openssl base64 -in data.txt > out.txt` | a read (EIO) | no |
@@ -681,8 +684,11 @@ The tests above use one realistic fault each. The sweep asks a wider question: i
 | `rg --no-filename fox data.txt > out.txt` | a write (ENOSPC), a write (EIO) | no |
 | `ruby app.rb > out.txt   (app.rb prints with puts)` | a write (ENOSPC), a write (EIO) | no |
 | `sqlite3 app.db < schema.sql` | a read (EIO) | no |
+| `zip -q -r - src > out.txt` | a read (EIO) | no |
 | `while read -r f; do gzip "$f"; done < list.txt` | a read (EIO) | yes |
 | `ffmpeg -nostdin -loglevel error -i in.wav out.txt` | a read (EIO) | no |
+| `git -C repo diff HEAD~1 > out.txt` | opening a file (EACCES) | no |
+| `xxd -r -p hex.txt > out.txt` | a read (EIO) | no |
 <!--/table-->
 
 A single injected error is a harsher test than real life: a read error on a healthy disk is rare. So these results are kept apart from the main table.

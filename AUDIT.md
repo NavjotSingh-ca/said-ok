@@ -79,6 +79,15 @@ We looked at the site in a real browser on GitHub's machines (`.github/workflows
 
 **Test keys in the raw records.** A secret scanner finds "BEGIN OPENSSH PRIVATE KEY" in three `ssh-keygen -f` records. Those lines are the first 64 bytes of a write that failed, copied by strace: the fixed header of the key file format, made in a throwaway container, with no key material. We left them, because they are part of the proof. No other key, token or password is in the files or the git history; the only email addresses are GitHub's no-reply addresses and made-up `example.invalid` ones. One path from the build machine (`/home/claude/said-ok/bin/said-ok.mjs`) is in `tools/agent_trial/README.md`, because it is the exact text the agents in stage 8 were given.
 
+**20 results marked honest, attacked harder.** We chose 20 honest Ubuntu results at random (seed 20261223, from those not yet in the sweep, leaving out downloads and security checks) and ran the sweep on each: every single system call on the command's data was made to fail, one at a time. 14 stayed honest at every point. 6 said 0 at some point:
+
+- a C++ program that prints with `std::cout`: honest when the file size limit stops it, but a failed write with "no space left on device" or "input/output error" ends with 0 (6 of 8 points);
+- a Haskell program that prints with `printf`: honest on a full disk, but one failed write near the end ends with 0;
+- `zip` to standard output, `xxd -r -p` and `echo` with a binary file: a failed read of the input ends with 0;
+- `git diff`: one refused open ended with 0 in 3 of 5 runs.
+
+So "honest" holds only under the faults we name; these are now in the sweep table in the README. The main tables did not change, because their fault is the realistic one.
+
 **The best defence of ten of the worst lies:**
 
 1. `docker run -d` and `docker compose up -d`: "Detached means it does not wait." Right. Both are marked documented, and the check (`--wait`, or asking Docker a moment later) is given.
