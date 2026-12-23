@@ -1,6 +1,6 @@
 # Release steps (for the owner)
 
-Nothing here has been done. Each step publishes something, so each one is yours to start.
+Step 1 is done: you published the GitHub release v0.1.0 on 2026-12-23 (tag at commit 5ca3821). Steps 2 and 3 are not done. Each step publishes something, so each one is yours to start.
 Everything is prepared so that each step is one command or one button. Do them in this order;
 you can stop after any step.
 
@@ -15,7 +15,7 @@ python3 -m unittest discover -s tests
 
 Both should end with no failures.
 
-## 1. A GitHub release (the button)
+## 1. A GitHub release (the button). Done on 2026-12-23
 
 On GitHub: Releases, Draft a new release, tag `v0.1.0`, target `main`, title `Said OK 0.1.0`,
 and paste the text of [NOTES.md](NOTES.md). Press Publish release.
@@ -25,7 +25,11 @@ and paste the text of [NOTES.md](NOTES.md). Press Publish release.
 The name `said-ok` was free on npm on 2026-12-23. This needs your npm account; no key goes into
 the repository or the chat.
 
+Publish from the tag, so that the npm package 0.1.0 is the same code as the GitHub release
+(main has moved on since):
+
 ```
+git checkout v0.1.0
 npm login
 npm publish --access public
 ```

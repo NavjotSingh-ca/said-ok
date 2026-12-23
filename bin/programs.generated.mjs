@@ -546,6 +546,12 @@ export const PROGRAMS = {
   "sbcl-format--dev-full",
   "sbcl-format--disk-full-middle"
  ],
+ "scp": [
+  "scp-legacy--disk-full",
+  "scp-legacy--disk-full-middle",
+  "scp-sftp--disk-full",
+  "scp-sftp--disk-full-middle"
+ ],
  "sed": [
   "sed--dev-full",
   "sed--disk-full-middle",

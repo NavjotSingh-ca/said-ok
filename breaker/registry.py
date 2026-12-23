@@ -15,8 +15,9 @@ from cases_db2 import all_cases as _db2
 from cases_host import all_cases as _host
 from cases_docs import all_cases as _docs
 from cases_eleven import all_cases as _eleven
+from cases_twelve import all_cases as _twelve
 
-STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host() + _docs() + _eleven()
+STAGE6 = _six_a() + _six_b() + _six_c() + _six_d() + _six_e() + _six_f() + _db2() + _host() + _docs() + _eleven() + _twelve()
 from agent_trial import ALL as TRIALS
 
 CASES = STAGE2 + STAGE3 + DATABASES + TESTRUNNERS + PACKAGES + STAGE6 + TRIALS
@@ -61,3 +62,6 @@ for _i in CAT_CURE_FOR:
 
 from cases_eleven import add_cures as _add_cures  # noqa: E402
 _add_cures(BY_ID)
+
+from cases_twelve import add_cures as _add_cures_12  # noqa: E402
+_add_cures_12(BY_ID)

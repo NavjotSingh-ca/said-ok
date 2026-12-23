@@ -27,7 +27,7 @@ This file is the memory of the project. If everything else is lost, this file an
 
 - Families from the plan still not tested, each with its reason in README.md: kubectl, terraform, scp, apk, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign. The packaging ones need a local copy of their registry, like the apt and npm mirrors we already have.
 - pnpm on a cut download is not tested on Ubuntu (each of its 30 runs hangs about 5 minutes); on Debian and Alpine it hangs.
-- The release waits for the owner's button (release/RELEASE.md).
+- The GitHub release v0.1.0 is out (the owner published it on 2026-12-23). npm and the MCP registry are still the owner's steps (release/RELEASE.md).
 
 ## Done in the third round (2026-12-23, after "Keep working")
 
@@ -48,7 +48,7 @@ This file is the memory of the project. If everything else is lost, this file an
 - Met: results repeated in public on GitHub Actions (repeat, macos and host workflows).
 - Met as far as we know: PRIOR-ART, METHOD, AUDIT, PROGRESS and HANDOVER were updated today; nobody but Claude has read them yet.
 - Met for README, site and release notes (built from the data, numbers between markers). AUDIT.md and PROGRESS.md have a few numbers written by hand from the data.
-- Met: release prepared, waiting for the owner's button.
+- Met: release prepared; the owner published the GitHub release v0.1.0 on 2026-12-23. npm and the MCP registry are not published yet.
 
 ## Done in stage 10 (going around again)
 

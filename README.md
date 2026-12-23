@@ -4,7 +4,7 @@
 
 Not always. When a server answers "404 Not Found", `curl -o file.txt URL` saves the error page as `file.txt`, prints nothing and says OK. When the disk is full, a Node.js program that prints with `console.log` loses its output, prints nothing and says OK.
 
-We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->92<!--/--> of <!--n:commands-->320<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->320<!--/--> commands use <!--n:tools-->185<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS, macOS 26.7.3<!--/-->, in <!--n:runs-->8,940<!--/--> runs with a fault. On macOS only server errors, cut downloads and failing steps are tested so far, because macOS has no strace to prove the other faults.
+We broke things on purpose (a full disk, a server error, a cut connection, one failing step in a pipe) and checked every result with a separate check. So far, <!--n:lying_commands-->92<!--/--> of <!--n:commands-->322<!--/--> commands said OK when the job was not done. (A command here is a program and the way it is written, so `sort -n` and `sort -u` count twice; the <!--n:commands-->322<!--/--> commands use <!--n:tools-->186<!--/--> programs.) The others were honest: they failed and said so. Tested on <!--n:systems-->Alpine Linux v3.21, Debian GNU/Linux 12 (bookworm), Ubuntu 24.04.5 LTS, macOS 26.7.3<!--/-->, in <!--n:runs-->8,960<!--/--> runs with a fault. On macOS only server errors, cut downloads and failing steps are tested so far, because macOS has no strace to prove the other faults.
 
 This is an early version. More commands, more faults and more systems are coming. See [PROGRESS.md](PROGRESS.md).
 
@@ -434,6 +434,8 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `wc -c < data.txt > out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs |
 | `wc -l < data.txt > out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs (said 0 on another system, see above) |
 | `wc -w < data.txt > out.txt` | The output goes to a small disk that is already full | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs; macOS: broken test in 0 of 0 runs (said 0 on another system, see above) |
+| `scp -O data.txt server:out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
+| `scp data.txt server:out.txt` | The output goes to a small disk that is already full | Ubuntu: honest in 5 of 5 runs |
 | `qpdf in.pdf out.pdf` | The output goes to a small disk that is already full | Alpine: honest in 5 of 5 runs (said 0 on another system, see above) |
 | `7z x -bd -y -odest pkg.zip` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `bzcat data.txt.bz2 > out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
@@ -585,6 +587,8 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 | `git clone -q repo dest/clone` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `git pull origin main   (the local repository is on a disk that is nearly full)` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `git push origin main   (the remote repository is on a disk that is nearly full)` | The output goes to a small disk with only 16 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
+| `scp -O data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
+| `scp data.txt server:out.txt` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Ubuntu: honest in 5 of 5 runs |
 | `./app > out.txt   (an Ada program that prints with Put_Line)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Alpine: honest in 5 of 5 runs; Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `mono app.exe > out.txt   (a C# program that prints with Console.WriteLine)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |
 | `deno app.js > out.txt   (app.js prints with console.log)` | The output goes to a small disk with only 8 KiB free, so it fills up in the middle | Debian: honest in 5 of 5 runs; Ubuntu: honest in 5 of 5 runs |

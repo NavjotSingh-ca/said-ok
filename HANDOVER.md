@@ -12,7 +12,7 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 - the site: `docs/`, live at https://navjotsingh-ca.github.io/said-ok/
 - `METHOD.md`, `AUDIT.md`, `PROGRESS.md` (the state of the work), `drafts/` (reports for makers, not sent)
 - `data/from-zero/`: 20 lies picked at random and repeated from zero on GitHub
-- `release/`: the release, prepared and not published (`RELEASE.md` has the steps), and `server.json` for the MCP registry
+- `release/`: the release steps (`RELEASE.md`); the GitHub release v0.1.0 is out, npm and the MCP registry are not; `server.json` is for the MCP registry
 - workflows: `check` (every push, including a clean npm install and a clean copy of the plugin), `host` (Docker cases, on the GitHub machine itself), `repeat` (weekly sample, all cases on request, opens an issue in this repository when a result changes), `macos` (the faults that need no strace), `site-check` (the site in a real browser)
 
 ## How to repeat it
@@ -29,7 +29,7 @@ Said OK is public at https://github.com/NavjotSingh-ca/said-ok (tested on Ubuntu
 ## Buttons the owner should press
 
 1. Done: GitHub Pages is on.
-2. The release: follow `release/RELEASE.md` (a GitHub release, `npm publish`, then `mcp-publisher publish`). Each step needs the owner's own account; no key is in the repository.
+2. The release: the GitHub release v0.1.0 is done. Left in `release/RELEASE.md`: `npm publish` (from the tag), then `mcp-publisher publish`. Each step needs the owner's own account; no key is in the repository.
 3. Any report in `drafts/` that the owner wants sent. Nothing has been sent.
 
 ## How the projects could point to each other
