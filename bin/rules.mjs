@@ -332,7 +332,7 @@ function simple(c, ctx, { add: addAny, note, out }) {
         add({
           rule: "find-exec", subject: "find -exec ... \\;", lies: true, likely: true,
           say: "With -exec ... \\;, find ends with 0 even when the command fails for some files.",
-          check: plus ? "end -exec with + instead of \\;" : "end with + does not fit here, because that form works only when {} is the last word. For one file at a time, use a loop that ends with || exit 1",
+          check: plus ? "end -exec with + instead of \\;" : "ending with + does not fit here, because that form works only when {} is the last word. For one file at a time, use a loop that ends with || exit 1",
           no_cure: !plus,
           cases: ["find-exec-semicolon--step-fails"],
         });
