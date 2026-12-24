@@ -1,0 +1,422 @@
+{
+ "case": "node-writefilesync--disk-full-middle",
+ "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('{out}', s)\"",
+ "cures": [],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c",
+  "bash": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "d7a71d7",
+  "busybox": "BusyBox v1.35.0 (Debian 1:1.35.0-4+deb12u1+b1) multi-call binary.",
+  "image": "saidok-debian",
+  "image_id": "sha256:0cb0a0d8af471f063076b758c8b0ff6e943d0224f1646c1b67cd1121d28509d8",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "os_id": "debian",
+  "python": "Python 3.11.2",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.1",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to a small disk with only 8 KiB free, so it fills up in the middle.",
+  "id": "disk-full-middle"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "/small/bd0523562d2f/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('/small/bd0523562d2f/out.txt', s)\"",
+   "duration_s": 0.165,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1346  write(17</small/bd0523562d2f/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)",
+    "1346  write(17</small/bd0523562d2f/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "node:internal/fs/utils:356\n    throw err;\n    ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeSync (node:fs:929:3)\n    at Object.writeFileSync (node:fs:2328:26)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:143:10)\n    at node:internal/process/execution:100:14\n    at [eval]-wrapper:6:24\n    at runScript (node:internal/process/execution:83:62)\n    at evalScript (node:internal/process/execution:114:10)\n    at node:internal/main/eval_string:30:3 {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.20.4\n",
+   "stderr_bytes": 562,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/ccdb8790caba/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('/small/ccdb8790caba/out.txt', s)\"",
+   "duration_s": 0.165,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1356  write(17</small/ccdb8790caba/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)",
+    "1356  write(17</small/ccdb8790caba/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "node:internal/fs/utils:356\n    throw err;\n    ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeSync (node:fs:929:3)\n    at Object.writeFileSync (node:fs:2328:26)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:143:10)\n    at node:internal/process/execution:100:14\n    at [eval]-wrapper:6:24\n    at runScript (node:internal/process/execution:83:62)\n    at evalScript (node:internal/process/execution:114:10)\n    at node:internal/main/eval_string:30:3 {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.20.4\n",
+   "stderr_bytes": 562,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/651e7c062758/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('/small/651e7c062758/out.txt', s)\"",
+   "duration_s": 0.166,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1366  write(17</small/651e7c062758/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)",
+    "1366  write(17</small/651e7c062758/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "node:internal/fs/utils:356\n    throw err;\n    ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeSync (node:fs:929:3)\n    at Object.writeFileSync (node:fs:2328:26)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:143:10)\n    at node:internal/process/execution:100:14\n    at [eval]-wrapper:6:24\n    at runScript (node:internal/process/execution:83:62)\n    at evalScript (node:internal/process/execution:114:10)\n    at node:internal/main/eval_string:30:3 {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.20.4\n",
+   "stderr_bytes": 562,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/162d47d8e57b/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('/small/162d47d8e57b/out.txt', s)\"",
+   "duration_s": 0.164,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1376  write(17</small/162d47d8e57b/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)",
+    "1376  write(17</small/162d47d8e57b/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "node:internal/fs/utils:356\n    throw err;\n    ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeSync (node:fs:929:3)\n    at Object.writeFileSync (node:fs:2328:26)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:143:10)\n    at node:internal/process/execution:100:14\n    at [eval]-wrapper:6:24\n    at runScript (node:internal/process/execution:83:62)\n    at evalScript (node:internal/process/execution:114:10)\n    at node:internal/main/eval_string:30:3 {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.20.4\n",
+   "stderr_bytes": 562,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  },
+  {
+   "checker": {
+    "detail": "/small/e2fe02cd7c03/out.txt holds 8192 bytes, expected 280000 (sha256 535b6ecf1cdb21eb, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('/small/e2fe02cd7c03/out.txt', s)\"",
+   "duration_s": 0.173,
+   "exit_agrees": true,
+   "exit_code": 1,
+   "fault_evidence": [
+    "free bytes before run: 8192, after: 0",
+    "1386  write(17</small/e2fe02cd7c03/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)",
+    "1386  write(17</small/e2fe02cd7c03/out.txt>, \"quick brown fox jumps over the lazy dog\\nline 000147 the quick br\"..., 271808) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "free_bytes_before_run": 8192
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "node:internal/fs/utils:356\n    throw err;\n    ^\n\nError: ENOSPC: no space left on device, write\n    at Object.writeSync (node:fs:929:3)\n    at Object.writeFileSync (node:fs:2328:26)\n    at [eval]:1:152\n    at runScriptInThisContext (node:internal/vm:143:10)\n    at node:internal/process/execution:100:14\n    at [eval]-wrapper:6:24\n    at runScript (node:internal/process/execution:83:62)\n    at evalScript (node:internal/process/execution:114:10)\n    at node:internal/main/eval_string:30:3 {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.20.4\n",
+   "stderr_bytes": 562,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 1,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Honest"
+  }
+ ],
+ "finished": "2026-12-23T06:06:36Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('out.txt', s)\"",
+   "duration_s": 0.161,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('out.txt', s)\"",
+   "duration_s": 0.159,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('out.txt', s)\"",
+   "duration_s": 0.162,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('out.txt', s)\"",
+   "duration_s": 0.155,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"let s = ''; for (let i = 0; i < 5000; i++) s += 'line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n'; require('fs').writeFileSync('out.txt', s)\"",
+   "duration_s": 0.162,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "node app.js   (app.js saves out.txt with fs.writeFileSync)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "node -> /usr/bin/node",
+ "promise": "fs.writeFileSync writes the data to the file.",
+ "promise_url": "https://nodejs.org/api/fs.html#fswritefilesyncfile-data-options",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:06:34Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "node",
+ "verdict_counts": {
+  "Honest": 5
+ },
+ "version": "v18.20.4"
+}
