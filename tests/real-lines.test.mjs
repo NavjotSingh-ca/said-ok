@@ -77,7 +77,7 @@ test("curl: -f, -of, --fail-early, -o - and a pipe into a shell", () => {
 test("a check that does not fit the line is not offered", () => {
   assert.match(render(lookup("find . -exec mv {} {}.old \\;")), /works only when \{\} is the last word/);
   assert.match(render(lookup("sh -c 'pg_restore -l d | sort > l'")), /run it with bash/);
-  assert.match(render(lookup("grep fox data.txt > out.txt")), /put set -o pipefail in front/);
+  assert.match(render(lookup("grep fox data.txt > out.txt")), /Put set -o pipefail in front/);
 });
 
 test("Windows input gets a plain answer", () => {

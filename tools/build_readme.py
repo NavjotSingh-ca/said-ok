@@ -33,8 +33,9 @@ def best_cure(e):
     c = works[0] if works else None
     if not c:
         return "no short check found yet"
-    return "`%s`: caught %d of %d, false alarms %d of %d" % (
-        md(c["label"]), c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"])
+    return "`%s`: caught %d of %d, false alarms %d of %d%s" % (
+        md(c["label"]), c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"],
+        ". " + md(e["check_note"]) if e.get("check_note") else "")
 
 
 def hook_numbers():
@@ -119,7 +120,7 @@ def numbers(doc):
     return {
         "cases": "{:,}".format(s["cases"]), "commands": s["commands"], "tools": s["tools"],
         "runs": "{:,}".format(s["runs"]), "lying_cases": s["lying_cases"], "honest_cases": s["honest_cases"],
-        "lying_commands": s["lying_commands"],
+        "lying_commands": s["lying_commands"], "honest_commands": s["honest_commands"], "other_commands": s["other_commands"],
         # A lying command counts as cured when, on some system where it lied, a check caught it with no false alarm.
         "lying_commands_cured": len({(e["tool"], e["command"]) for e in lies if any(c.get("works") for c in e["cures"])}),
         "cures_working": s["cures_working"], "cures_tested": s["cures_tested"],

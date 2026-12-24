@@ -62,7 +62,7 @@ def entry(env, rec, notes):
     counts = rec.get("verdict_counts", {})
     valid = sum(n for v, n in counts.items() if v != "Not a test")
     lies = sum(counts.get(v, 0) for v in LIES)
-    result = headline(counts) if rec.get("status") == "ok" else "Broken test"
+    result = headline(counts)
     e = rec.get("environment", {})
     runs = rec.get("fault_runs", [])
     ex = first(runs, lambda r: r.get("verdict") == result) or (runs[0] if runs else None)
@@ -91,6 +91,7 @@ def entry(env, rec, notes):
         "documented_where": note.get("where") if lies else None,
         "what_happened": note.get("what_happened"),
         "short": note.get("short"),
+        "check_note": note.get("check_note") if lies else None,
         "cures": [{k: c[k] for k in ("label", "kind", "command", "caught", "under_fault",
                                       "false_alarms", "good_runs", "works")}
                   for c in rec.get("cures", [])],
@@ -117,7 +118,7 @@ def entry(env, rec, notes):
 def build():
     notes = json.load(open(NOTES)) if os.path.exists(NOTES) else {}
     entries = []
-    skipped = []
+    skipped, broken = [], []
     for env in sorted(os.listdir(RAW)) if os.path.isdir(RAW) else []:
         d = os.path.join(RAW, env)
         for name in sorted(os.listdir(d)):
@@ -130,6 +131,10 @@ def build():
                     # trial runs with fewer repeats are never published
                     skipped.append("%s/%s" % (env, rec["case"]))
                     continue
+                if rec.get("status") != "ok":
+                    # METHOD.md: when a rule fails the case is broken, and nothing is published for it.
+                    broken.append("%s/%s" % (env, rec["case"]))
+                    continue
                 e = entry(env, rec, notes)
                 if e["family"] == "security" and e["lies"]:
                     # Project rule: a security tool that says "verified" when it was not is not
@@ -137,23 +142,32 @@ def build():
                     print("PRIVATE: security lie in %s/%s, not published" % (env, rec["case"]), file=sys.stderr)
                     continue
                 entries.append(e)
-    order = {v: i for i, v in enumerate(SEVERITY + ["Not a test", "Broken test"])}
+    order = {v: i for i, v in enumerate(SEVERITY + ["Not a test"])}
     entries.sort(key=lambda x: (order.get(x["result"], 99), -x["lies"], x["id"], x["env"]))
+    results = {}
+    for x in entries:
+        if x["runs"]:       # "Not a test" is no result
+            results.setdefault((x["tool"], x["command"]), set()).add(x["result"])
     summary = {
         "cases": len(entries),
-        "commands": len({(x["tool"], x["command"]) for x in entries}),
-        "tools": len({x["tool"] for x in entries}),
+        "commands": len(results),
+        "tools": len({t for t, _ in results}),
         "faults": len({x["fault"] for x in entries}),
         "systems": sorted({x["versions"]["os"] for x in entries}),
         "runs": sum(x["runs"] for x in entries),
         "lying_cases": sum(1 for x in entries if x["result"] in LIES),
         "honest_cases": sum(1 for x in entries if x["result"] == "Honest"),
         "lying_commands": len({(x["tool"], x["command"]) for x in entries if x["result"] in LIES}),
+        # honest in every test, on every system; the rest neither lied nor failed cleanly (they hung, or worked around the fault)
+        "honest_commands": sum(1 for r in results.values() if r == {"Honest"}),
+        "other_commands": sum(1 for r in results.values() if r != {"Honest"} and not r & set(LIES)),
         "cures_tested": sum(len(x["cures"]) for x in entries),
         "cures_working": sum(1 for x in entries for c in x["cures"] if c["works"]),
     }
     if skipped:
         print("not published (too few repeats, a trial run?): %s" % ", ".join(skipped), file=sys.stderr)
+    if broken:
+        print("not published (broken test): %s" % ", ".join(broken), file=sys.stderr)
     doc = {"about": "Said OK results. Data is CC0. See METHOD.md for what each word means.",
            "schema": "data/schema.json", "summary": summary, "entries": entries}
     with open(os.path.join(ROOT, "data", "commands.json"), "w") as f:

@@ -4,10 +4,10 @@ name: host
 # systemctl start; systemctl runs with sudo, on this throwaway machine only).
 # They cannot run inside our own throwaway containers, so they run here, directly on a fresh
 # GitHub machine, as the runner's ordinary user, each in a new empty folder, without strace.
-# The only image used is alpine:3.21, pulled from Docker Hub like any package.
+# The only image used is alpine:3.21, fixed by its digest.
+# Runs only when someone starts it. It does not run by itself: it publishes nothing on its
+# own, and what it tests is documented behaviour of Docker, systemd and Kubernetes.
 on:
-  schedule:
-    - cron: "53 5 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -18,9 +18,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: The one image the cases use
-        run: docker pull alpine:3.21
+        run: |
+          docker pull alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+          docker tag alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab alpine:3.21
       - name: A small Kubernetes cluster on this machine (kind), with that image loaded
         run: |
           set -eu

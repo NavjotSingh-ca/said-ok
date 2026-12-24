@@ -147,9 +147,9 @@ def run_case(case, server, repeats=None):
         record["status"] = "not applicable"
         record["problems"] = ["runs only directly on a fresh GitHub machine (.github/workflows/host.yml)"]
         return record
-    if not missing and sys.platform == "darwin" and isinstance(case.fault, F.DiskFull) and os.environ.get("SAIDOK_MAC_DISK") != "1":
+    if not missing and sys.platform == "darwin" and isinstance(case.fault, F.DiskFull):
         # METHOD.md: on macOS we found no small disk where a full disk can be made and proven
-        # (HFS+ and FAT runs broke or failed late, APFS frees space too late). Set SAIDOK_MAC_DISK=1 to try.
+        # (HFS+ and FAT runs broke or failed late, APFS frees space too late).
         record["status"] = "not applicable"
         record["problems"] = ["no small disk on macOS where the full disk can be made and proven (METHOD.md)"]
         return record

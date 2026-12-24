@@ -1,11 +1,12 @@
 name: repeat
 
-# Repeats tests in public, on GitHub's machines.
-# Every week: a small sample on three systems. On request: any cases, or all.
-# When a result differs from the published data, it opens an issue in this repository.
+# Repeats tests in public, on GitHub's machines. Runs only when someone starts it
+# (Actions, repeat, Run workflow). It does not run by itself: the systems are fixed
+# releases (Ubuntu 24.04, Debian 12, Alpine 3.21), which get only small updates, so a
+# weekly repeat would mostly report its own trouble. See HANDOVER.md.
+# The report is on the page of the run. A result that looks different is tested a
+# second time before it is called changed.
 on:
-  schedule:
-    - cron: "17 5 * * 1"
   workflow_dispatch:
     inputs:
       cases:
@@ -23,11 +24,10 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.p.outputs.matrix }}
     steps:
@@ -41,14 +41,14 @@ jobs:
 
   repeat:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run the cases
         env:
           SAIDOK_RUNNER: github-actions
@@ -59,15 +59,30 @@ jobs:
             IDS=$(./break list | awk -v n="$SHARDS" -v i="${{ matrix.shard }}" '(NR - 1) % n == i')
             ./break run $IDS --env "${{ matrix.env }}"
           else
-            if [ "$CASES" = "sample" ]; then CASES="$(cat tools/weekly-sample.txt)"; fi
+            if [ "$CASES" = "sample" ]; then CASES="$(cat tools/sample.txt)"; fi
             ./break run $CASES --env "${{ matrix.env }}"
           fi
       - name: Hold back security results that lied (reported privately first)
         if: always()
         run: python3 tools/hold_back_security.py "data/raw/${{ matrix.env }}"
+      - name: Compare with the published data
+        env:
+          SAIDOK_RUNNER: github-actions
+        run: |
+          set +e
+          python3 tools/compare_results.py "${{ matrix.env }}" --ids changed.txt > report.md
+          if [ $? -eq 1 ]; then
+            echo "These look different, so they are run a second time: $(cat changed.txt)"
+            ./break run $(cat changed.txt) --env "${{ matrix.env }}"
+            python3 tools/hold_back_security.py "data/raw/${{ matrix.env }}"
+            python3 tools/compare_results.py "${{ matrix.env }}" --ids changed.txt > report.md
+            [ $? -eq 1 ] && echo "::warning::Changed on ${{ matrix.env }}: $(cat changed.txt)"
+          fi
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 0
       - name: Keep the raw records
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: raw-${{ github.event.inputs.tag || 'run' }}-${{ matrix.env }}-${{ matrix.shard }}
           path: data/raw/${{ matrix.env }}
@@ -91,22 +106,3 @@ jobs:
           git add data README.md
           git commit -qm "Raw records: ${{ matrix.env }}, run $GITHUB_RUN_ID"
           git push -f origin "$BR"
-          git checkout -q main
-          mkdir -p "data/raw/${{ matrix.env }}"
-          cp -rT "$tmp/raw" "data/raw/${{ matrix.env }}"
-      - name: Compare with the published data
-        if: always()
-        id: cmp
-        run: |
-          set +e
-          python3 tools/compare_results.py "${{ matrix.env }}" > changes.md
-          echo "changed=$?" >> "$GITHUB_OUTPUT"
-          cat changes.md
-      - name: Open an issue when a result changed
-        if: steps.cmp.outputs.changed == '1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "Result changed on ${{ matrix.env }} ($(date -u +%Y-%m-%d))" \
-            --body-file changes.md

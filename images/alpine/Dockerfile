@@ -21,15 +21,6 @@ RUN npm install -g jest@29.7.0 vitest@2.1.9 mocha@10.8.2 \
     && npm install -g typescript@5.7.2 eslint@9.17.0 prettier@3.4.2 esbuild@0.24.2 yarn@1.22.22 pnpm@9.15.1 \
     && (npm install -g bun@1.5.0 || echo "NOT AVAILABLE: bun") && (npm install -g deno@2.9.10 || echo "NOT AVAILABLE: deno") \
     && (pip install --break-system-packages --no-cache-dir uv==0.5.11 ruff==0.8.4 || echo "NOT AVAILABLE: uv ruff")
-RUN adduser -D -u 1000 runner \
-    && printf 'runner ALL=(root) NOPASSWD: /sbin/apk\n' > /etc/sudoers.d/runner-apk \
-    && chmod 0440 /etc/sudoers.d/runner-apk
-# apk's only source is the test mirror on 127.0.0.1:18080 that the tests start themselves. It signs
-# its package list with a key made here, for this image only, and trusted by apk.
-RUN mkdir -p /opt/saidok \
-    && openssl genrsa -out /opt/saidok/apk-test.rsa 2048 2>/dev/null \
-    && openssl rsa -in /opt/saidok/apk-test.rsa -pubout -out /etc/apk/keys/saidok-test.rsa.pub 2>/dev/null \
-    && chmod 0644 /opt/saidok/apk-test.rsa \
-    && printf 'http://127.0.0.1:18080/alpine/main\n' > /etc/apk/repositories
+RUN adduser -D -u 1000 runner
 USER runner
 WORKDIR /home/runner

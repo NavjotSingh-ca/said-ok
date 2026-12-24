@@ -175,7 +175,8 @@ export function lookup(text) {
       const same = lying.filter((x) => x.fault === e.fault);
       const c = f.no_cure ? null : bestCure(same);
       perFault.push({ fault: e.fault, case: e.id, system: [...new Set(same.map((x) => systemName(x.env)))].join(", "), command: e.shown,
-        fault_description: e.fault_description, said_0: `${e.lies} of ${e.runs}`, documented: e.documented, cure: c ? cureData(c) : null });
+        fault_description: e.fault_description, said_0: `${e.lies} of ${e.runs}`, documented: e.documented, cure: c ? cureData(c) : null,
+        check_note: c ? (same.find((x) => x.check_note) || {}).check_note || null : null });
       if (perFault.length >= 3) break;
     }
     const honest = rs.filter((e) => e.result === "Honest");
@@ -224,15 +225,6 @@ function firstSentence(t) {
 const PLAIN = { out: "out.txt", url: "URL", db: "mydb", file: "data.txt", outdir: "dest", sock: "/tmp/redis.sock", name: "NAME", prog: "myprogram", sha256: "SHA256" };
 const plain = (t) => t.replace(/(?<!\$|\{)\{(\w+)\}(?!\})/g, (m, k) => PLAIN[k] || m);
 
-// Things a tested check does not cover, said next to it.
-function caution(cure) {
-  if (/\| cat > /.test(cure.command) && !/pipefail/.test(cure.command)) return "put set -o pipefail in front, or the pipe hides a failure of the command itself";
-  if (/^add -v ON_ERROR|^\s*$/.test(cure.label)) return "";
-  if (/look for ERR/.test(cure.label)) return "only errors that start with ERR were tested; WRONGTYPE, NOAUTH and others have another first word";
-  if (/^\s*set -o pipefail; node --test/.test(cure.command)) return "newer Node versions print other text; add --test-reporter=tap";
-  return "";
-}
-
 const MANY = 8;
 export function render(ans) {
   const lines = [];
@@ -252,8 +244,7 @@ export function render(ans) {
       if (e.cure) {
         const cc = plain(e.cure.command);
         lines.push(`  check: ${e.cure.label} (tested${cc.length <= 100 ? " as: " + cc : ""}; caught ${e.cure.caught}, false alarms ${e.cure.false_alarms})`);
-        const c = caution(e.cure);
-        if (c) lines.push(`  note: ${c}.`);
+        if (e.check_note) lines.push(`  note: ${e.check_note}`);
       } else if (k.check) lines.push(`  check: ${k.check} (not tested as a check for this)`);
       else lines.push("  check: no tested check yet; look at the result itself before trusting the 0.");
     }

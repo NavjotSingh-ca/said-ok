@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Unit tests and data checks
         run: python3 -m unittest discover -s tests -v
       - name: Lookup tool, MCP server and hook tests
-        run: node --test tests/lookup.test.mjs
+        run: node --test tests/*.test.mjs
       - name: Clean install of the npm package, run through npm's link
         run: |
           set -eu
@@ -37,7 +37,7 @@ jobs:
           set -eu
           d="$(mktemp -d)"
           git archive HEAD | tar -x -C "$d"
-          npm install -g --no-audit --no-fund @anthropic-ai/claude-code > /dev/null
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.357 > /dev/null
           (cd "$d" && claude plugin validate .)
           export CLAUDE_PLUGIN_ROOT="$d"
           hook="$(python3 -c "import json; print(json.load(open('$d/hooks/hooks.json'))['hooks']['PostToolUse'][0]['hooks'][0]['command'])")"
@@ -49,7 +49,9 @@ jobs:
         run: |
           python3 tools/build_data.py > /dev/null
           python3 tools/build_lookup.py > /dev/null
-          git diff --exit-code -- data/commands.json data/commands.csv bin/programs.generated.mjs
+          python3 tools/build_readme.py
+          python3 tools/build_site.py
+          git diff --exit-code -- data bin README.md release docs
       - name: One real case, from a clean image
         env:
           SAIDOK_RUNNER: github-actions

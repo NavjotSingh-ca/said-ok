@@ -12,7 +12,7 @@ import re
 from core import pids_exits, pid_programs, remove_run_dir
 
 import os as _os
-# A small disk: a 1 MiB tmpfs mounted by the host script, or on macOS a RAM disk (SAIDOK_SMALL).
+# A small disk: a 1 MiB tmpfs mounted by the host script. Not on macOS (METHOD.md).
 SMALL_DISK = _os.environ.get("SAIDOK_SMALL", "/small")
 # On macOS there is no strace: only faults whose proof needs no trace can be tested.
 NO_TRACE = _os.environ.get("SAIDOK_NO_STRACE") == "1"

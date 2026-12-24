@@ -109,6 +109,8 @@ JS_UGLY = b"".join(b"const x%04d=%d\n" % (i, i) for i in range(4000))
 JS_PRETTY = b"".join(b"const x%04d = %d;\n" % (i, i) for i in range(4000))
 TS_SRC = b"".join(b"export const value%04d: number = %d;\n" % (i, i) for i in range(3000))
 TS_TOKENS = [b"value%04d = %d;" % (i, i) for i in range(3000)]
+# esbuild writes 1000 as 1e3, so its output is checked for the names only.
+ESBUILD_TOKENS = [b"value%04d = " % i for i in range(3000)]
 
 
 def inplace(name, ugly, pretty):
@@ -156,7 +158,7 @@ def code_tool_cases():
     out.append(Case("esbuild--disk-full-middle", "esbuild", "code tools",
                     "esbuild src/index.ts --bundle --format=esm --log-level=warning --outfile={out}",
                     "esbuild bundles the code into the output file.", "https://esbuild.github.io/api/#outfile",
-                    F.DiskFull(SMALL), AllRowsPresent(TS_TOKENS, "exports"), tsc_setup_out, "esbuild --version",
+                    F.DiskFull(SMALL), AllRowsPresent(ESBUILD_TOKENS, "exports"), tsc_setup_out, "esbuild --version",
                     out="bundle.js", label="esbuild src/index.ts --bundle --outfile=bundle.js"))
     return out
 
