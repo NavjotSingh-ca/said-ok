@@ -1,8 +1,9 @@
 # Release steps (for the owner)
 
-Step 1 is done: you published the GitHub release v0.1.0 on 2026-12-23 (tag at commit 5ca3821). Steps 2 and 3 are not done. Each step publishes something, so each one is yours to start.
-Everything is prepared so that each step is one command or one button. Do them in this order;
-you can stop after any step.
+The GitHub release v0.1.0 is out (2026-12-23). Version 0.2.0 is ready in the repository and not
+released. Nothing has to be done: the site, the plugin and `npx github:NavjotSingh-ca/said-ok` all
+use the main branch. The steps below only make a new release and add the npm package and the MCP
+registry. Each step publishes something, so each one is yours to start. You can stop after any step.
 
 Before you start: on a computer with Node 18 or newer and git, run
 
@@ -15,21 +16,21 @@ python3 -m unittest discover -s tests
 
 Both should end with no failures.
 
-## 1. A GitHub release (the button). Done on 2026-12-23
+## 1. A GitHub release (the button)
 
-On GitHub: Releases, Draft a new release, tag `v0.1.0`, target `main`, title `Said OK 0.1.0`,
+First look at the `check` workflow for the newest commit on main: it should be green.
+
+On GitHub: Releases, Draft a new release, tag `v0.2.0`, target `main`, title `Said OK 0.2.0`,
 and paste the text of [NOTES.md](NOTES.md). Press Publish release.
 
 ## 2. The npm package (`npx said-ok`)
 
 The name `said-ok` was free on npm on 2026-12-23. This needs your npm account; no key goes into
-the repository or the chat.
-
-Publish from the tag, so that the npm package 0.1.0 is the same code as the GitHub release
-(main has moved on since):
+the repository or the chat. Publish from the tag, so that the package is the same code as the release:
 
 ```
-git checkout v0.1.0
+git fetch --tags
+git checkout v0.2.0
 npm login
 npm publish --access public
 ```
@@ -49,7 +50,7 @@ mcp-publisher publish
 
 The server name is `io.github.NavjotSingh-ca/said-ok`. If the registry refuses the name because
 of its letter case, change it to `io.github.navjotsingh-ca/said-ok` in both `server.json` and the
-`mcpName` field of `package.json`, publish a new npm version (0.1.1), and try again. We could not
+`mcpName` field of `package.json`, raise the version, publish it to npm again, and try once more. We could not
 test this step without publishing.
 
 ## 4. The Claude Code plugin

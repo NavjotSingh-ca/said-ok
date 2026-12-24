@@ -18,19 +18,29 @@ This file is the memory of the project. If everything else is lost, this file an
 - 2026-12-23 Stage 8: 40 scripts by fresh AI agents, 20 with the lookup and 20 without, scored under faults (tools/agent_trial/, data/agent-trial.json).
 - 2026-12-23 Lookup bug found by a new test and fixed: a second `case "go":` made the go test rule unreachable.
 
-## Now
+## Where it stands (2026-12-23): finished
 
-- macOS full-disk cases are "not applicable": HFS+, FAT and APFS RAM disks were tried, and none gave a full disk that could be made and proven (METHOD.md). The FAT results are held back, not published.
-- GitHub Pages is on (2026-12-23). Another Claude added the "Works well with" section and marketplace entries for the owner's other projects (commits bb8cf1f and a394d82). Pull before you go on.
+Version 0.2.0. Nothing is half-built, and nothing runs by itself. The project can be left alone.
 
-## Next (not done; the owner asked to stop here on 2026-12-23)
+Last round (AUDIT.md section 14 has the details):
 
-- apk update (Alpine): the cases are written (breaker/cases_twelve.py, a signed mirror of our own), but on GitHub the good runs failed (apk kept an older list), so the test is broken and nothing is published. Find out why before trusting it.
-- scp on Alpine: the image has the SSH server but not the client, so the scp cases are "not applicable" there. Add openssh-client.
-- Not tested at all, each with its reason in README.md: terraform, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign.
-- tsc on a full disk and kubectl apply still have no tested check.
-- pnpm on a cut download is not tested on Ubuntu (each run hangs about 5 minutes); on Debian and Alpine it hangs.
-- npm and the MCP registry: the owner's steps in release/RELEASE.md.
+- The lookup has a real shell reader and shows a result only for the same form of a command. `tests/real-lines.json` holds 329 lines with answers checked by hand.
+- Broken tests are out of the data. They had added two commands to the count.
+- The three GitHub workflows that ran every week (repeat, host, macos) now run only when someone starts them. The tested systems are fixed releases that get only small updates, so a weekly run would mostly report its own trouble, and nobody would read it. GitHub also turns off timed workflows in a public repository after 60 days without activity.
+- `repeat` no longer opens issues. It writes its report on the page of the run, tests a different result a second time, and calls it changed only if it is still different.
+- The search box on the site gives the same answer as the command line tool.
+- The apk test is removed. Its good runs failed on GitHub (apk kept an older package list), and we could not repeat that here. The code is in git history: commit 7f3ab00.
+
+## Left out on purpose
+
+Each of these is named as not tested in README.md.
+
+- esbuild: our checker looked for `1000`, and esbuild writes `1e3`. The checker is fixed. On this machine, outside the container, the test then worked and esbuild was honest, 5 of 5. That is not a published result. To get one: push, then run the `repeat` workflow with `esbuild--disk-full-middle`, copy the raw records to `data/raw/`, and build.
+- scp on Alpine: the image has no scp client.
+- terraform, dnf, poetry, gem, composer, Maven, Gradle, mongosh, DuckDB, cosign: each needs a server, a registry or a package that our images do not have.
+- pnpm on a cut download on Ubuntu: each run hangs for about 5 minutes.
+- A tested check for `tsc --outDir` on a full disk and for `kubectl apply`.
+- npm and the MCP registry: the owner's steps, in release/RELEASE.md.
 
 ## Done in the fourth round (2026-12-23)
 
@@ -98,4 +108,5 @@ This file is the memory of the project. If everything else is lost, this file an
 - **Repository created private.** The tool we use can only create private repositories, and cannot change settings. The owner has to switch it to public (Settings, General, Danger zone, Change visibility). GitHub Pages needs that too.
 - **Breaker written in Python 3 with no dependencies**, run inside Docker containers. Python is on every test image we need (or easy to add), and the checker must not depend on the tool it checks.
 - **Lookup tool in Node.js with no dependencies**, so `npx` works, like the neighbour project Halfway.
+- **No timed runs** (2026-12-23): see "Where it stands".
 - **strace for fault injection and for proof.** It works on any program, including Go and static binaries, and its log line `(INJECTED)` is the proof that the fault happened.

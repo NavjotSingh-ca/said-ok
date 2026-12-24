@@ -26,6 +26,15 @@ class Ids(unittest.TestCase):
             names = [n.lower() for n in os.listdir(d)]
             self.assertEqual(len(names), len(set(names)), env)
 
+    def test_one_version_everywhere(self):
+        import json
+        read = lambda *p: json.load(open(os.path.join(ROOT, *p)))  # noqa: E731
+        v = read("package.json")["version"]
+        server = read("server.json")
+        self.assertEqual([server["version"], server["packages"][0]["version"], read(".claude-plugin", "plugin.json")["version"]], [v] * 3)
+        for name in ("NOTES.md", "RELEASE.md"):
+            self.assertIn(v, open(os.path.join(ROOT, "release", name)).read())
+
 
 if __name__ == "__main__":
     unittest.main()

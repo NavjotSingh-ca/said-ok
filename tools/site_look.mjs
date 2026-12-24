@@ -26,7 +26,18 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
     const rows = [...document.querySelectorAll("[data-search], tr, li, article")];
     return rows.filter((r) => r.offsetParent !== null && /pg_dump/.test(r.textContent)).length;
   });
+  // A whole line, typed and sent with Enter: the answer must be the one of the command line tool.
+  await page.fill("#q", "sudo -u postgres pg_dump mydb | gzip -9 > /backup/db.sql.gz");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${out}/${name}-whole-line.png` });
+  const answer = await page.evaluate(() => ({ text: document.getElementById("answer").textContent.slice(0, 200), focus: document.activeElement.id }));
+  if (!/can say OK when it failed/.test(answer.text) || answer.focus !== "answer") { console.error("no answer for a whole line", answer); process.exitCode = 1; }
   await page.fill("#q", "");
+  await page.waitForTimeout(400);
+  // With every entry open, nothing may push the page sideways.
+  const openWidth = await page.evaluate(() => { document.querySelectorAll("details").forEach((d) => { d.open = true; }); const w = document.documentElement.scrollWidth; document.querySelectorAll("details").forEach((d) => { d.open = false; }); return w; });
+  if (openWidth > viewport.width) { console.error("sideways scroll with open entries", openWidth); process.exitCode = 1; }
   // Keyboard: Tab to the first few stops and record what has focus.
   const focus = [];
   for (let i = 0; i < 4; i++) {
@@ -45,7 +56,7 @@ for (const [name, viewport] of [["phone", { width: 390, height: 844 }], ["deskto
   });
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   report.push({ size: name, viewport, page_width: width, sideways_scroll: width > viewport.width,
-    search_pg_dump_rows: visible, requests_outside_the_site: outside, script_errors: errors,
+    page_width_all_open: openWidth, search_pg_dump_rows: visible, whole_line_answer: answer, requests_outside_the_site: outside, script_errors: errors,
     first_tab_stops: focus, axe_violations: axe });
   await page.close();
 }

@@ -145,7 +145,7 @@ function walk(items, ctx, k) {
       const c = chain[0].cmds.length === 1 ? chain[0].cmds[0] : last.cmds[last.cmds.length - 1];
       const after = next[0].cmds[0];
       const closes = ["exit", "return"].includes(nameOf(after)) && after.argv.length < 2;   // a bare "exit" keeps the status
-      if (c.type === "simple" && canFail(c) && after.type === "simple" && nameOf(after) && !closes) lost.push({ a: label(c), b: label(after), last: n + 1 === all.length - 1 });
+      if (c.type === "simple" && canFail(c) && after.type === "simple" && nameOf(after) && !closes) lost.push({ a: label(c), b: label(after), last: n + 1 === all.length - 1 && next.length === 1 && next[0].cmds.length === 1 && !redirectsToFile(after) });
     }
 
     // ---- `a & wait`: wait without a job number always ends with 0

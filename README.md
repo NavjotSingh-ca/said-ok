@@ -172,7 +172,7 @@ A check "works" only if we tested it both ways: it caught the problem in every f
 
 ## Commands that were honest
 
-"Tested, honest" is a result too. These failed and said so with a non-zero exit code.
+"Tested, honest" is a result too. These failed and said so with a non-zero exit code. A few rows say "hung", "survived" (it did the job anyway) or "not a test" instead; [METHOD.md](METHOD.md#verdicts) says what these mean.
 
 <!--table:honest-->
 | Command | What broke | Result |
@@ -714,7 +714,9 @@ A first, small trial. Fresh AI agents wrote a bash script for five ordinary jobs
 npx -y github:NavjotSingh-ca/said-ok "pg_dump mydb | gzip > dump.gz"
 ```
 
-It reads real command lines with options, pipes, `&&`, `;`, loops, `sudo` and `bash -c '...'`. It answers from the tested data only: when the command lies, what to check instead, or "not tested". It never runs the command.
+For a script, use `said-ok - < build.sh`. The same lookup is in the search box on [the site](https://navjotsingh-ca.github.io/said-ok/).
+
+It reads real command lines and scripts: options, pipes, `&&`, `;`, loops, `case`, functions, here-documents, comments, `set -e`, `sudo` and `bash -c '...'`. It answers from the tested data only. A result counts only for the same form of a command: the same program and job, the same options (apart from harmless ones such as `-v`), and output that goes to the same kind of place. Otherwise it says "not tested in this form" and shows the nearest forms that were tested. It never runs the command.
 
 **Claude Code.** The plugin adds a skill, the MCP server and a hook:
 
@@ -723,7 +725,7 @@ It reads real command lines with options, pipes, `&&`, `;`, loops, `sudo` and `b
 /plugin install said-ok@said-ok
 ```
 
-The hook speaks only after a command ended with 0, when that command is known to lie in an ordinary situation (a server error, a failing step in a pipe or loop, a test runner that found no tests), and when nothing on the line checks the result. For test runners and `apt-get update` it speaks only when the output shows the problem. On all <!--n:hook_corpus-->31,252<!--/--> example commands of [tldr-pages](https://github.com/tldr-pages/tldr), it spoke <!--n:hook_spoke-->18<!--/--> times. If anything goes wrong inside it, it stays silent.
+The hook speaks only after a command ended with 0, when that command is known to lie in an ordinary situation (a server error, a failing step in a pipe or loop, a test runner that found no tests), and when nothing on the line checks the result. For test runners and `apt-get update` it speaks only when the output shows the problem. On all <!--n:hook_corpus-->31,252<!--/--> example commands of [tldr-pages](https://github.com/tldr-pages/tldr), it spoke <!--n:hook_spoke-->17<!--/--> times. If anything goes wrong inside it, it stays silent.
 
 **Any agent with MCP:**
 
@@ -731,7 +733,7 @@ The hook speaks only after a command ended with 0, when that command is known to
 { "mcpServers": { "said-ok": { "command": "npx", "args": ["-y", "github:NavjotSingh-ca/said-ok", "mcp"] } } }
 ```
 
-Two tools: `check_command` (look up a command line) and `list_lies`.
+Two tools: `check_command` (look up a command line) and `list_lies` (give a family, such as `shell` or `downloads`; the whole list is long).
 
 ## How it is tested
 
@@ -762,7 +764,9 @@ git clone https://github.com/NavjotSingh-ca/said-ok && cd said-ok
 - A result is true for the exact versions in its record. Another version, another system, or other options can give another answer.
 - Ubuntu 24.04, Debian 12 and Alpine 3.21 (where most tools are BusyBox) are tested; macOS only for server errors, cut downloads and failing steps. Windows is not tested. The same command can give another answer on another system, and often does.
 - Docker, Docker Compose, systemctl and kubectl are tested only on a fresh GitHub machine (Ubuntu 24.04, no container around them), because our throwaway containers have no Docker daemon, no systemd and no cluster; systemctl runs there with sudo, and kubectl talks to a small kind cluster made on that machine. Only one fault was tried there: the program dies at once, or a build step fails.
-- Not tested yet: terraform (it needs a cloud or a provider setup we have not built), apk (our test of it broke), dnf (it needs its own package mirror, which we have not built), poetry, gem, composer, Maven and Gradle (each needs a local copy of its package registry, not built yet), mongosh (no MongoDB server in the images), and DuckDB and cosign (not in the images yet). scp is not tested on Alpine, and Deno is not on Alpine, because it has no build for Alpine's C library.
+- Not tested yet: terraform (it needs a cloud or a provider setup we have not built), apk (we wrote a test, but it did not work and was removed), esbuild (our checker was wrong; it is fixed, but the test has not run on GitHub since), dnf (it needs its own package mirror, which we have not built), poetry, gem, composer, Maven and Gradle (each needs a local copy of its package registry, not built yet), mongosh (no MongoDB server in the images), and DuckDB and cosign (not in the images yet). scp is not tested on Alpine, and Deno is not on Alpine, because it has no build for Alpine's C library.
+- Two lies have no tested check: `tsc --outDir` on a full disk and `kubectl apply` when the program dies at once. `pnpm install` on a cut download is not tested on Ubuntu, because each run hangs for about 5 minutes.
+- Nothing here updates by itself. The tests on GitHub run when someone starts them.
 - Only the faults listed in [METHOD.md](METHOD.md) were tried. "Honest" means honest under those faults, not under every fault.
 - "Lie" is a short word for "said 0 when the job was not done". It does not say the makers did anything wrong.
 
@@ -774,7 +778,7 @@ Four tools for AI agents, for four different moments. Each works alone.
 | --- | --- | --- |
 | [homebound](https://github.com/NavjotSingh-ca/homebound) | before a command runs | It says no if the command would change files outside your project. |
 | [Halfway](https://github.com/NavjotSingh-ca/halfway) | after a command was killed | It says what is left behind, and which cleanup was tested. |
-| [Real Limits](https://github.com/NavjotSingh-ca/real-limits) | while you design or debug | It knows the sizes and times at which 112 programs really stop. |
+| [Real Limits](https://github.com/NavjotSingh-ca/real-limits) | while you design or debug | It knows the sizes and times at which programs really stop. |
 
 In Claude Code you get them from the same list:
 

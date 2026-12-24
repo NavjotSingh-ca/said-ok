@@ -9,7 +9,7 @@ What we did: good runs and fault runs use the same trace settings, so they diffe
 
 **/dev/full is not a real disk.** Every write to `/dev/full` fails at once. A real full disk can accept part of a write, and some file systems (ext4 with delayed allocation, network file systems) report the error only at `close` or `fsync`. What we did: most commands are also tested on a small disk (tmpfs) that fills up part way through. On 2026-12-23 we also repeated 40 commands on a real, nearly full ext4 disk, with a separate script and without strace (`tools/real_disk.py`, results in `data/real-disk.json`): the 10 lies lied and the 30 honest commands were honest, 5 of 5 times each. **Open:** no test on XFS, NFS or a quota; tmpfs and ext4 report ENOSPC at write time, which is the easy case for a program. A program that ignores errors from `close` would pass our disk tests and could still lose data on a real disk.
 
-**Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Windows and other kernels are not tested. macOS is tested only for the faults whose proof needs no strace (server errors, cut connections, a step that fails because its input is missing, a RAM disk that fills up), and only on GitHub's macOS machines, without a container. There the proof for a full disk is weaker: the disk was nearly full before the run and full after it, not a recorded failed call.
+**Containers.** Tests run in Docker on one Linux kernel (the build machine's, or GitHub's). The kernel is shared. Windows and other kernels are not tested. macOS is tested only for the faults whose proof needs no strace (server errors, cut connections, a step that fails because its input is missing), and only on GitHub's macOS machines, without a container. A full disk is not tested there (METHOD.md says why).
 
 **Our own machine.** A lie could come from something odd on the build machine. To check, we picked 20 lies at random, wrote the seed down first, and ran them again from zero on GitHub's machines (fresh clone, images built again). All 20 still lied (`data/from-zero`).
 
@@ -55,7 +55,7 @@ The stage 5 sweep fails one system call at a time with `strace --inject`. A read
 
 **A bug we found:** the rules had two `case "go":` labels, so the rule for `go test` with no test files could never run. A new test now fails if any program has two labels.
 
-**The lookup can only say "not tested"** for programs it does not know. It never guesses, but it matches commands by their first word and, for some programs, the subcommand. A tested `openssl dgst` lie does not mean every `openssl` command lies; the answer shows the exact command that was tested.
+**The lookup compares forms, not runs.** It says a result counts when the program, the job, the options and the kind of output are the same as in a test. A list in `bin/forms.mjs` says which options are harmless (`-v`, `-q`, a host name, a compression level). That list is our judgement. For general shell traps (a pipe, a loop, `;`, `$( )`) it shows the result of one tested example for every line with the same shape, because the shell, not the program, decides the exit code there.
 
 ## 10. Security tools
 
@@ -74,7 +74,7 @@ Some checks only work with something the command itself cannot know. A download 
 
 ## 12. The site
 
-We looked at the site in a real browser on GitHub's machines (`.github/workflows/site-check.yml`, served from the machine itself): at phone and desktop width it does not scroll sideways, the search finds pg_dump, every keyboard stop we checked shows a focus outline, the page loads nothing from outside, and axe-core found no WCAG 2 A or AA problems. **Open:** no test with a screen reader by a person.
+We looked at the site in a real browser on GitHub's machines (`.github/workflows/site-check.yml`, served from the machine itself): at phone and desktop width it does not scroll sideways, the search finds pg_dump, every keyboard stop we checked shows a focus outline, the page loads nothing from outside, and axe-core found no WCAG 2 A or AA problems. On 2026-12-23 we looked again in Chrome at 390 and 1280 pixels and found two faults that the check had missed: an opened entry with a long command made the page scroll sideways, and on a phone the table of honest commands put its results off the screen. Both are fixed. The search box now gives the same answer as the command line tool. The page has one colour scheme, also when the system is set to dark. **Open:** no test with a screen reader by a person.
 
 ## 13. Second attack, on the stage 10 entries (2026-12-23)
 
@@ -126,3 +126,27 @@ The Claude that looks after the owner's other projects tried to prove this proje
 
 - It showed results for another form of a command. `unzip a.zip` got the warning for `unzip -p`, `openssl version` got the one for `openssl dgst`, and `wget -q URL` got one about unpacking with tar. A result now counts only for the same form. Otherwise the answer is "not tested in this form", with what was tested.
 - It called one published lie honest: `gzip -c data.txt > data.txt.gz & wait` was answered with "ended with an error as it should". It also did not know some others, such as `seq ... | factor > out.txt`. A test now looks up every published lie by its own command and fails if one is missed.
+
+## 14. Last round before the project was left alone (2026-12-23)
+
+Done by another Claude, again the same model family.
+
+**The data held results of broken tests.** METHOD.md says nothing is published for a broken test, but 21 were in `data/commands.json`. README counted `apk update` and `esbuild` as tested commands and showed broken tests in the table of honest ones. They are out now. No lie was among them.
+
+**Two false alarms from our own repeat.** Issue 1 (Alpine, three tests with too few open files) said a result had changed. It had not: the earlier test had not worked there (its proof did not know how BusyBox opens files), and the fixed test gave the first real result, honest. Issue 2 (Debian, Tesseract) said a "Quiet lie" became a "Silent lie". Tesseract said 0 with lost text both times. The first test picture made it print a line about the resolution, in good runs too, and we had changed the picture. The comparison now ignores both kinds.
+
+**The lookup made wrong claims.** We gave it about 3,700 snippets from the CI files, scripts and docs of 15 public projects and 3,250 examples from tldr-pages, checked by a program for crashes and hangs, and read the answers for about 170 of the first, 130 of the second and 329 lines of our own. Examples of what was wrong:
+
+- `curl -sSL URL | sh` "can say OK when it failed", although our own tests found it honest on a 404 page;
+- `set -e; cp a b; echo done` was called a trap, although `set -e` stops there;
+- `bash -o pipefail -c 'a | b'` was called a trap;
+- `curl --fail-early` and `curl -ofile` counted as `--fail`;
+- the text of a here-document was read as commands;
+- `python3 manage.py migrate` was called honest, because a small test program of ours was;
+- `docker compose up -d --wait` was warned about, although `--wait` is the tested check.
+
+The 329 lines are now a test (`tests/real-lines.json`), and another test fails if a command that was honest in every test is said to lie.
+
+**The checks were tried by hand.** 40 checks for the most used commands were run on one Ubuntu 24.04 machine, with our own scripts and without the breaker: each caught the fault and stayed quiet on a good run. Three have gaps, and the data now says so (`check_note`): looking for `ERR` in redis-cli's replies misses `WRONGTYPE`; Node 24 and newer print other text for `node --test`; and `| cat` without `set -o pipefail` hides a failure of the command itself. For `find -exec ... \;` the lookup offers the `+` form only when `{}` is the last word.
+
+**Not checked in this round:** the changed workflows have not run on GitHub yet, and the Alpine image was not built again after the apk parts were taken out.

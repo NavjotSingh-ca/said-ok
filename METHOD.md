@@ -137,4 +137,6 @@ A result is true for the exact versions, system and settings in its record. Anot
 - 2026-12-23: the proof for `step-fails` may also be a step's non-zero exit, where the cause is not a failed call. Commands that need sudo run without strace (sudo cannot work under strace); their exit code is still read two ways, and the proof comes from our own server's log.
 - 2026-12-23: added stage 10 faults (403, 429, a sign-in page with 200, a file size limit, too few open files).
 - 2026-12-23: added the macOS mode (no strace; only faults whose proof needs no trace), before running it on macOS.
+- 2026-12-23: tests marked "broken test" are now really left out of `data/commands.json`, as the rules above say. Until then 21 of them were in the file. They added two commands (`apk update`, `esbuild`) to the count of commands and showed as rows in the table of honest commands. No lie was among them.
+- 2026-12-23: a repeat calls a result "changed" only when a command that lied stops lying, or the other way round, in a test that worked both times, and only after a second run. A message that comes or goes ("Silent lie" or "Quiet lie") is listed but is not a change.
 - 2026-12-23: added the sweep (stage 5). Written after a trial on two commands (cat, gzip) and before the full run.

@@ -20,7 +20,7 @@ You need Docker and Python 3.
    - a setup that writes the input into the run's empty folder.
 3. Run it: `./break run YOUR-CASE-ID`. The first good runs must pass, the checker must notice the damaged result, and each fault run needs proof.
 4. If it lies, add a cure: a short check or a safer form. It is tested both under the fault and in good runs. Add a note to `data/notes.json` saying whether the manual documents it, and where you looked.
-5. Rebuild: `python3 tools/build_data.py && python3 tools/build_readme.py && python3 tools/build_site.py`, then run the tests: `python3 -m unittest discover -s tests` and `node --test tests/lookup.test.mjs`.
+5. Rebuild: `python3 tools/build_data.py && python3 tools/build_lookup.py && python3 tools/build_readme.py && python3 tools/build_site.py`, then run the tests: `python3 -m unittest discover -s tests` and `node --test tests/*.test.mjs`.
 6. Open a pull request with the raw record in `data/raw/`.
 
 ## Rules that are never bent

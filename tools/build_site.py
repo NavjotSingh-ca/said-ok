@@ -2,10 +2,13 @@
 """Build the site (docs/index.html, docs/llms.txt) from data/commands.json.
 
 One static page. The content is plain HTML, so it works without JavaScript;
-a few lines of JavaScript only filter the list as you type. No tracking, no
+JavaScript only filters the list and answers the search box. No tracking, no
 external fonts or scripts.
 
     python3 tools/build_site.py
+
+The box "Look up a command" gives the same answer as the command line tool: docs/lookup/ holds
+a copy of the lookup code (bin/) and a short copy of the data, loaded when the box is first used.
 """
 
 import html
@@ -69,6 +72,16 @@ def best_cure(es):
     return None
 
 
+def said_text(lying):
+    """said 0: 5 of 5 on Alpine, macOS / said 0: 5 of 5 on each of 4 systems"""
+    counts = {"%d of %d" % (y["lies"], y["runs"]) for y in lying}
+    names = [SYS.get(y["env"], y["env"]).split()[0] for y in lying]
+    if len(counts) == 1:
+        where = "on each of %d systems" % len(names) if len(names) > 2 else "on " + " and ".join(names)
+        return "said 0: %s %s" % (counts.pop(), where)
+    return "said 0: " + ", ".join("%d of %d on %s" % (y["lies"], y["runs"], n) for y, n in zip(lying, names))
+
+
 def lie_entry(key, es):
     shown, fault = key
     x = es[0]
@@ -79,9 +92,10 @@ def lie_entry(key, es):
         systems += "; " + "; ".join("%s: %s" % (SYS.get(y["env"], y["env"]), y["result"].lower()) for y in honest_elsewhere)
     c = best_cure(lying)
     cure_html = ('<p class="cure"><b>Check that works:</b> %s<br><code>%s</code><br>Caught %d of %d faulty runs, '
-                 'false alarms in %d of %d good runs.</p>' % (
+                 'false alarms in %d of %d good runs.%s</p>' % (
                      e(c["label"]), e(shown_cmd({"command": c["command"]})),
-                     c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"])) if c else \
+                     c["caught"], c["under_fault"], c["false_alarms"], c["good_runs"],
+                     " <b>Note:</b> " + e(next((y["check_note"] for y in lying if y.get("check_note")), "")) if any(y.get("check_note") for y in lying) else "")) if c else \
         '<p class="cure"><b>Check that works:</b> none found yet. We tested no short check that catches this every time.</p>'
     failed = [cu for y in lying for cu in y["cures"] if not cu["works"]]
     failed_html = "".join('<p class="small">Tried and not good enough: %s (caught %d of %d, false alarms %d of %d).</p>' % (
@@ -96,7 +110,7 @@ def lie_entry(key, es):
     versions = "; ".join("%s: %s" % (SYS.get(y["env"], y["env"]), e((y["versions"].get("tool") or "").split("\n")[0])) for y in lying)
     search = " ".join([shown, x["tool"], x["family"], FAULT_SHORT.get(fault, fault), x["fault_description"]]).lower()
     return """
-<details class="entry lie" id="%(id)s" data-search="%(search)s">
+<details class="entry lie" id="%(id)s" data-case="%(case)s" data-search="%(search)s">
 <summary><code class="cmd">%(shown)s</code><span class="when">%(when)s</span><span class="said">%(said)s</span></summary>
 <div class="body">
 <p>%(what)s</p>
@@ -106,8 +120,8 @@ def lie_entry(key, es):
 <p class="small"><b>Repeat it:</b> %(repeat)s Raw records: %(raws)s.</p>
 </div>
 </details>""" % {
-        "id": slug(x["id"]), "search": e(search), "shown": e(shown), "when": e(FAULT_SHORT.get(fault, fault)),
-        "said": e("said 0: " + ", ".join("%d of %d" % (y["lies"], y["runs"]) for y in lying)),
+        "id": slug(x["id"]), "case": e(x["id"]), "search": e(search), "shown": e(shown), "when": e(FAULT_SHORT.get(fault, fault)),
+        "said": e(said_text(lying)),
         "what": e(x.get("what_happened") or x["fault_description"]), "promise": e(x["promise"]), "url": e(x["promise_url"]),
         "cure": cure_html, "failed": failed_html, "doc": doc_html, "proof": proof, "systems": e(systems),
         "versions": versions, "repeat": repeat, "raws": raws,
@@ -122,8 +136,8 @@ def honest_rows(entries, lying_keys):
         res = ", ".join("%s %s %d/%d" % (SYS.get(y["env"], y["env"]).split()[0], y["result"].lower(),
                                          y["counts"].get(y["result"], 0), y["runs"]) for y in es)
         search = " ".join([key[0], es[0]["tool"], FAULT_SHORT.get(key[1], key[1])]).lower()
-        rows.append('<tr data-search="%s"><td><code>%s</code></td><td>%s</td><td>%s</td></tr>' % (
-            e(search), e(key[0]), e(FAULT_SHORT.get(key[1], key[1])), e(res)))
+        rows.append('<tr data-case="%s" data-search="%s"><td><code>%s</code></td><td>%s</td><td>%s</td></tr>' % (
+            e(es[0]["id"]), e(search), e(key[0]), e(FAULT_SHORT.get(key[1], key[1])), e(res)))
     return "\n".join(rows)
 
 
@@ -148,16 +162,25 @@ h2{font-size:1.45rem;line-height:1.25;margin:3rem 0 .75rem;font-weight:600}
 .facts{font-size:1rem;color:var(--muted)}
 label{display:block;font-weight:600;margin:2rem 0 .4rem}
 input[type=search]{width:100%;font:inherit;font-size:1rem;padding:.6rem .7rem;border:2px solid var(--ink);background:#f7f9f6;color:var(--ink);border-radius:2px}
+.try{font:inherit;font-family:ui-monospace,"SF Mono","Cascadia Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--code);color:var(--ink);border:0;border-bottom:2px solid var(--lie);padding:.1rem .3rem;cursor:pointer;text-align:left}
+.try:focus-visible,#answer:focus-visible{outline:3px solid var(--lie);outline-offset:3px}
+#hint{margin:.5rem 0 0;color:var(--muted)}
+#answer{background:#fbfcfa;border-left:4px solid var(--ok);padding:.7rem .9rem;margin:.8rem 0 0;font-size:.95rem}
+#answer.lies{border-left-color:var(--lie)}
+#answer p{margin:.35rem 0;overflow-wrap:anywhere}
+#answer p.in{margin-left:1rem;color:var(--muted)}
+#answer p.lie{color:var(--lie);font-weight:600}
 #count{font-size:.9rem;color:var(--muted);margin:.4rem 0 0}
 .entry{border-left:4px solid var(--lie);background:#f3f5f1;margin:.6rem 0;padding:0}
-.entry summary{cursor:pointer;list-style:none;padding:.65rem .9rem;display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem}
+.entry summary{cursor:pointer;list-style:none;padding:.65rem .9rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem}
 .entry summary::-webkit-details-marker{display:none}
 .entry summary .cmd{grid-column:1/3;overflow-wrap:anywhere;font-size:.95rem;color:var(--ink)}
 .entry summary .when{color:var(--muted);font-size:.92rem}
 .entry summary .said{font-size:.92rem;color:var(--lie);font-weight:600;text-align:right}
 .entry[open]{background:#fbfcfa}
 .entry .body{padding:0 .9rem .8rem}
-.entry .body p{margin:.55rem 0}
+.entry .body p{margin:.55rem 0;overflow-wrap:anywhere}
+.entry .body code{overflow-wrap:anywhere;white-space:pre-wrap}
 .small{font-size:.93rem}
 .cure{background:var(--lie-soft);padding:.55rem .7rem}
 .cure code{display:inline-block;margin:.2rem 0}
@@ -166,22 +189,96 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{text-align:left;padding:.4rem .5rem .4rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
 td:first-child{border-left:4px solid var(--ok);padding-left:.6rem}
 th{font-weight:600}
+.lying tr,.lying td:first-child{border-left-color:var(--lie)!important}
 .table-wrap{overflow-x:auto}
 footer{margin-top:3rem;font-size:.92rem;color:var(--muted)}
 [hidden]{display:none!important}
+@media (max-width:40rem){table,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{border-left:4px solid var(--ok);border-bottom:1px solid var(--rule);padding:.45rem 0 .45rem .6rem}td,td:first-child{border:0;padding:0}td+td{color:var(--muted)}td code{overflow-wrap:anywhere}}
 @media (max-width:30rem){.ledger .line{grid-template-columns:1fr}.ledger .k{margin-top:.6rem}}
 """
 
 JS = """
 (function(){
-  var box=document.getElementById('q'), items=[].slice.call(document.querySelectorAll('[data-search]')), count=document.getElementById('count');
-  function run(){var q=box.value.trim().toLowerCase().split(/\\s+/).filter(Boolean), shown=0;
-    items.forEach(function(el){var ok=q.every(function(w){return el.getAttribute('data-search').indexOf(w)>=0});el.hidden=!ok;if(ok)shown++});
-    count.textContent=q.length?(shown?shown+' results for \\u201c'+box.value.trim()+'\\u201d.':'No tested command matches \\u201c'+box.value.trim()+'\\u201d. Not tested is not the same as safe.'):'';}
-  box.addEventListener('input',run);
-  if(location.hash.length>1){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS')d.open=true;}
+  var box=document.getElementById('q'), items=[].slice.call(document.querySelectorAll('[data-search]')),
+      count=document.getElementById('count'), box2=document.getElementById('answer'), tool=null, timer=0, last='';
+  function text(el){return el.getAttribute('data-search')}
+  function load(){
+    if(!tool) tool=Promise.all([import('./lookup/answer.js'),fetch('lookup/data.json').then(function(r){return r.json()})])
+      .then(function(x){x[0].useSource(function(){return x[1]});return x[0]});
+    return tool;
+  }
+  function filter(q){
+    var words=q.toLowerCase().split(/\\s+/).filter(Boolean), shown=0;
+    items.forEach(function(el){var ok=words.every(function(w){return text(el).indexOf(w)>=0});el.hidden=!ok;if(ok)shown++});
+    return shown;
+  }
+  function say(a,q,shown){
+    box2.textContent='';
+    if(!a.known.length&&(!/\\s/.test(q)||(shown&&!a.other_form.length))){box2.hidden=true;return shown}
+    var ids={};
+    a.known.forEach(function(k){k.evidence.concat(k.by_fault).forEach(function(e){ids[e.case]=1})});
+    a.text.split('\\n').forEach(function(l){
+      var p=document.createElement('p'); p.textContent=l.trim();
+      p.className=/^  /.test(l)?'in':/can say OK when it failed/.test(l)?'lie':''; box2.appendChild(p)});
+    box2.className=a.known.some(function(k){return k.lies})?'lies':'';
+    box2.hidden=false;
+    if(!shown) items.forEach(function(el){var c=el.getAttribute('data-case');if(c&&ids[c]){el.hidden=false;shown++}});
+    return shown;
+  }
+  function run(){
+    var q=box.value.trim(); if(q===last)return; last=q;
+    if(!q){filter('');count.textContent='';box2.hidden=true;return}
+    var shown=filter(q);
+    function done(n,answered){
+      count.textContent=(answered?'The answer for this line is below. ':'')+(n?n+(n===1?' tested entry':' tested entries')+' in the lists.':answered?'':'No tested command matches. Not tested is not the same as safe.');
+    }
+    done(shown,false);
+    load().then(function(t){
+      if(q!==last)return;
+      var a=t.lookup(q); a.text=t.render(a);
+      done(say(a,q,shown),!box2.hidden);
+    }).catch(function(){box2.hidden=true});
+  }
+  box.addEventListener('focus',load);
+  box.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(run,120)});
+  box.addEventListener('keydown',function(ev){
+    if(ev.key!=='Enter')return;
+    ev.preventDefault();clearTimeout(timer);run();
+    load().catch(function(){}).then(function(){
+      var first=items.filter(function(el){return !el.hidden&&el.tagName==='DETAILS'})[0];
+      if(!box2.hidden)box2.focus();else if(first&&box.value.trim())first.querySelector('summary').focus();
+    });
+  });
+  [].forEach.call(document.querySelectorAll('.try'),function(b){b.addEventListener('click',function(){box.value=b.textContent;run();box.focus()})});
+  function open(){if(location.hash.length>1){var d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}}}
+  window.addEventListener('hashchange',open);open();
+  if(box.value)run();
 })();
 """
+
+
+# What the lookup reads of each entry; the rest stays in data/commands.json.
+SHORT = ("id", "env", "command", "shown", "fault", "fault_description", "status", "result", "lies", "runs",
+         "documented", "short", "what_happened", "check_note")
+CODE = ("answer", "rules", "forms", "shell", "programs.generated")
+
+
+def write_lookup(entries):
+    """docs/lookup/: the code of bin/ with .js names, and a short copy of the data."""
+    d = os.path.join(ROOT, "docs", "lookup")
+    os.makedirs(d, exist_ok=True)
+    for name in CODE:
+        code = open(os.path.join(ROOT, "bin", name + ".mjs")).read()
+        code = re.sub(r'from "\./([\w.]+)\.mjs"', r'from "./\1.js"', code)
+        open(os.path.join(d, name + ".js"), "w").write("// Copy of bin/%s.mjs, made by tools/build_site.py.\n" % name + code)
+    short = []
+    for x in entries:
+        s = {k: x[k] for k in SHORT if x.get(k) is not None}
+        if s.get("short"):
+            s.pop("what_happened", None)
+        s["cures"] = [{k: c[k] for k in ("label", "command", "caught", "under_fault", "false_alarms", "good_runs", "works")} for c in x["cures"]]
+        short.append(s)
+    json.dump({"entries": short}, open(os.path.join(d, "data.json"), "w"), separators=(",", ":"), ensure_ascii=False)
 
 
 def _sweep():
@@ -251,6 +348,8 @@ def build():
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Said OK: the server answered 404, the saved file is the error page, and the exit code is 0">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%%3E%%3Crect width='16' height='16' fill='%%23e9ede7'/%%3E%%3Cellipse cx='8' cy='8' rx='4' ry='5.5' fill='none' stroke='%%23a3245c' stroke-width='2.5'/%%3E%%3C/svg%%3E">
 <style>%(css)s</style>
 </head>
 <body>
@@ -267,15 +366,17 @@ def build():
 <p class="facts">%(cases)s tests on %(systems)s, %(runs)s runs with a fault%(mac_scope)s. Every lie below has proof that the fault happened, raw records, and, where we found one, a check that was tested both ways. Made by a person and an AI.</p>
 
 <label for="q">Look up a command</label>
-<input id="q" type="search" placeholder="for example: curl, pipe, pg_dump, disk" autocomplete="off">
+<input id="q" type="search" placeholder="a whole line, or a word: curl, pipe, disk" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="hint">
+<p id="hint" class="small">Paste a line to get an answer for it, for example <button type="button" class="try">pg_dump mydb | gzip &gt; dump.gz</button>. Nothing you type leaves this page. Enter goes to the answer.</p>
 <p id="count" role="status" aria-live="polite"></p>
+<section id="answer" tabindex="-1" aria-label="Answer for this line" hidden></section>
 
 <h2 id="lies">Said 0 when the job was not done</h2>
 <p class="small">Most common first: server errors, a failing step in a pipe or loop, then a full disk. Open a line for what happened, the proof, and the check.</p>
 %(lie_html)s
 
 <h2 id="honest">Tested and honest</h2>
-<p class="small">These failed and said so with a non-zero exit code. "Honest" means honest under the fault named here, on these systems.</p>
+<p class="small">These failed and said so with a non-zero exit code. "Honest" means honest under the fault named here, on these systems. A few rows say hung (it never ended), survived (it did the job anyway) or not a test.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">Command</th><th scope="col">Fault</th><th scope="col">Result</th></tr></thead>
 <tbody>
@@ -284,7 +385,7 @@ def build():
 
 <h2 id="sweep">One call at a time</h2>
 <p class="small">%(sweep_intro)s</p>
-<div class="table-wrap"><table>
+<div class="table-wrap lying"><table>
 <thead><tr><th scope="col">Command</th><th scope="col">Said 0 when this one call failed</th></tr></thead>
 <tbody>
 %(sweep_rows)s
@@ -318,6 +419,7 @@ def build():
     os.makedirs(os.path.join(ROOT, "docs"), exist_ok=True)
     open(os.path.join(ROOT, "docs", "index.html"), "w").write(page)
     open(os.path.join(ROOT, "docs", ".nojekyll"), "w").close()
+    write_lookup(entries)
     shutil.copy(os.path.join(ROOT, "images", "share.png"), os.path.join(ROOT, "docs", "share.png"))
 
     # llms.txt: the same facts, for language models
@@ -330,7 +432,8 @@ def build():
         c = best_cure([y for y in es if y["result"] in LIES])
         sy = ", ".join("%s %d/%d" % (SYS.get(y["env"], y["env"]), y["lies"], y["runs"]) for y in es if y["result"] in LIES)
         lines.append("- `%s` when %s: said 0 (%s). Check: %s" % (shown, FAULT_SHORT.get(fault, fault), sy,
-                     ("%s, `%s`" % (c["label"], shown_cmd({"command": c["command"]}))) if c else "none found"))
+                     ("%s, `%s`" % (c["label"], shown_cmd({"command": c["command"]}))) if c else "none found") +
+                     (" Note: " + es[0]["check_note"] if es[0].get("check_note") else ""))
     lines += ["", "## Links", "",
               "- [Data, JSON](%s/blob/main/data/commands.json): one entry per command, fault and system" % REPO,
               "- [Method](%s/blob/main/METHOD.md): what each verdict means and the rules a result must pass" % REPO,
