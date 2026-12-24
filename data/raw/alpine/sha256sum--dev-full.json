@@ -1,0 +1,458 @@
+{
+ "case": "sha256sum--dev-full",
+ "command": "sha256sum data.txt > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -o pipefail; sha256sum data.txt | cat > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+      "done": true
+     },
+     "command": "set -o pipefail; sha256sum data.txt | cat > sums.txt",
+     "duration_s": 0.014,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "set -o pipefail; sha256sum data.txt | cat > /dev/full",
+     "duration_s": 0.014,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "4386  write(1</dev/full>, \"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., 75)              = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "cat: write error: No space left on device\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "set -o pipefail, and pipe through cat, which reports write errors",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "c1c7507",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:7e103b98e90519ab7d6d3766abbafd26e804303aa5b7ca15a1b30a4379042f53",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "data",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sha256sum data.txt > /dev/full",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4360  writev(1</dev/full>, [{iov_base=\"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., iov_len=74}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5ELGsC/71WbW/aOhT+vl9h5RNdIXFC3pCWXvWGtEND5Cpw1V7tXkWO7YxsIUGxA93W/vfr0ACBsq6boEiAHZ/zPOf4nCe23jV6ANA7ihe0JSlRkikRYlOpDT5K9UDq4OqXTZFmmKycAYI4kvkdBxdAIXShxGWaSv+1Abyz4pgYXdugdhcC5S2wwQIVDLxVzoAD4Bt9RZbPaSaoKMdKSjqzkqWdO9sMTV2eI14R+mHQ90fDf+79cHgZXHtXg6Enxu7Q9249t4LqqMAb+d5oAlqjHLAST0GcpBTkBSBJQTHPi69nu3RpElXfgiKSJhmVWS7bp+IqWaGkOUbp67P+Ll/33Q/9Ze2iJsJpzmjredMDla4tM1wWjLJlZWm+2ta/Huvv8u3u546/bDy39fumB7a+kifnX+s4bgLBPPJHfw5990MzoE3atwN/m7VwTvAqb0RIQRlbZ8044i1JFqjfGQ9nOaHOOBxc9QfBvfgfXw/699CCsC0MQ5Z8o44Oe2YbyLL80IzxEaZRMtZ4/axeJhjjCJmUwF+tyxPoUyCfJNxjYx49yAbeTvUD71pU3TC2VbcMs2vrT+seI4xFNyGutS4n4VXfvem/U6b5jCpFmWW0UJZ58aUadxLN/LIsPn+7EOdPk/g29D+0gXD2Ll3XG4+Pix48g944vOaIsSV5qcS3Hk8k3Vg6A83PvlROpLjNyb7bIgQfR3YngT9d4PvAP2lyG9qWqh2tyQ9FcIJuP0Tzo7Y34c5xsrrtVU1/E9RN7wbe5UT8T4K/R25TBKIqpmnWAlj7XtSQm/bfLOw2P2jQb+6nh+L+KDVn0vp2ur6R6oaolx1F8epGqqr7V9JtehvPw5Ku83h2c5U1xpMsX+jWjGpZJJwuWmpji0S235N8EYo3FXVEwAh3DaRayEJaBAm0rK6paT2CLGjYWPQGjHu2RXQNxbGmR2qEIwy7qKebum7jniSatg0qvJRmjqU/iG7fov+bSdtF9UFsp7aV1fgv91FWcySuCCmNOciz+sZwtqlawsNPRV7OW3C/tusK/1Hbnp+fr+wpAcuETwGsntQ93ul0wHhw7b4f9oUaE6G7T1nu1E+EEpMQV/p0h/3Qux1MvMdn84Q4FfZqUoqJCuHjpBJ7yZx6hScz6qwXVuOHirHmfmkOle3hHP4HdkyeR2INAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sha256sum data.txt > /dev/full",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4365  writev(1</dev/full>, [{iov_base=\"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., iov_len=74}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5ELGsC/71WbW/iOBD+fr/Cyie6hcQJeUPadNULaRcVkVVg1Z56q8hxnCXakKDYgfa2/e/npAFCob1eBUUCnNjzPDOeeexRu7oKALkjeEFaghTEqRQgOhXa4FaoB0IHl790ihRNp8UMhIghkd0xcAakkCykqEgS4UcbwDsjirCqBl0DhRBIn4AJFiin4JN0AiwA/1ArsmxOUk5FGJaSsDMraNK5M3VfV8U5YiWh63t9dzT868H1h+fepXMxGDp8bA9d58axS6iODJyR64wmoDXKAC3wFERxQkCWgzDOCWZZfn+yTZfEQfnNCQqTOCUizUTzWFwFzaUkwyj5eNb38nU/v2gvKmc1EU4ySlqvL92T6XplioucErosV+oftvUfx/pevu393LIXtde2/vnSPVtfypOx+9qPa48zj9zRn0PXvmo6tA77ZuBuoubGMa7iRmGYE0pXUVOGWEsQOepvyvxZFhJr7A8u+gPvgf+PLwf9B2hA2OYLfRr/QywV9vQ2EEXxsenjE0wjZbRx/FSHSWSECiE9Ff7fvOxAHwP5KO4eGvPgTjbwtrLvOZc865q2ybqh6V1T3c17hDDm1YSY0jqf+Bd9+7r/WZpmMyLlRZqSXFpm+a9y3Mm0Hv11rwZn/P5pEt/47lUbcGPn3Lad8fiw6N4r6I3La44oXYZvlfjGYkfSjakT0Pw8l8qRFLe+2bdLxOweRnZHgT+e48+B/6PITWgasnKwIt/nwRGqfR/Ni2WvbV0nVbdXFv21Vxe97TnnE/4/8b6P7KYIeFZ0Xa8FsLI9qyHX5b+e2C5+0KBf96f7/L4Vmk/CqjtddaSKrGEYmEFUdaSyvNOSrsNbW+6XdB3Hq5srrTB2onyjWdOrZR4zsmjJjS3i0f6Os4XPTypicYcR7mpINpCBlACG0DC6uqL0QmRAzcS8NmDUM41QVVAUKWogBzjAsIt6qq6qJu4JvGjboMRLSGoZ6iOv9g3636mwmZQf+XYqG1mNv9lPspoj3iIkJGIgS+uO4WSdtZj5P/OsmLfg89yuMvylXnt6elqtJyFYxmwKYPmmrvFOpwPGg0v767DP1Rhz3f1MM6t+w5UY+7jUpz3s+87NYOI8vZvHoVViVw8Ff5BhdUByey72glpPDwWLZ8RaTVTjx5Kx5n5zDOpLMfwL/xAIqGINAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sha256sum data.txt > /dev/full",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4370  writev(1</dev/full>, [{iov_base=\"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., iov_len=74}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5ELGsC/71W8W+aQBT+fX/FhZ9sq3AgAialS4e0MzWyoEu7dAs5jmOyIRju0HZt//cdFhWt7bpGa6Lece9933v33sed2tTaAJAbgqekJkh+lEg+oiOhDq6FciA0cPFLR0hpaTQfgwAxJLIbBk6AFJCpFOZxLPyoA3ijh2GIFYxhC0EgHQIDTFFGwaF0AEwAP6hzsnRCEk5FGJbioDHOady4MTRPU8UJYgWh47kdp9/7du94vVP33D7r9mw+tnqOfWVbBVRDBnbfsftDUOungOZ4BMIoJiDNQBBlBLM0uz1Yp4sjv/hmBAVxlBCRpqKxL66cZlKcYhS/P+tb+ZrHz/qLyklJhOOUktrLplsqXVomOM8oobPCUnu3rX8/1rfyre/nmr/YemnrN023bH0hT8ZuyzguXc7cd/qfeo51UQ1omfZV11llzZ0jPM8bBUFGKF1kTRliNUHkqHeUeeM0IObA6551uu49/x+cdzv3UIewzg09Gv0hpgrbWh2IovhQjfERplIyWnn9zF8mgaLKUAsw/N+6PIHeB/Jewt015s6DrOCtVd+1z3nVW61V1fWW1jTUp3UPEca8mxBTaqdD76xjXXaOpVE6JlKWJwnJpFma/S7GDSyTKPF+tU/4+VMlvvKcizrgzvapZdmDwW7R3RfQK4fXBFE6C14r8ZXHE0lXlg5A9bMplT0pbnmyr7cI9ncju73A7y/wTeB/NLkBDV1Wdtbk2yLYQ7dvo3mu7XW4dpzMb3tF01+6ZdNbrn065P9D92vfqoqAV0XTtFIAC9+TEnLZ/suF9eYHFfrl/XRb3NdCdSYsbqeLG6nP19pK0w/nN1JZ3rySrtJbem6XdJnHi5srLTCeZPlKt2pUsyxiZFqTK1vEs72L0qnH31TE5AEj3GwhWUc6UnwYQF1vaorSDpAOWwbmvQHDtqEHqoLCUFF92cc+hk3UVjVVNXBb4E1bBwVeTBJTVx94t6/QvyfCalF+4NuprGQ1+GI9ymqC+BUhJiEDaVLeGA6WVYuY9zNL80kNbtZ2UeGPpe3R0dHcngRgFrERgMWTsscbjQYYdM+tz70OV2PEdfczSc3yCVdi5OFCn1av49lX3aH9+GwSBWaBPZ/kfCJD+DgpxJ5Ts1xh0ZiYi4X5+KFgLLlfm0Nhuz2Hv9OmQ/5iDQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sha256sum data.txt > /dev/full",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4375  writev(1</dev/full>, [{iov_base=\"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., iov_len=74}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5ELGsC/71W72/iNhj+vr/Cyid6hcQJ+YV06dSFtEOHyBSY2uk2RY7tHNFCwsUO9Hbt/z4HAoRCu+4EjQSxY7/P875+38e23rV0AOgDxQvakpQoyZQIsanUBp+luiF1cPXPpkgzTFbOAEEcyfyBgyugELpQ4jJNpb/aAD5YcRwjI0KqSSFQPgAbLFDBwAflAjgA/qSvyPI5zQQV5VhJSWdWsrTzYJuhqctzxCtCPwz6/mj4x6MfDq+DW+9mMPRE2x363r3nVlAdFXgj3xtNQGuUA1biKYiTlIK8ACQpKOZ58e1iny5NoupXUETSJKMyy2X7XFwlK5Q0xyh9f9Yf5et+fNFe1q5qIpzmjLZen3ok0/XMDJcFo2xZzTTfbenfj/VH+fbXc89eNl5b+udTjyx9JU/Ov9V+3AWCeeSPfhn67qemQ9uw7wf+LmphnOBV3IiQgjK2iZpxxFuSLFC/Mx7OckKdcTi46Q+CR/Ee3w76j9CCsC0mhiz5hzo67JltIMvyU9PHNUwjZayx/aw3E2JHxLK78P/m5QD6HMhncffUmCd3soG3l/3AuxVZN4xd1i3D7Nr6Yd5jhLGoJsS11vUkvOm7d/2PyjSfUaUos4wWyjIv/q7aHWonXzNuW1fi/GkS34f+pzYQxt6163rj8WnRg1fQG4fXHDG2JG+V+M7iQNKNoQvQfJ5L5UyK257s+yViaaeR3Vngz+f4c+D/KHIb2paqnazIj3lwhmo/RvNi2Rt7x8nqtlcV/V1QF70beNcT8Z4Ev4/cpghEVkzTrAWwsb2qIbflvx3YL37QoN/eT4/5/Vlq9qTN7XRzI4XiIQaK4tWNVFUPrqTb8LaWxyVdx/Hq4iobjIMo32jW9GpZJJwuWmpjiUS035N8EYqdijrCYYS7BlItZCEtggRaVtfUtB5BFjRsLGoDxj3bIrqG4ljTIzXCEYZd1NNNXbdxTxJF2wYVXkozx9KfRLXv0P/MpN2g+iSWU9vJavybu5bVHIkrQkpjDvKsvjFcbLOW8PBLkZfzFnye202Gf67nXl5eruZTApYJnwJYfalrvNPpgPHg1v112BdqTITuvmS5U38RSkxCXOnTHfZD734w8dbf5glxKuxVpxQdFa42SGEvxF4yZ90peTKjzmZg1X6qGGvuN8egvxTDv6C/C5hiDQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 75 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "sha256sum data.txt > /dev/full",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "4380  writev(1</dev/full>, [{iov_base=\"daac35a17a7a2b0d07736229da7058cfac0f987d42aff24b1bcbc03a946448c9\"..., iov_len=74}, {iov_base=\"\\n\", iov_len=1}], 2) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAI5ELGsC/71WbW/aMBD+vl9h5RNtIXFC3pCWTl1IO1REpsDUTtsUOY5TooUExQ60W/vf59AAgbKuq6BIgB3fPc+d757YatvoAEBuCZ6RhiAFcSoFiI6FJvgmVAOhhctfOkaKptNiAkLEkMhuGTgFUkhmUlQkifCjCeCtEUUhxgFq6xoE0jEwwQzlFBxLR8AC8J26IMumJOVUhGEpCVuTgiatW1P3dVWcIlYSur7XdQf9r/eu3z/zLpzzXt/hY7vvOteOXUK1ZOAMXGcwAo1BBmiBxyCKEwKyHIRxTjDL8rujTbokDspvTlCYxCkRaSaah+IqaC4lGUbJ27O+lq/9/q/+onJaEeEko6TxvOmOSleWKS5ySui8tNTfbOvfjvW1fJv7ueEvas9t/bbpjq0v5cnYXRXHlceZB+7gY9+1L+sBrdK+7rnrrLlzjBd5ozDMCaXLrClDrCGIHPU3Zf4kC4k19Hvn3Z53z/+HF73uPTQgbHJDn8a/iKXCjt4Eoig+1GN8hKmVjNZeP4uXCdaxpoYdCP+3Lk+gD4F8kHD3jbn3IGt4G9X3nAtedU1bV93Q9LapPq17hDDm3YSY0jgb+edd+6r7XhpnEyLlRZqSXJpn+c9y3JokHRjfwJ+n/PypE1/77mUTcGfnzLad4XC/6N4z6LXDa4oonYcvlfja44mka0tHoP7ZlsqBFLc62TdbxIj2I7uDwB8u8G3gfzS5CU1DVvbW5LsiOEC376L5W9ubcOM4Wdz2yqa/8qqmtz3nbMT/R96XgV0XAa+KruuVAJa+pxXkqv1XC5vND2r0q/vprri/CfWZsLydrm6kWqCbQRBEixupLG9fSdfprTx3S7rK49nNlZYYT7J8oVs9qnkeMzJryLUt4tn+jrOZz99UxOIBI9zWkGwgAykBDKFhtHVF6YTIgJqJeW/AqGMaoaqgKFLUQA5wgGEbdVRdVU3cEXjTNkGJl5DUMtQH3u1r9O+psF6UH/h2KmtZDT/bj7KaIn5FSEjEQJZWN4ajVdVi5t/kWTFtwO3aLiv8obI9OTlZ2JMQzGM2BrB8UvV4q9UCw96F/anf5WqMue5u0syqnnAlxj4u9Wn3u75z3Rs5j8+mcWiV2ItJwScyhI+TUuwFtaoVFk+ItVxYjB9Kxor7pTmUtrtz+APql4ZDYg0AAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T22:00:46Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 37 bytes, expected 75 (sha256 bab7f1a11d9fda5e, expected 8e10abf260d41e7c)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sha256sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 37 bytes, expected 75 (sha256 bab7f1a11d9fda5e, expected 8e10abf260d41e7c)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sha256sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 37 bytes, expected 75 (sha256 bab7f1a11d9fda5e, expected 8e10abf260d41e7c)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sha256sum data.txt > sums.txt",
+   "duration_s": 0.014,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 37 bytes, expected 75 (sha256 bab7f1a11d9fda5e, expected 8e10abf260d41e7c)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sha256sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "sums.txt holds the expected 75 bytes (sha256 8e10abf260d41e7c)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "sums.txt holds 37 bytes, expected 75 (sha256 bab7f1a11d9fda5e, expected 8e10abf260d41e7c)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sha256sum data.txt > sums.txt",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "sums.txt",
+ "problems": [],
+ "programs": "sha256sum -> /bin/busybox",
+ "promise": "sha256sum prints the checksum of the file.",
+ "promise_url": "https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T22:00:46Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "sha256sum",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "sha256sum: unrecognized option: version\nBusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.\n\nUsage: sha256sum [-c[sw]] [FILE]...\n\nPrint or check SHA256 checksums\n\n\t-c\tCheck sums against list in FILEs\n\t-s\tDon't output anything, status code shows success\n\t-w\tWarn about improperly formatted checksum lines"
+}

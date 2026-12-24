@@ -1,0 +1,459 @@
+{
+ "case": "local-assignment--step-fails",
+ "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > {out}; }; f",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "f() { local n; n=$(wc -l < data.txt) || return 1; echo \"$n\" > {out}; }; f",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+      "done": true
+     },
+     "command": "f() { local n; n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+     "duration_s": 0.03,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "count.txt is missing",
+      "done": false
+     },
+     "command": "f() { local n; n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+     "duration_s": 0.012,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "pid 8019 (bash) exited with 1",
+      "8021  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "environment: line 1: data.txt: No such file or directory\n",
+     "stderr_bytes": 57,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "declare first, then assign on its own line: local n; n=$(...) || return 1",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab",
+  "bash": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)",
+  "breaker_version": "19e2ddf",
+  "busybox": "BusyBox v1.37.0 (2025-11-23 13:10:04 UTC) multi-call binary.",
+  "image": "saidok-alpine",
+  "image_id": "sha256:8be6699b36441f6ebba5dd6abf4be80d1f0dce259de052d5f5be8523aeb33fa9",
+  "kernel": "Linux 7.0.0-1024-azure",
+  "locale": "unset (C)",
+  "os": "Alpine Linux v3.21",
+  "os_id": "alpine",
+  "python": "Python 3.12.16",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.12",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "shell",
+ "fault": {
+  "description": "One step (bash) fails: data.txt is missing.",
+  "id": "step-fails"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "count.txt holds 1 bytes, expected 5 (sha256 01ba4719c80b6fe9, expected 84b9399ba1ce23f3)",
+    "done": false
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "7991  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "environment: line 1: data.txt: No such file or directory\n",
+   "stderr_bytes": 57,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAClpK2sC/71XbXOiSBD+fr+ii9oPuFFefAHNhVzlkOSstbQK3UqukhSFMEbqEDxmUHdj/vsNBGWM0VXPxCplYLqf7p7upxvVRr0BgObImSKeEwdeIA5sPOKKcM9lC67kJL9DvgDP4IeO7UOgfeFnDpR8uADXJrZA5qQAiwVEiMRRAPLvgJxRCA/cl+CBg0twwjggnCAIj0WQ5upw6KoDd+A4SALxK9RhakcYvooF0ED6TU19CicooB4h4oi+WxrH2C/N64qlVIWJTRK/upbZ7Hbafy+6VvvKvDGuW22DrvV217gz9ASqJIPR6RqdPvCdEHDsjGDo+QjCCFwvQg4Jox+FdXO+N0i+EbJd3wuQgEOh/lG2YhyJ6Xl+vtVj7VUutuoL5cvMkOOHGPG7Rd/JdCYZOHGEEZ4lksqnHf3nWT3W3vp5rukLtV1H/1b0naN30VQk5Efmx61JLXe6nT/bXf0b69Aq7LtWN4+aKntOGrftuhHCeBk1JjbhOYGiPmNijUMXaT2rdd1smQt67d20mgtJlaQiFbSw9xNpVamhFIF2iRfWx1cYJmWY6VJpM3EGds1WGw3p0LxsQH8E8oe4e2rMkzvJ4K1l3zRuaNZrtTzrak2p1KubeR/adD5gbJMyf9W3rpv6bfNCHIVjJEZxEKBInIXRP8m69DN6+ldVlMElHVOs4Tur+60IVNm40nWj1zsturkDnRleExvjmbsvxXONDUozWwVgP7nZV9nqxcSboPN7Ra7W5Md14VfZhnSMbGUv2ROwPod5y/qZs1afyqB8UH2+C3x63A9wdYX4CzLVpboqlzeP88hyXzO9jU6nwt9GqIa8JNTyXXMLmw46Xwo6izyCpnw5r+tq45H6df/shVOL0hxpHAqmXhQGYxSQc0jeYEA+B2o/kfBRoJXlF5qUlXzne7udb0ov9H23nLhVlg+wuQzzHLaGwHhQqe3lQaV2gAcci8Cicw8Bsyev0JfhoblHrKcojCe8vN6l8k7xRyZ7dnaWyiMXZh4ZgZw8yeqpVCpBr3Wj/9Vu0pL3aHE/BaGWPaHl7llOQgK93bSMu1bfeH028VwtwU5vYnojS2mnofqUSjHWsh3ijZG23EjXL4nFzPbeMUjbY0i68f+KQTo+BnZq/Kpj58Mq/Yu2ItetmZFLN42rPr32ze8dnSUbbW6KomRjayfTxRX0xkzbV4+drVn9yvtrn6C2c69liSFOff1QcyeZGpJ21VAi+7aGpLSG/gM+WR7lmg8AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds 1 bytes, expected 5 (sha256 01ba4719c80b6fe9, expected 84b9399ba1ce23f3)",
+    "done": false
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "7997  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "environment: line 1: data.txt: No such file or directory\n",
+   "stderr_bytes": 57,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAClpK2sC/71XbW+iShT+fn/FCdkPuJVXC9hu6aaLtGuWSIJu2pu2IRTGlb0IhhnU3tr/fgeKiuvq1a6tiTIw5zzn9TmD2smJAoCmyB8jlhEewlh48PCAqcMtUy4Yzs9/+2wNniBKfC+CWP/ATnzgIjiDwCMeT6akBrMZpIhkaQzSJ0D+IIE75kN8x8A5+EkWE4bn+fs6iFOt3/cbgYeQJ4ogfIQmjL0Uw0ehBjqIf2mFT8kIxdQjRHwhCrhhhiNu2lRd9ZgfeST3y3adlt2x/p7ZrnXhXJmXbcuka8OyzRvTyKE4CcyObXZ6wHYSwJk/gH4YIUhSCMIU+SRJH2ur5qLwIf+myAuiMEY8TvjmW9nKcCoU+Xx/q6+11zjbqM/L56UhP0owYreL/qbSpWTsZylGeJJLqu+W+vez+lp7q/lc0eeVban/VfQ3qQ/QWCDksfTj2qGWO3bni2Ub36oOLcK+advLqKly6Bdxe0GQIoznUWPiEZbhKeoTJu4wCZDedduXrbYzo9fuVbs1EzVRrFNBF4f/Iv1YPFHrQKfEc9XHF5hKyXBlShXDBD2IntfwkLhvXdag3wL5Tdw9NObBnazgrVTfMa9o1RVlWXVNURvN4/W69z3fp93kEZm96LmXLeO6dSYMkiES0iyOUSpMkvSffM01wuZPbfiYndNjqmr4xrW/1YEqmxeGYXa7h0V3tqBXDq+Rh/Ek2JXiS401Sle2alD9LM2+yB6fjcIROr1VTmRRu18VLmXV18g2dpI9BOvVTayf+Cv9Kfvafv2pbuD8YXHfwNUF4v+QqSk2NUleT+cr233F9EY6HQh/I6G0OaHm75ob2LRXfinoJA0JGrNy2deqSLN3T/26fQqTsUtpjnQGxeMwTeIhiskp5G8wIJ0CtZ9LRCjWZemZFmUh3/luWctN8Zm+78q5W7K0h815mKewMYSKBw1lJw8ayh4eMFWEKjpzF1f2pAX6PDw0DYn7I02yESutTqnlpPhcyh4dHRXyKIBJSAYg5U/KfuI4DrrtK+Or1aItH9Lm/hEnevmEtnvo+jkJDKvlmjftnvnybBQGeo5d3GT0RhKLSUP1KZUyrEsvOyQcIn2+Uayfc4ul7Z1jULfEoPxhDOofxKDsMbEXh1XxF21BrmunJJfhmBc9eu053ztGlWx0uKmqWh5bW5kuLKDXzrRd9apna9m/0u7ah+jthdeSWCHOL0ldOlnpIXFrDynrPSQWPfQfLUvkOJoPAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds 1 bytes, expected 5 (sha256 01ba4719c80b6fe9, expected 84b9399ba1ce23f3)",
+    "done": false
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8003  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "environment: line 1: data.txt: No such file or directory\n",
+   "stderr_bytes": 57,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAClpK2sC/71XbW+iWBT+vr/ihMwHnQrci2+0W7rpIu2YIZKgk3bTNgThOpJFMHBRZ2v/+14oKqyjqx1bE+XCPec5r8+5KCOEAciCODNS4cShF4hDOx5zNXjg8gXHO+nvqFKFZ/BDx/YhUD5V5g7wPlyCa1NboAtaheUSIkKTKAD8OxBnHMIj9yl45OAKnDAJKCcIwlMN0KI9GrmNxtBG9REC8TPIMLOjGD6LVVAA/SZnPoVTEjCPCHVE3+UnSezzC7lltRrC1KapX4Zldoye/tfSsPRr81a76eoaW6u6od1ragrFY9B6htYbQKUXQpw4Yxh5PoEwAteLiEPD6Ee1bM73huk3IrbrewER4lCQ38tWEkdils+Pt/pWe/XLnfqCdJUbcvwwJpX9oj+pdC4ZOEkUk3ieSrY+LPUfZ/Wt9sr5LOkLzX2p/6/oT1LvkplI6Y/cjzuTWe4ZvT91Q/1adGgd9n3X2ETNlD0ni9t23YjE8SrqmNq0wgkM9Tmm1iR0idK3ujedrrlk1/5tt7NEbYRqTNCKvX+I0kDnrRqwKfFS9PEVplCyuDClsmFCGmh0PpTb6Ni6bEG/B/K7uHtqzJM7WcArVd/UblnVm81N1dvNVl1ubNd9ZDsO6yabSpXrgXXTUe86l+I4nBAxSoKAROI8jP5O1/z5pD6bng+bV+yYKhq+t4yvNWDK2rWqav3+adHNPeiFw2tqx/HcPZTiG40tShe2qlD8bMy+yjYup96UXDy0cKPdeCoL57LSW2TrB8megvXSLtbPnVJ/2jY6rj+lHZw/Le47uLpG/B8yyUhuY2k7nW9s95LpnXQ6Ef5OQtVXhFq9a+5g01H5ZaDzyKNkVpEKfS09Mb8enr1wZjGaE4UjwcyLwmBCAnoB6RsM4Atg9lMJnwSKhF9YUdbyvW+6vtlEL+x9V0rdkvARNldhXsDOEAoe1JsHeVBvHuEBV0QoonOPQWEPr9FX4ZGFR63vUZhMK7g8pTaT4o9c9uzsLJMnLsw9OgacPsn7ied56Hdv1S96h7W8x5r7exAq+RPW7p7lpCRQ9Y6l3XcH2uuzqecqKXZ2k7AbjLJJw/QZlZJYwa871JsQZbWRrV9Si7ntg2OQ9sSAfzEG6RdiwEdM7PVhlf1FW5PrzszJpZra9YBdB+a3nlokGxturVYrP7b2Ml1cQ2+daYfqFc/WvH/x4dqn6O211xgVkorLSd04WeghtLeH8HYPoayH/gXdhDQ+mg8AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds 1 bytes, expected 5 (sha256 01ba4719c80b6fe9, expected 84b9399ba1ce23f3)",
+    "done": false
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8009  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "environment: line 1: data.txt: No such file or directory\n",
+   "stderr_bytes": 57,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAClpK2sC/71XbXOaWBT+vr/iDNMP2ghcUBTTkE6KJOvUkRm0k3SaDkMu18osggsXtRvz3/dCUGGtrqYmzigv95znvD7nXlWEWgBkQfCMVDjxwQvEByceczX4xuU3HI/T31GlCo/gh9jxIdDeVeYYeB8uwHWoI9AFrcJyCRGhSRSA9AEIHodwz70L7jm4BBwmAeUEQfheA7RojUakNaq7SttBIL4HFWZOFMN7sQoaoD/UzKdwSgLmEaFY9F1+ksQ+v1CbdrMhTB2a+mXaVsfs974uTbt3Zd0Y192ewe71nmncGXoKxUtg9E2jP4RKP4Q4wWMYeT6BMALXiwimYfSzWjbnew/pNyKO63sBEeJQUF/LVhJHYpbPt7f6Unv1i536gnyZG8J+GJPKftFfVDqXDHASxSSep5LNN0v921l9qb1yPkv6grIv9f8V/UXqXTITKf2Z+3FrMct9s/+pZ+qfiw6tw77rmpuombKHs7gd141IHK+ijqlDK5zAUB9jak9Cl2gDu3vd6VpLdh3cdDtL1EKoxgTt2PuHaA3UbtaATYmnoo/PMIWSxYUplQ2TkeI2cP0BoWPrsgX9Gsiv4u6pMU/uZAGvVH3LuGFVV5RN1VtKs642tus+cjBm3eRQuXI1tK87+m3nQhyHEyJGSRCQSJyH0V/pPR9h7+9GlEwu2TZVNHxnm59rwJSNK103BoPTolt70Aub19SJ47l7KMU3GluULixVofjZmH2WbVxMvSk5/6a05Tr6XhbOZdWXyNYPkj0F69VdrJ/jUn/KuH1cf6o7OH9a3FdwdY34P2RSkdqS5O10vrDdS6Z30ulE+DsJ1V4RanXW3MGmo/LLQOeRR8msIud93URq2tfs6PvohTOb0ZxoHAlmXhQGExLQc0hPMCCdA7OfSvgk0GTpiRVlLd//0uttFtETO+/KqVuydITNVZjnsDOEggd15SAP6soRHnBFhCI6dx8U1qQ1+io8svCo/SMKk2lFKk+pzaT4mMuenZ1l8sSFuUfHIKVv8n7ieR4G3Rv9z16HtbzHmvtHEGr5G9buno1TEui9jm3cdYfG87up52opdvaQsAcJZZOG6TMqJbEmPa9Qb0K01UJ2/5RazG0fHIO6J4bWb8ag/kYMrSMm9nqzyv6ircl1a+Xk0i3jasiuQ+tLXy+SjQ23ZrOZb1t7mS6uobf2tEP1intr3r/S4dqn6O211xLaEEdul5O6cbLQQ2hvD7W2ewhlPfQviIO8xpoPAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds 1 bytes, expected 5 (sha256 01ba4719c80b6fe9, expected 84b9399ba1ce23f3)",
+    "done": false
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.013,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "8015  open(\"data.txt\", O_RDONLY|O_LARGEFILE) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "environment: line 1: data.txt: No such file or directory\n",
+   "stderr_bytes": 57,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAClpK2sC/71XbW+iWBT+vr/ihMwHnSpc5EW2W7rpIu2YMZKgk3bTNgQv15FdBAMXtVv73/dCUXEdXe3YmigX7jnPeX3ORQ2JEgCZEzwlFU4Y+KEwcJMRV4N7rlhwdZz9DitVeIYgwm4Aof6pMsNQD+ACPJe6PJ3TKiwWEBOaxiGIvwHBowgeuE/hAweXgKM0pBzP8481QPPmcEgaIlFVpYFA+AwaTN04gc9CFXRAv2i5T9GEhMwjQrEQePVxmgT1uaY6qsxPXJr5ZTl2y+p2/lxYTufKvjGv2x2TrY2OZd6ZRgZVF8HsWma3D5VuBEmKRzD0AwJRDJ4fE0yj+Km6aS7wB9k3Jq4X+CHhk4jX3stWmsRCns+Pt/pWe9LFTn2+cVkYwkGUkMp+0R9UupAMcRonJJllkuqHpf7jrL7V3mY+N/R5ZV/q/yv6g9R7ZCpQ+lT4cWszy12r+0fHMr6WHVqFfde21lEzZR/ncbueF5MkWUadUJdWOJ6hPifUGUce0XtO+7rVthfs2rtptxaoiVCNCTqJ/w/RZfSrWgM2JV7KPr7ClEqWlKZUPkwwVgdK022iY+uyBf0eyO/i7qkxT+5kCW+j+rZ5w6quKOuqNxVV0uTtug9djFk3ubRRueo71y3jtnUhjKIxEeI0DEkszKL472xdjwfO018Eo0t2TJUN3znW1xowZfPKMMxe77To9h700uE1cZNk5h1K8bXGFqVLW1Uof9ZmX2Xli4k/Ief3KtIk7XFTuJCV3yIrHSR7CtbLu1g/wxv9qWJ0XH/KOzh/Wtx3cHWF+D9k0pDWFBvb6Xxju2+Y3kmnE+HvJJSyJNTyXXMHm47KLwOdxT4l00pj2deirImPzK/7Zz+aOozmROdIOPXjKByTkJ5D9gYD4jkw+5lEQEK9Ib6woqzku986nfUmemHvu43MrYZ4hM1lmOewM4SSB5JykAeScoQHXBmhjM49hKU9cYW+DI/Mfep8j6N0UhE3p9R6UvxeyJ6dneXyxIOZT0cgZk+KfqrX69Br3xhfOi3W8j5r7u9hpBdPWLv7Ds5IYHRajnnX7puvzya+p2fY+U3KbkSUTxqmz6iUJrr4ukP9MdGXG/n6JbNY2D44BnlPDNJPxiD/RAzSERN7dVjlf9FW5Lq1C3IZtnnVZ9e+/a1rlMnGhpuqqsWxtZfpwgp660w7VK98thb9Kx6ufYreXnktohJx0GZS106Wegjt7SFpu4dQ3kP/Ar0+AO2aDwAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T06:24:41Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "count.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "count.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "count.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "count.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.027,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "count.txt holds the expected 5 bytes (sha256 84b9399ba1ce23f3)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "count.txt holds 2 bytes, expected 5 (sha256 1a6562590ef19d10, expected 84b9399ba1ce23f3)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "f() { local n=$(wc -l < data.txt) || return 1; echo \"$n\" > count.txt; }; f",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "count.txt",
+ "problems": [],
+ "programs": "bash -> /bin/bash\nwc -> /bin/busybox",
+ "promise": "The function returns 1 when counting the lines fails.",
+ "promise_url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Builtins.html#index-local",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T06:24:40Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "bash local",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "GNU bash, version 5.2.37(1)-release (x86_64-alpine-linux-musl)"
+}
