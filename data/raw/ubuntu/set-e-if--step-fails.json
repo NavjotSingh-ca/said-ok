@@ -1,0 +1,482 @@
+{
+ "case": "set-e-if--step-fails",
+ "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; else exit 1; fi; echo finished",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; else exit 1; fi; echo finished",
+     "duration_s": 0.022,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "compressed\nfinished\n",
+     "stdout_bytes": 20,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+      "done": false
+     },
+     "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; else exit 1; fi; echo finished",
+     "duration_s": 0.022,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "pid 15103 (gzip) exited with 1",
+      "15103 openat(3</home/runner/work/run-4y4dc5q6>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": "its input file is missing"
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "gzip: data.txt: No such file or directory\n",
+     "stderr_bytes": 42,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "add an else branch that exits",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "5d587a4",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "shell",
+ "fault": {
+  "description": "One step (gzip) fails: its input file is missing.",
+  "id": "step-fails"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.019,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 15078 (gzip) exited with 1",
+    "15078 openat(3</home/runner/work/run-swz7xbqa>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "its input file is missing"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: data.txt: No such file or directory\n",
+   "stderr_bytes": 42,
+   "stdout": "finished\n",
+   "stdout_bytes": 9,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAJZ1K2sC/81YW3OiSBR+31/R5ZNOwk0RMYluZdHMWmvJlmMqprJTVKdppWsIuDQkJjvz37cbMYGI8V7RB23hXL5zODeOUpVrNYCnGD3iYkGKaCDdE0+6h9QpnIK7QnIoCIh/UxwCAZ8DMgLjFzIBAgI2DKEYTkPQfD2K45dzEDrYAxg5PkD+wyTAlGL7vCCK4vdTIE9roxHCVahpUJeB9AXUwSMMKPgilUADyL8pMSqIEGNjqHCIJNcWqS8yQa4PbYalb5l/cWJBAe2e2e4NQLHnAxohB4yIi4EfAJsEGIV+8FxKBPoT7MGweDmwrlrGTetCcvwHLAWR5+FAevKDH/ws0KeX2vT+X9hkBqdUI4gczBSbVr9l9rq3P03L6JrtYdvgMCoX70mbiVLk+hQXc+6XQPJ5s3gLgC65l6a6Zmmq4BIvmgpjL+IXQ+KNfK5M+wgzf96rJYjqgjFrM5YOYx7aybQZ90ZGJSw7mmPjRykMnxPcN32Gumf2/uiaxlswDzvmWywzBoLiaIa2zbNoh1iem+f6CLo4+RFggBzyuDyyD5xgHBR1YICzsEToEkhXpluKNj/f0gSlfeTbOyca4vXgStClrmEZg9u/25/pxgysKBytgSoV9PmcS3NkCXlpP95dyMAx8r3H2bfw4NuRi+nqiry5tPVLwnIRaRd4+GlEQ9YXN3KDyIz6j4YWk4sb36zOVavT/ynXZPkUsKuUvOCGKte1U8Da6S/WTnfXOLOTP1KJpvp/3KhxHdcrql6WE02bRPLOaI4EzLE4JQUjEyD99lcWINXqW4AoqqrJZXXfMbIfAK+T3TuRw3ioy9boowXbzwHLyoHHHjarHNRHP3B4dqcoml6pKt+bHAO0RvCBuM+NyyvrutcZMgCRZ01g6DQKEpuAuRmSR5EtzdgLDIuibBxg8+q1gCFn5FyGuHwEiMu5iLcMCD4OeJQ+kRA5IrN6lBsVmqqmimx9r/mTX9XTYbi0qm/55vLe3g+HqQxx7jSVpSjtYZriUieQibVXoZtR5cJKbr2Gyl7i5fN7MH/DzrabsvppPfgIwByLU1IwVnSVGN0hOvCu6hdaWiLwAP33UFAXu6++RQFKraziAnTTnxegfvtywH4H/euewSBpmpYUow9lSimBzQTVa61an7OUMmphN5c44K6QHJLd3Jy/EC/YqtX7qlaBKixX4gWbUl7csOn73rDpn7Fh0zfYsOnHuYLSt1xBbWOOmAXMulrbGJj923Wiu5nVWtkgwbJae6YxGNzmLb/WjLOngIS4WL6YkAmOp8VaWa/yiTVOijPA1MX5qq2knwM8A0uV/uMxcZVZ/muZB6Zsn9QktMaBH02KSnZueQvZ3xPak5OTmB7bgE1fDlD4laQ6CoIAvnW+Gn92W6zEElZMx57fSK6w8kosxIuu0W1Z7WFn0J5dmxC7EcuO/0X8nxwPNkwAq/MRbSizOyF5wI35jfj8i6tMlM+cqmScqsZOHRGPUAfbsefq3PB6wpMyXP7Y8NqC4XJs+P/98Y+QshgAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 15083 (gzip) exited with 1",
+    "15083 openat(3</home/runner/work/run-38nh0fyu>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "its input file is missing"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: data.txt: No such file or directory\n",
+   "stderr_bytes": 42,
+   "stdout": "finished\n",
+   "stdout_bytes": 9,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAJZ1K2sC/81YW3OiSBR+31/R5ZNOwk2QaBLdyqKZsdaSLcdUTGWnKNI00jUIFg3GZGf++3YjRogY7xV90BbO5TuHc+NIFbFaBmiK4AQVC0JEAuEJe8KTSZzCOXgsJIcCB9k3QSHg0BXANhi+4jHgILDM0OTDaQgab0d++HoFQgd5AEHHB9AfjQNECLKuCjzP/zgH4vTCtiGUyk+WgkQgfAE1MDEDAr4IJVAH4h9SjMqEkLJRVCiEgmvxxOepINc3LYqlZ+h/M2JOAq2u3ur2QbHrAxJBB9jYRcAPgIUDBEM/eCklAv0x8syweNM3bpvaffNacPwREoLI81AgPPvBT3bm5KrniPZL1KAGp1RDEzqIKtaNXlPvdh5+6YbW0VuDlsZgyNfvSRuJUuj6BBVz7pdA8llYvANAFz8J06pqqArnYi+ackMvYhdD7Nk+U6Z+hJk97/USeGXJmI0ZS8cxD+5l2ox7K6MSlj3NsdBECMOXBPd9j6Lu6t2/Orq2COZBW1/EMmXAMI5m07JYFu0Ry3PzXB+aLkp+ODOADp6sjuwjJxgDRRwzQFlYvOlik6xNtxRtfr6lCUqHyLd3TtT4u/4tVxU6mqH1H/5pfaYbM7Ci0N4AVSro8zlX5sgK8tJhvLuUgUPoe5PZNzfyrchFZH1F3l7a5iVhtYi0Czz0bJOQ9sWt3MBTo/4joUHlovp3o33bbPd+iReieA7oVYJfUV0Ra+o5oO30N22n+2uc2ckeqUBS/X/WqKWaJCMRiommbSJ5bzQnAuZUnJKCkQmQXusrDZBKZREgkqKoYlk5dIwcBsDbZPdO5CAe6rI1+mTB9nLA0nLg0YdNKwfx4U8UXj5KklpTK/KPBsNgGrY5wu5L/ebWuOu2BxRA5BljM3TqBYFOwMwMwSPQEmbsBYpFkrYOsHn1WsKQM3KuQqycAGIlF/GOAcHGAY+QZxxCh6dW27lRoSpKqsjWDpo/+VU9HYYrq/qOby7v7f1wmMoQ505TWYrSAaYpJnVsUrHWOnQzqlxYya23UDlIvHx+D2Zv2Jl2Y5no03rwCYA5FaekYKzpKjVZOU4H3lf9UktLBB6h/x4L6nL3lXcoQKmVVVyA7nvzAtRr3fTpb79319UoJFVVk2L0oUwhJbCRoHqrVZtzllJGLe3mEgc8FpJDspub8xfiBVtFlSsV0YJSWY4XbFJ5ecMmH3rDJn/Ghk3eYsMmn+YKSt5xBbWLOXwWMO1qLa2v9x42ie5GVqu8RYJltXZ1rd9/yFt+bRhnzwEOUbF8PcZjFE+LF+VqlU2scVJcAqouzld1Lf0c4CVYqfRfj4qTZ/mvZh6YtHtS49AYBn40LkrZuWURsn8mtGdnZzE9sgCdvhwgsStJdeQ4Dnxvf9W+dZq0xGJaTIeeX0+u0PKKDciKrtZpGq1Bu9+aXRtjqx7Ljv9F7J8YDzZUAK3zEalLszshHqH6/EZ8/s1UJspnTpUyTr2InWpjDxMHWbHnaszwWsKTMlz82PDykuFibPj/wSyEULIYAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.021,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 15088 (gzip) exited with 1",
+    "15088 openat(3</home/runner/work/run-eyezty0y>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "its input file is missing"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: data.txt: No such file or directory\n",
+   "stderr_bytes": 42,
+   "stdout": "finished\n",
+   "stdout_bytes": 9,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAJZ1K2sC/81YW3OiSBR+31/R5ZNOwk0JYhLdyqKZsdaSLcdUkspOUdg00jUELLpJYnbmv2+DbQIR4zUVfdAWzuU7h3PjKCeyXgfoCcEHVC5JMYmkEQ6kkU280jG4K/FDSYDJN0EUCOgMYBeMn/EECBA4NrVF+kRB6+Uojp/PAPVQABD0QgDD+0mECEHOWUkUxR/HQH6qu657YlfrekOTgfQFNMCDHRHwRaqAJpD/UFJUNoSMjaFCFEq+I5JQZIL80HYYloFl/p0QCwro9M1OfwjK/RCQGHrAxT4CYQQcHCFIw2ha4QLDCQpsWr4YWpdt47p9LnnhPZKiOAhQJD2G0c/kLKApeqZTedpiBmdUQxt6iCk2rUHb7Pduf5mW0TM7Nx0jgVE7f0va4kqhHxJULrhfAfzzavEWAH08kp50zdJUwcdB/CSMgzi5SHHghoky7T3MyfNeLUFUF4xZm7HyMebBnUybcW9kFGfZ0RwHPUiUTjnu6wFD3Tf7f/VM4zWYb7rmaywzBgzTaLYdJ8miHWJ5bp4fQttH/EewI+jhh+WR/cEJloAinh2hPCzR9rFNVqZbhrY437IElX3k2xsnGuLV8FLQpZ5hGcPbfzqf6cYcrJi6a6DKBH0x59IcWUJe2Y93FzJwDMPgYfYt3IdO7COyuiJvLm39krBcRNYFAXp0CWV9cSM3iMyo/wi1mFzU/G51L9vdwS+5LsvHgF0l+Bk1VbmhHQPWTn+zdrq7xpmdySOVSKb/80Yt10bqCMlc0yaRvDOaAwFzKE7JwMgFyKDzlQXIyclrgCiqqslVdd8xsh8AL5PdG5E36VCXr9EHC3ZQAJaVg4A9bFY5SAh/Inp6pyhavdqo/WglGGzLte+xP21eXFpX/e4NAxAH1sSmXrMksQk4MUMKCHSkGXuJYVGUjQNsXr0WMBSMnMsQqweAWC1EvGVAJONAQMgjptATmdVuYVRoqpopso295k9xVc+G4dKqvuWby1t73x2mcsSF01SeorKHaSqROrGZWGcVuhlVISx+6yVU9hIvn9+DkzfsfLvR5E/rwQcA5lCckoGxoqs0aurHdOBd1S+0NC7wA/rvR0Fd7L76FgUos7JKC9D1YF6ABp2LIfsdDq76BoOkaRovRu/KlDICWxzVS61an7OSMWphN8cdcFfiB76bm/OX0gXbCWtkGhrpcrWWLtiU6uKGTd/3hk3/jA2bvsGGTT/MFZS+5QpqG3PEPGDW1TrG0BzcrhPdrbzW2gYJltfaN43h8LZo+bVmnD1GmKJy9XyCJ2g+LSrJxJomxSlg6tJ81VbSzwGegqVK/w2YuNos/7XcA1O2T2pMrXEUxpOykp9bXkP2T057dHSU0iMHsOnLA0pyhVdHQRDA9+5X41uvzUosZsV0HIRNfoWVV2zBpOgavbbVuekOO7NrE+w0U9npvzj5J6eDDRPA6nxMmsrsDsX3qDm/kZ5/Jyq58plTlZxT5dSpLg4w8ZCTeq6RGN7gPBnD5fcNry8YLqeG/w+cds4JshgAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 15093 (gzip) exited with 1",
+    "15093 openat(3</home/runner/work/run-_xau7d79>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "its input file is missing"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: data.txt: No such file or directory\n",
+   "stderr_bytes": 42,
+   "stdout": "finished\n",
+   "stdout_bytes": 9,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAJZ1K2sC/81YbVPiSBD+fr9iik+wmjcSolHhygu4Sx1Frlgstbyt1DiZkKmNCZVJFL3d/34zIWgiQV4t8QOGpKf76c7TL7TSkI06wBOMHnC1IiU0ku5IIN1B6lUOwW0lu6gIiH9SHAMBnwLigtEzGQMBAQfGUIwnMWi9XIqj51MQezgAGHkhQOH9OMKUYue0Iorij0MgT45c19Wx5iLVkYH0BRjgAUYUfJFqoAnkP5QUFUSIHWOocIwk3xFpKDJFfggdhmVgW39zYUEBnb7V6Q9BtR8CmiAPuMTHIIyAQyKM4jB6qmUKwzEOYFw9H9oXbfOqfSZ54T2WoiQIcCQ9htFPfi3YE5gcOUdGizmcM40g8jAzbNmDttXv3fyybLNnda47Joehnr0VbWVGkR9SXC15XgPZ36vHGwD0yZ00OdZtXRN8EiQTYRQk/GZMAjfkxvT3MPP3vVyDqM05s/LB2se4h7ZybXp6LaeyI1u64+AHKY6fMtxXA4a6b/X/6lnmK5mvu9Yrl9kBglI2Q8fhWbQFl2fu+SGCPs7+CTBCHnlYzOwPTjAOinowwkVYIvQJpEvTLSdbnm95gdou8u1NEE3xcnghHEs90zaHN/90PjOMBVhJ7K6AKkf68pMLc2SBeG030Z3LwBEKg4fpp3AfOomP6fKKvL621UvCYhX5EAT40aUx64trhUFkTv1HY5vpxc3vdvei3R38ko9k+RCwu5Q846YmG/ohYO30N2un21uc+slfqURz/T9r1LquNAxNziytw+St0ewJmH0JSg5GgSCDzldGkEbjlSCKpulyXds1R3YD4GWye6PyOh3qijV6b8EOSsCychCwl80qBw3RTxyf3CqKbuiN4x8tjgHaLrwn/lPz/MK+7HevGYAksMcw9poViU3A3A0poMiRpscrDIuirE2wWfWaw1Ayci5CbOwBYqMU8YaE4ONAQOkjiZEnMq/dUlbompYrssZO86e8qudpuLCqb/jL5a2/7w5TBeHSaaooUdvBNMW1jiFT6yxDN5UqhZU9eqHKTvjy+T2Y/8IuthtV/7QevAdg9iUoORhLuoqhah/Tgbc1P9fSMoUf0H8/Cup891U3KEC5lVVagK4GswI06JwP2f/h4LJvMkiMalkxelenlFPYylC91KrVT9ZyTs3t5rIA3Fayi2w3NztfSRdsjQbUjqCKjLqaLtiU+vyGTd31hk39jA2busaGTd3PFZS64QpqE3fEImDW1Trm0BrcrMLuVtGqukaCFa32LXM4vClbfq3Is8eIxLhaPxuTMZ5NizqfWNOkOAHMXJqv+lL5GcATsNDovwFTp07zXy+8MGXzpCaxPYrCZFxVinPLK2X/zGQPDg5SeewANn15QOF3suooCAL43v1qfuu1WYklrJiOgrCZ3WHlldiIF12z17Y7191hZ3pvTJxmqjv9lvBvcjrYMAWszie0qUyfxOQeN2cP0uvf3GRmfBpUpRDURhpUlwSEethJI2dwx43sTM5x+X3H63OOy6nj/wO+hXP4shgAAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds 0 bytes, expected 280000 (sha256 e3b0c44298fc1c14, expected daac35a17a7a2b0d)",
+    "done": false
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.02,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "pid 15098 (gzip) exited with 1",
+    "15098 openat(3</home/runner/work/run-j448fzap>, \"data.txt\", O_RDONLY|O_NOCTTY|O_NONBLOCK) = -1 ENOENT (No such file or directory)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": "its input file is missing"
+   },
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "gzip: data.txt: No such file or directory\n",
+   "stderr_bytes": 42,
+   "stdout": "finished\n",
+   "stdout_bytes": 9,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAJZ1K2sC/81YW3OiSBR+31/R5ZNOws0gQhLdyqKZtdaSLcdUkspOUZ2mkd4hYNGQ28789+1GTCBivKaiD9rCuXzncG4cpSEbTYAfMbrH1YqU0Ei6JYF0C6lXOQQ3lexQERD/pjgGAj4BxAXjZzIBAgIOjKEYP8ag/XIUx88nIPZwADDyQoDCu0mEKcXOSUUUxe+HQH5suq7bcKACsSMD6QswwD2MKPgi1UALyL8pKSqIEGNjqHCMJN8RaSgyQX4IHYZlaFt/cWJBAd2B1R2MQHUQApogD7jExyCMgEMijOIweqplAsMJDmBcPRvZ5x3zsnMqeeEdlqIkCHAkPYTRD34W/lVV3X2GkzYzOKcaQeRhptiyhx1r0L/+adlm3+pedU0O4+j0LWk7U4r8kOJqyf0ayD6vFm8A0Ce30qOu2Zoq+CRIHoVxkPCLMQnckCvT3sPMn/dyCaI6Z8zKjLWPMQ9tZdqUey2jMpYtzXHwvRTHTxnuyyFDPbAGf/Qt8zWYr3rWaywzBoLSaIaOw7Noi1iemeeHCPo4+xFghDxyvziyPzjBOCjqwQgXYYnQJ5AuTbccbXm+5Qlqu8i3N040xYvRuaBLfdM2R9d/dz/TjQVYSeyugCoX9OWcC3NkAXltN96dy8AxCoP76bdwFzqJj+nyiry+tNVLwmIReRcE+MGlMeuLa7lBZEb9R2ObycWtb3bvvNMb/pSbsnwI2FVKnnFLlQ3tELB2+ou10+01Tu3kj1Siuf6fNmqkGtgwGly7vG4kb41mT8Dsi1NyMAoBMux+ZQHSaLwGiKKqmlxXdx0juwHwMtm9EXmVDnXFGr23YIclYFk5CNjDZpWDhugHjo9vFEVr1g39e5tjgLYL74j/1Do7ty8GvSsGIAnsCYy9VkViEzA3QwoocqQpe4VhUZS1A2xWveYwlIycixAbe4DYKEW8YUDwcSCg9IHEyBOZ1W5pVGiqmiuyxk7zp7yq58NwYVXf8M3lrb3vDlMF4tJpqkhR28E0xaVOIBPrLEM3pSqFld16CZWdxMvn92D+hl1oN7pb/7QevAdg9sUpORhLuopxpH5MB95W/VxLywR+QP/9KKjz3VffoADlVlZpAboczgrQsHs2Yr+j4cXAZJA0TcuK0bsypZzAdobqpVatzlnLGTW3m8sccFPJDtlubsZfSRdsjUazqRhNZNSP0gWbUp/fsOm73rDpn7Fh09fYsOn7uYLSN1xBbWKOWATMulrXHFnD61Wiu13UerRGghW1DixzNLouW36tGGcPEYlxtX46IRM8mxY1PrGmSXEMmLo0X7Wl9DOAx2Ch0n8CJu5omv9a4YEpmyc1ie1xFCaTqlKcW15D9veM9uDgIKXHDmDTlwcUfiWrjoIggG+9r+af/Q4rsYQV03EQtrIrrLwSG/Gia/Y7dveqN+pOr02I00plp/8S/k9OBxsmgNX5hLaU6Z2Y3OHW7EZ6/sVVZsqnTlUKTm2kTnVJQKiHndRzBjfcyHhyhsvvG96cM1xODf8fjkCsurIYAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T07:17:42Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "data.txt.gz cannot be read back: EOFError (6451 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "compressed\nfinished\n",
+   "stdout_bytes": 20,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "data.txt.gz cannot be read back: EOFError (6451 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.022,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "compressed\nfinished\n",
+   "stdout_bytes": 20,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "data.txt.gz cannot be read back: EOFError (6451 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "compressed\nfinished\n",
+   "stdout_bytes": 20,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "data.txt.gz cannot be read back: EOFError (6451 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.025,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "compressed\nfinished\n",
+   "stdout_bytes": 20,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "data.txt.gz holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "data.txt.gz cannot be read back: EOFError (6451 bytes on disk)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "set -e; if gzip -c data.txt > data.txt.gz; then echo compressed; fi; echo finished",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "compressed\nfinished\n",
+   "stdout_bytes": 20,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "data.txt.gz",
+ "problems": [],
+ "programs": "bash -> /usr/bin/bash\ngzip -> /usr/bin/gzip",
+ "promise": "With set -e, the script stops at the first failing command.",
+ "promise_url": "https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:17:42Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "bash set -e",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)"
+}

@@ -1,0 +1,525 @@
+{
+ "case": "nginx-s-reload--port-taken",
+ "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+ "cures": [
+  {
+   "caught": 0,
+   "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the server answers 'site v2'",
+      "done": true
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+     "duration_s": 0.042,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: the configuration file /home/runner/work/run-yjc9x1v9/nginx.conf syntax is ok\nnginx: configuration file /home/runner/work/run-yjc9x1v9/nginx.conf test is successful\n2026/12/23 21:46:58 [notice] 187#187: signal process started\n",
+     "stderr_bytes": 233,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the server answers 'site v1'",
+      "done": false
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -t && nginx -p \"$PWD\" -c nginx.conf -s reload",
+     "duration_s": 0.042,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [
+      "nginx's own error log: 2026/12/23 21:46:46 [emerg] 142#142: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+      "nginx's own error log: 2026/12/23 21:46:46 [emerg] 142#142: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "nginx: the configuration file /home/runner/work/run-7p_5_sou/nginx.conf syntax is ok\nnginx: configuration file /home/runner/work/run-7p_5_sou/nginx.conf test is successful\n2026/12/23 21:46:46 [notice] 147#147: signal process started\n",
+     "stderr_bytes": 233,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false,
+     "verdict": "Quiet lie"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "test the configuration first with -t",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": false
+  },
+  {
+   "caught": 5,
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the server answers 'site v2'",
+      "done": true
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+     "duration_s": 1.045,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "2026/12/23 21:47:20 [notice] 288#288: signal process started\n",
+     "stderr_bytes": 61,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the server answers 'site v1'",
+      "done": false
+     },
+     "command": "nginx -p \"$PWD\" -c nginx.conf -s reload && sleep 1 && ! tail -n 20 error.log | grep -q emerg",
+     "duration_s": 1.05,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "nginx's own error log: 2026/12/23 21:47:04 [emerg] 227#227: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+      "nginx's own error log: 2026/12/23 21:47:04 [emerg] 227#227: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "2026/12/23 21:47:04 [notice] 233#233: signal process started\n",
+     "stderr_bytes": 61,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "wait a moment, then look for [emerg] in the error log",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "77ecdb0+changes",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:5aa14a9e10b0f298258befffb8edb96c0c36acde91ebf5d2076669ecd0b3a55b",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "services",
+ "fault": {
+  "description": "The new configuration listens on a second port, which another program already uses.",
+  "id": "port-taken"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.023,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:46:33 [emerg] 107#107: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+    "nginx's own error log: 2026/12/23 21:46:33 [emerg] 107#107: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:33 [notice] 112#112: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIADtBLGsC/+1Y7U/iSBj/vn/FpHsfYLWdtpQKRr3sIW7MGdhwGt2oaep0Cr2tM01nwJfb/d9vBoq0UECgnF6yGrEpz8vveeZ5m8cwTAAAfsRogEsK7LMY3gUE3rmsp+yCayV5UFQkP0k3II9AjcCN8tvXy+MbBagIDF9qiBIfqAzEOKSup9zuAv1xz/f9WtWzvDrWAfwE6mDgxgx8gmVwCPQPxlC3ixBmTOjGHMHQ0xjVokTILug47T8lsWqAZqvdbJ2DUosC1kc94AchBjQGXhBjxGn8VE4E0ggTl5c+nzsnx43L4wPYo/cYxn1CcAwfaPxdPquU9Yza3373SJiVUo1c1MNCcdvpHLdbZ99+tJ3GWbt51WxIGJWDadKjRCkKKcOlnO/LIPmZWLwGwDC4g48127EtNQxI/1Htkr58yQPiU6nMXoRZnupyCZo1Y8yrGcvbMQ9tZNqIeyWjEpYNzfHwAHL+lOC+7AjUrXbrj7N2YxLMV6ftSSwLhgANo9n1vFikwwaxPDYvpMgNcfJPdWPUCwbzI3vLCSZBsZ4b4ywszQ0Dly1NtxRtfr6lCcpF5NuUExvaxfmJWoNnDadx/u1r8y3dmIHV5/4rUKWCPp9zbo7MIS8X492ZDOyKLjIYfar31OuHmC2vyKtLe31JmC8i7QKCH3zGXb6aGzRh1D+MO0IuPvzLOT05Pu380Pd0fReItyx4xoeWXrd3gaZpP0U73VzjyE55pJCluvywUaOKXUOm7+qJplUieWM07wTMe3FKCkYmQDrNLyJAqtVJgBiWZeumVXSMFAPgZbKbEnk1HOqyNfrdgu3kgBXlgIjDFpWDUfQd8/1rs2rUavXbIwnBdXz3PgifDj+fOBet0yuhv0+cyOW9QwWKAVhaAQlDHhxxKwKKYawcX+PiNQ3hZeBcCriuvzlgCSEP8JrhIIcBwthDwFFveCPJjQnbslIltl5o9uTX9HQQzq3pa95bpu1dOEpliHNnqSxFuYBZSkqNXCHWW4ZuRJULK/lqEitFxMvbd+Dh3Tnbbbzqm7Xg94Am45Zl9bxiWEal8PMpCkKmpWSEjjvg/wRuZwZuZmGUob1Wxk+KGsnPxVZM7ZbGRUxR5a1QSS+TqtU9V0CsVE1juEwSOH5tkwpet8RPEZfKjLVXLi8SxK++2uoly7qljVKEYmyqNalHX9fItAzNMDRzJTtnubdkKmOhVFJZ18wx/0rWvTCVtxiidCO7UiJWD1C6VeueN0q+EfeKVr0w/VrhztRwORjx4H7p9mm02XymBMudOGwK3ovzRi7qOaQboo1iiiB7YnAUo9APIuYIKXchTg/d/+GGUtQBKNllPUCZe0mq800R5Xa/aZryxt1P+mm0cGfymeN7iKI+pESE0cKjXsg4A34xdbmYy246RJdcdA3DKurauZACZga5qVN/LWfWm9aBSyhxAiKs27/GA0x4RMNwuDpILTnGnn+1krQbHuKA45J5EAURlruJql2tyPWIYuqmDQ0TmhVgGvuWvV+pgGtCuTjYWyB4P4q/fcCCLnFDIBNRzJ/C6W7MsXdDhAtsQ+qxje36Owq89dwtGI/W8aDkK2euBAF3ujHtRyU9e02fzKy/J7Q7OztDeuyBh4D3gC7ffPgXVlZ0aYweAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.026,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:46:36 [emerg] 114#114: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+    "nginx's own error log: 2026/12/23 21:46:36 [emerg] 114#114: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:36 [notice] 119#119: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAD5BLGsC/+1Y60/qSBT/fv+KSXc/0Kvt9EUFo27uIm7MGrhhNXqjpqnTQSa3zjSdgo+9+7/vDBRpoYBAWd3kasSmnMfvnDmvOaZZBwDgJ4wGuKLAPo/hHaHwzuc9ZRdcK+mDoiH5Se8JfQJaBG6UX79eHt8oQENg+FJHjHaBxkGMQ+YHyu0uMJ72ut2u5fpWYOwZAH4GdTDwYw4+QxUcAuOTOdTtI4Q5F7pxgmAY6JzpUSpkF3S89p+SWDNBs9Vuts5BpcUA76Me6JIQAxaDgMQYJSx+VlOBLMLUTypfzr2T48bl8QHssQcM4z6lOIaPLP4unzXK3QGza7UjYVZGNfJRDwvFba9z3G6dffvR9hpn7eZVsyFh2AfTpEepUhQyjisF36sg/ZlYvAbAkNzBp5rruY4WEtp/0u5pX75MCO0yqcxdhFme6nIJujNjzJsZ1e2YhzYybcS9klEpy4bmBHgAk+Q5xX3ZEahb7dbvZ+3GJJivTtuTWBYMBA2j2Q+CWKTDBrE8Ni9kyA9x+k/zY9Qjg/mRveUEk6B4z49xHpbuh8TnS9MtQ1ucb1kCtYx8m3JiQ784P9Fq8KzhNc6/fW2+pxtzsPpJ9w2oMkFfzDk3R+aQq+V4dyYD70UXGYw+tQcW9EPMl1fk1aW9vSTMF5F1AcWPXZ74yWpu0IVRf/PEE3Lx4V/e6cnxaeeH6JTGLhBvOXnBh45Rd3eBruv/iHa6ucaRnfJIIc90+WGjDtw9bOGabaSaVonkjdF8EDAfxSkZGLkA6TT/EAFSrU4CxHQc17CcsmOkHACvk92UyKvhUJev0R8WbKcArCgHVBy2qBycoe842b+2qq7tWrdHEoLvdf0HEj4ffjnxLlqnV0J/n3qRn/QOFSgGYGkFpBwFcMStCCimuXJ8jYvXNITXgXM5YPv9AdvFgNcMBzkMUM4fSYJ6wxtJYUy4jpMpsfVSs6e4pmeDcG5NX/PeMm3vwlEqR1w4S+Up1BJmKSk18oXYYBm6EVUhrPSrSayUES/v34GHd+d8t6nid2vBHwFNzi3L6rltOqZd+vmUBSHXUnJCxx3wfwK3MwM3tzDK0V4r4ydFi+TnYiumdkvjIqZo8laoZJdJ1WrdNB3b37PM4TLJtH5uk8pet8TPUSKVmWuvXF4liF9jtdVLnnVLG6UIxdjSalKPsa6RWRm6aerWSnbOcm/JVM5DqcRe18wx/0rWvTKpWwxRtpFdGRGrByjbqnUvGyXfiHtFq16Zfq5wZ2q4HIwS8rB0+zTabL4wiuVOHDYF78V5oxD1HNIN0UYxQ5A/cziKUdglEfeElLsQZ4fu/3BDKeoAlOyyHqDcvSTT+aaICrvfNI26cfeTfhot3Ll8TvADRFEfMirCaOFRL2ScAb+YWi3nspsN0SUXXTE8lXXtXEgBc4Pc1Km/lTPvTefAp4x6hArr9q/xANMkYmE4XB1klhxjz79ZSdYNjzFJcMU6iEiE5W6i6rp1uR5RLMNyoWlBywaWue+4+7YLrilLxMHeAsH7i/jbB5zcUz8EMhHF/Cmc7scJDm6ocIFrSj2uuV1/RyRYz92C8WgdD0o+NXclIIl3H7N+VDHy1/TJzPpbSruzszOkxwF4JEkPGPLNp38BceEyLYweAAA=",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.045,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:46:38 [emerg] 121#121: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+    "nginx's own error log: 2026/12/23 21:46:38 [emerg] 121#121: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:38 [notice] 126#126: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEBBLGsC/+1Y/0/iSBT/ff+KSe9+oKvttKUUNOplD/FizsCG0+hGTVOmU2i2zDSdgujt/e83A0VaKCBQTi9ZjdiU9+Xz3rxv83TDAgDgEUZDXJLggEWw4xPYcVhPOgT3UvIgKUh8kq5PRkAJwYP069fb8wcJKAiMX6qIEg8oDEQ4oI4rPR4CbVT1PNfAR3q142gAfgZHYOhEDHyGMjgF2id9rNtBCDPGdeMYwcBVGVXDRMghaNutPwWxooNGs9VoXoNSkwI2QD3g+QEGNAKuH2EU0+hZTgTSEBMnLn25ti/O67fnJ7BH+xhGA0JwBJ9o9F08K16EXka42j3jZqVUIwf1MFfcstvnrebVtx8tu37Vatw16gJG+WSe9CxRigLKcCnnexkkPzOLtwAY+B04qlm2ZSqBTwYjpUsG4mXsE48KZdYqzOJU10tQzQVj3swo78c8tJNpE+6NjEpYdjTHxUMYx88J7ts2R91sNX+/atVnwXx32ZrFMmfw0TiaHdeNeDrsEMtT8wKKnAAn/xQnQj1/uDyy95xgAhTrORHOwlKdwHfY2nRL0ebnW5pALiLf5pxYV2+uL5QavKrb9etvXxvv6cYMrEHsvQFVKujzOZfmyBJyuRjvLmRgl3eR4eRT6VN3EGC2viJvLu3tJWG5iLQLCH7yWOzEm7lB5Ub9zWKby8Wnf9mXF+eX7R9aVdMOAX/L/Bd8ampH1iFQVfUf3k531zixUxwpZKkuP27U2OuUPax3tETTJpG8M5oPAuajOCUFIxMg7cYfPEAqlVmA6KZpaYZZdIwUA+B1spsTeTce6rI1+sOCbeeA5eWA8MPmlYNR9B3Hx/dGxSxXq49nAoJje07fD55Pv1zYN83LO65/QOzQiXunEuQDsLACEoZcOOGWOBRd3zi+psVrHsLrwLkecO39AdfyAW8ZDmIYIIw9+THqjW8kuTFhmWaqxB4Vmj35NT0dhEtr+pb3lnl7V45SGeLcWSpLIRcwSwmpocPFuuvQTahyYSVfzWKliHh5/w48vjtnuo3rWe/Wgj8Cmoxb1tXzsm7q5cLPpygImZaSETrtgP8TuO0FuJmFUYb2Xpo+SUooPldbMbdbmhYxSRG3Qim9TKpULKwdea5r6ONlkm783CYVvW6JnsNYKNO3Xrm8SuC/2marlyzrnjZKIYqwodSEHm1bI9MyVF1XjY3sXOTek6mMBUJJeVszp/wbWffKJO8xROlOdqVEbB6gdK/WveyUfBPuDa16Zfq5wl2o4WIwiv3+2u3TZLP5QgkWO3HY4Lw31/Vc1EtId0QbRhRB9szgJEah54fM5lI6AU4P3f/hhpLXASjYRT1AmXtJqvPNEeV2v3kaeefuJ/w0Wbgz8RzjPkThAFLCw2jlUa9kXAC/mlou5rKbDtE1F11dN4u6dq6kgJlBbu7U38qZ9aZ54hBKbJ9w647v8RCTOKRBMF4dpJYcU8+/WUnaDU+RH+OScRL6IRa7iYpVq4j1iGRohgV1AxplYOjHpnVcroF7QmN+sI98CLV+4X/HgPld4gRAJCKfP7nTnSjG7gPhLrB0ocfS9+vv0He3czdnPNvGg4JPzlwJ/NjuRnQQlrTsNX02s/6W0B4cHIzpsQue/LgHNPHm07/INwJBjB4AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:46:41 [emerg] 128#128: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+    "nginx's own error log: 2026/12/23 21:46:41 [emerg] 128#128: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:41 [notice] 133#133: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAENBLGsC/+1YbU/qSBT+fn/FpLsf4Go7bWkLGnVzF3Fj1sANq9EbNU2dDtLcOtN0pviyd//7zkCRFgoIlNVNrkZsynl5zpnzNseo1QAA+AmjAa4oMGExvAsIvPNYX9kF10r6oKhIfpL7gDwBNQI3yq9fL49vFKAiMHypIUp6QGUgxiH1fOV2F+hP9V4P1fasO8+ydAA/gz0w8GIGPsMqOAT6J2Oo20MIMyZ0Y45g6GuMalEqZBd03c6fklg1QKvdabXPQaVNAUtQH/SCEAMaAz+IMeI0fq6mAmmEiccrX87dk+Pm5fEB7NMHDOOEEBzDRxp/l8+qRZBdT4zvR8KsjGrkoT4Wijtu97jTPvv2o+M2zzqtq1ZTwqgdTJMepUpRSBmuFHxfBenPxOI1AIbBHXxqOK5jqWFAkif1niTyJQ9Ij0plziLM8lSXS9CsGWPezFjdjnloI9NG3CsZlbJsaI6PB5Dz5xT3ZVegbnfav591mpNgvjrtTGJZMARoGM2e78ciHTaI5bF5IUVeiNN/qhejfjCYH9lbTjAJivW9GOdhaV4YeGxpumVoi/MtS1AtI9+mnNjULs5P1AY8a7rN829fW+/pxhyshPfegCoT9MWcc3NkDnm1HO/OZOC96CKD0af6QP0kxGx5RV5d2ttLwnwRWRcQ/Nhj3OOruUETRv3NuCvk4sO/3NOT49PuD72u67tAvGXBCz609D1nF2ia9o9op5trHNkpjxSyTJcfNuqe3TAaDb2hp5pWieSN0XwQMB/FKRkYuQDptv4QAWLbkwAxLMvRTavsGCkHwOtkNyXyajjU5Wv0hwXbLQArygERhy0qB6PoO+b716btWLZzeyQheG7PewjC58MvJ+5F+/RK6E+IG3m8f6hAMQBLKyBhyIcjbkVAMYyV42tcvKYhvA6cywHX3x9wvRjwmuEghwHC2GPAUX94IymMCceyMiV2r9TsKa7p2SCcW9PXvLdM27twlMoRF85SeYpqCbOUlBp5Qqy/DN2IqhBW+tUkVsqIl/fvwMO7c67b1HHt3VrwR0CTc8uyel4zLKNW+vmUBSHXUnJCxx3wfwK3OwM3tzDK0V4r4ydFjeTnYiumdkvjIqao8laoZJdJto18y7c92zSGyyTD/LlNKnvdEj9HXCoz1l65vEoQv/pqq5c865Y2ShGKsak2pB59XSOzMjTD0MyV7Jzl3pKpjIVSSW1dM8f8K1n3ylTdYojSjezKiFg9QOlWrXvZKPlG3Cta9cr0c4U7U8PlYMSDh6Xbp9Fm84USLHfisCV4L86bhajnkG6INoopguyZwVGMwl4QMVdIuQtxduj+DzeUog5AyS7rAcrdSzKdb4qosPtN01Q37n7ST6OFO5PPHD9AFCWQEhFGC496IeMM+MXU1XIuu9kQXXLRNQyrrGvnQgqYG+SmTv2tnHlvWgceocQNiLBu/xoPMOERDcPh6iCz5Bh7/s1Ksm54jAOOK+ZBFERY7ibsul6T6xHF1E0HGiY0a8A09i1n3zLANaFcHOwtELy/iL99wIJ74oVAJqKYP4XTvZhj/4YIFziG1OMY2/V3FPjruVswHq3jQclXzV0JAu7exzSJKnr+mj6ZWX9LaXd2dob02AePAe8DXb759C+aLrjQjB4AAA==",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v1'",
+    "done": false
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "nginx's own error log: 2026/12/23 21:46:43 [emerg] 135#135: bind() to 127.0.0.1:18082 failed (98: Address already in use)",
+    "nginx's own error log: 2026/12/23 21:46:43 [emerg] 135#135: bind() to 127.0.0.1:18082 failed (98: Address already in use)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:43 [notice] 140#140: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAEVBLGsC/+1Y/0/iSBT/ff+KSe9+gNV2OqVWMeplD/FizsCG0+hGTVOnU2m2zDSdgujt/e83U4q0UECgnF6yGrEp78vnvXnf5iFTBwCQIcEDUlFgn0fwwafwweFdZRfcKumDomL5SR99OgRqCO6UX79en94pQMUgealhRj2gchCRgDmucr8L9OG+53n7nmFZhqcD+BnUwcCJOPgMq+AY6J9QotvBmHAudJMYw8DVONPCVMgu6NjtPyWxikCz1W62LkGlxQDv4y7w/IAAFgHXjwiOWfRcTQWykFAnrny5tM9OG9enR7DLegRGfUpJBJ9Y9F0+q1ZkoaFtBSfCrIxq7OAuEYrbdue03br49qNtNy7azZtmQ8KoHU2TnqRKccA4qRR8XwXpz8TiNQAG/gMcHli2ZaqBT/tD9ZH25cvYpx6TyqxFmOWpLpegmTPGvJmxuh3z8EamjbhXMipl2dAclwxgHD+nuK87AnWr3fr9ot2YBPPNeXsSy4LBx0k0O64biXTYIJbH5gUMOwFJ/6lOhLv+YH5kbznBJCjedSKSh6U5ge/wpemWoS3OtyxBtYx8m3JiQ7u6PFMP4EXDblx++9p8TzfmYPVj7w2oMkFfzDk3R+aQV8vx7kwGPoouMhh9qj3m9gPCl1fk1aW9vSTMF5F1ASVPHo+deDU3aMKov3lsC7nk+C/7/Oz0vPND39f1XSDecv+FHJt63doFmqb9I9rp5hpHdsojhTzT5ZNGLayq1ywT6ammVSJ5YzQfBMxHcUoGRi5AOs0/RIDs7U0CBJmmpRtm2TFSDoDXyW5K5E0y1OVr9IcF2ykAK8oBFYctKgdn+DuJD2+NPcusH9yfSAiO7Tk9P3g+/nJmX7XOb4T+PrVDJ+4eK1AMwNIKSDl24YhbEVAQWjm+xsVrGsLrwLkccP39AdeLAa8ZDnIYoJw/+THuJjeSwpiwTDNTYuulZk9xTc8G4dyavua9ZdrehaNUjrhwlspTVEuYpaTU0BFi3WXoRlSFsNKvJrFSRry8fwdO7s75boPwu7Xgj4Am55Zl9byGTFQr/XzKgpBrKTmh4w74P4HbmYGbWxjlaG+V8ZOihvJzsRVTu6VxEVNUeStUsssk2S28/QcPGyhZJiHj5zap7HVL9BzGUhlae+XyKkH86qutXvKsW9oohTgihnog9ejrGpmVoSGkGSvZOcu9JVM5D6SS2rpmjvlXsu6VqbrFEGUb2ZURsXqAsq1a97JR8o24V7TqlennCnemhsvBKPZ7S7dPo83mC6NE7sRhU/BeXTYKUc8h3RBtGDEM+TOHoxiFnh9yW0h5CEh26P4PN5SiDkDJLusBzt1LMp1viqiw+03TVDfuftJPo4U7l88x6UEc9iGjIowWHvVCxhnwi6mr5Vx2syG65KKLkFnWtXMhBcwNclOn/lbOvDfNI4cyavtUWHd4SwaExiELgmR1kFlyjD3/ZiVZNzxFfkwqxlHoh0TuJvb2UbIeUQzdsCAyoFEDBjo0rUOzBm4pi8XB3gPB+4v4OwTcf6ROAGQiivlTON2JYuLeUeECC0k9Ftquv0PfXc/dgvFkHQ9KvmruSuDH9mPE+mFFz1/TJzPrbyntzs5OQk9c8OTHXaDLN5/+BWXIOdeMHgAA",
+   "timed_out": false,
+   "verdict": "Quiet lie"
+  }
+ ],
+ "finished": "2026-12-23T21:47:31Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.024,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:17 [notice] 62#62: signal process started\n",
+   "stderr_bytes": 59,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.033,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:20 [notice] 72#72: signal process started\n",
+   "stderr_bytes": 59,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.028,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:24 [notice] 82#82: signal process started\n",
+   "stderr_bytes": 59,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.031,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:27 [notice] 92#92: signal process started\n",
+   "stderr_bytes": 59,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the server answers 'site v2'",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the server answers 'site v1'",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "nginx -p \"$PWD\" -c nginx.conf -s reload",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": true,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "2026/12/23 21:46:30 [notice] 102#102: signal process started\n",
+   "stderr_bytes": 61,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "nginx -s reload",
+ "notes": "",
+ "out": "out",
+ "problems": [],
+ "programs": "nginx -> /usr/sbin/nginx",
+ "promise": "nginx -s reload loads the new configuration.",
+ "promise_url": "https://nginx.org/en/docs/control.html",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T21:46:17Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "nginx",
+ "verdict_counts": {
+  "Quiet lie": 5
+ },
+ "version": "nginx version: nginx/1.24.0 (Ubuntu)"
+}

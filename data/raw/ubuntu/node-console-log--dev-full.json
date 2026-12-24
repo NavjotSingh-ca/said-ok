@@ -1,0 +1,518 @@
+{
+ "case": "node-console-log--dev-full",
+ "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > out.txt",
+     "duration_s": 0.284,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "node -e \"for (let i = 0; i < 5000; i++) process.stdout.write('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog\\n')\" > /dev/full",
+     "duration_s": 0.117,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "506   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "node:events:495\n      throw er; // Unhandled 'error' event\n      ^\n\nError: ENOSPC: no space left on device, write\n    at writeSync (node:fs:929:3)\n    at SyncWriteStream._write (node:internal/fs/sync_write_stream:27:5)\n    at writeOrBuffer (node:internal/streams/writable:392:12)\n    at _write (node:internal/streams/writable:333:10)\n    at Writable.write (node:internal/streams/writable:337:10)\n    at [eval]:1:47\n    at Script.runInThisContext (node:vm:122:12)\n    at Object.runInThisContext (node:vm:298:38)\n    at node:internal/process/execution:82:21\n    at [eval]-wrapper:6:24\nEmitted 'error' event on SyncWriteStream instance at:\n    at emitErrorNT (node:internal/streams/destroy:151:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:116:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:82:21) {\n  errno: -28,\n  syscall: 'write',\n  code: 'ENOSPC'\n}\n\nNode.js v18.19.1\n",
+     "stderr_bytes": 912,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "use process.stdout.write instead of console.log",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  },
+  {
+   "caught": 5,
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > {out} && test -s {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+      "done": true
+     },
+     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt && test -s out.txt",
+     "duration_s": 0.329,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+      "done": false
+     },
+     "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full && test -s /dev/full",
+     "duration_s": 0.126,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "616   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "check that the file is not empty",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "0db8284",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:45e9e430fb6ea76f0a5f55c1ac7970cd360779272151eea68177ba27af713b49",
+  "kernel": "Linux 7.0.0-1018-aws",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "github-actions",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "languages",
+ "fault": {
+  "description": "The output goes to /dev/full, where every write fails with 'no space left on device'.",
+  "id": "dev-full"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full",
+   "duration_s": 0.125,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "451   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full",
+   "duration_s": 0.124,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "462   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full",
+   "duration_s": 0.123,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "473   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full",
+   "duration_s": 0.127,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "484   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "0 of 280000 bytes reached /dev/full (it accepts none)",
+    "done": false
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > /dev/full",
+   "duration_s": 0.131,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "495   write(1</dev/full>, \"line 000000 the quick brown fox jumps over the lazy dog\\n\", 56) = -1 ENOSPC (No space left on device)"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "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",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-24T02:05:22Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "duration_s": 0.262,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "duration_s": 0.301,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "duration_s": 0.263,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "duration_s": 0.254,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "out.txt holds the expected 280000 bytes (sha256 daac35a17a7a2b0d)",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "out.txt holds 140000 bytes, expected 280000 (sha256 189d502eb803560e, expected daac35a17a7a2b0d)",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "node -e \"for (let i = 0; i < 5000; i++) console.log('line ' + String(i).padStart(6, '0') + ' the quick brown fox jumps over the lazy dog')\" > out.txt",
+   "duration_s": 0.202,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": "node app.js > out.txt   (app.js prints with console.log)",
+ "notes": "",
+ "out": "out.txt",
+ "problems": [],
+ "programs": "node -> /usr/bin/node",
+ "promise": "console.log prints each line to standard output.",
+ "promise_url": "https://nodejs.org/api/console.html#consolelogdata-args",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-24T02:05:16Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "node",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "v18.19.1"
+}

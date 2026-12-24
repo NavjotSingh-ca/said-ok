@@ -1,0 +1,573 @@
+{
+ "case": "sqlite3-dump--db-missing",
+ "command": "sqlite3 app.db .dump > {out}",
+ "cures": [
+  {
+   "caught": 5,
+   "command": "test -f app.db && sqlite3 app.db .dump > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the dump holds all 1500 + 500 rows",
+      "done": true
+     },
+     "command": "test -f app.db && sqlite3 app.db .dump > dump.sql",
+     "duration_s": 0.218,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "dump.sql is missing",
+      "done": false
+     },
+     "command": "test -f app.db && sqlite3 app.db .dump > dump.sql",
+     "duration_s": 0.015,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "arranged: app.db does not exist (the data is in data.db)",
+      "15639 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"test -f app.db && sqlite3 app.db .dump > dump.sql\"], 0x7ffcea1812a0 /* 9 vars */) = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "app.db does not exist (the data is in data.db)"
+      ]
+     },
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "check",
+   "label": "check that the file exists first",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  },
+  {
+   "caught": 5,
+   "command": "sqlite3 'file:app.db?mode=rw' .dump > {out}",
+   "examples": {
+    "good": {
+     "checker": {
+      "detail": "the dump holds all 1500 + 500 rows",
+      "done": true
+     },
+     "command": "sqlite3 'file:app.db?mode=rw' .dump > dump.sql",
+     "duration_s": 0.223,
+     "exit_agrees": true,
+     "exit_code": 0,
+     "fault_evidence": [],
+     "fault_proven": null,
+     "inject": null,
+     "printed_message": false,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "",
+     "stderr_bytes": 0,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 0,
+     "timed_out": false
+    },
+    "under_fault": {
+     "checker": {
+      "detail": "the dump holds None of 1500 items and None of 500 orders",
+      "done": false
+     },
+     "command": "sqlite3 'file:app.db?mode=rw' .dump > dump.sql",
+     "duration_s": 0.028,
+     "exit_agrees": true,
+     "exit_code": 1,
+     "fault_evidence": [
+      "arranged: app.db does not exist (the data is in data.db)",
+      "15685 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 'file:app.db?mode=rw' .dump > dump.sql\"], 0x7fffa8345060 /* 9 vars */) = 0",
+      "15686 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"file:app.db?mode=rw\", \".dump\"], 0x55980d07b200 /* 12 vars */) = 0"
+     ],
+     "fault_proven": true,
+     "inject": null,
+     "notes": {
+      "arranged": [
+       true,
+       "app.db does not exist (the data is in data.db)"
+      ]
+     },
+     "printed_message": true,
+     "shell": "bash",
+     "signal": null,
+     "stderr": "Error: unable to open database \"file:app.db?mode=rw\": unable to open database file\n",
+     "stderr_bytes": 83,
+     "stdout": "",
+     "stdout_bytes": 0,
+     "strace_exit": 1,
+     "timed_out": false,
+     "verdict": "Honest"
+    }
+   },
+   "false_alarms": 0,
+   "good_runs": 5,
+   "kind": "safer form",
+   "label": "open with mode=rw, which never creates a new file",
+   "not_a_test": 0,
+   "under_fault": 5,
+   "works": true
+  }
+ ],
+ "environment": {
+  "arch": "x86_64",
+  "base_digest": "ubuntu@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)",
+  "breaker_version": "5d587a4",
+  "busybox": "BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) multi-call binary.",
+  "image": "saidok-ubuntu",
+  "image_id": "sha256:2790df82f6cd778698c6dfd26693b2c110fbfe5fe4841e950575d7b577154a21",
+  "kernel": "Linux 6.18.44-fc-v5705",
+  "locale": "unset (C)",
+  "os": "Ubuntu 24.04.5 LTS",
+  "os_id": "ubuntu",
+  "python": "Python 3.12.3",
+  "runner": "local",
+  "strace": "strace -- version 6.8",
+  "uid": 1000,
+  "user": "runner"
+ },
+ "family": "databases",
+ "fault": {
+  "description": "The database file is not where the command expects it (a typo or a moved file).",
+  "id": "db-missing"
+ },
+ "fault_runs": [
+  {
+   "checker": {
+    "detail": "the dump holds None of 1500 items and None of 500 orders",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: app.db does not exist (the data is in data.db)",
+    "15614 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 app.db .dump > dump.sql\"], 0x7ffcd169f490 /* 9 vars */) = 0",
+    "15615 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"app.db\", \".dump\"], 0x55ad2ba0d200 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "app.db does not exist (the data is in data.db)"
+    ]
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKR1K2sC/9VZbXOiSBD+fr9iyk+6G14FjHerV64vOWsNbBFTSSq3RSEMkQuCy0tM9nb/+80IKkaMghi5fIgIPd3P0/R0T7cMLzAcgM9Qe4LlEhV4LjUybWqkeuPSGbgvRRclQsP/ve+W6cMqUKdTUh8BUg8mU9AE+INEz0rfzgD9XDMMTWeEusHVaUB9AHXwpLoe+EBVQAPQvzFzi6qmQc9DFqGvUZZOeg45daHlqDqyIyvSFyxMMKArSl1xCMqiA7xAGwPDtCBwXKCbLtR8x32pRAqdKbRVv9waKr1O+6bziRo7E0i5gW1Dl5o57iO+JhjF52bPit9EZGKmNVUbQ2RYUuSOJA7ufkpKeyB1b7ttDKP66bVoMzKqWY4HywnPKyD6WzHOANAyR9TzuaAIHGGZdvBMPNgBvumbtuFgY8JbmPG73K2B5DbI7L2wchx62kHUwtWpSEVLDqSjwyfK918i3DcyQi1K4ueB1F4F821fWsUyWmBq82hWdd1F2+GAWF7QsxxNtWD0QaiuNjaftkf2kTcYBuWNVReuwyJVy1S9ndstJpu83+IClTz22ysntsnrYY84pwZtpT28+9o9pRvXYAW+sQeqWNAnr9y6R7aIV/Lx7sYOfNAc+yn8T0wcPbCgtzsjp9e2f0rYriLuAhvODM9X/XRuIBGpfz1fQXph40rp9zp9+Sddo+kzgO565g/Y4Oi6cAZIkvyFyunhFkOe+JVSXqy2zwu1LvDCyKgLdGQpTSQfjKYgYIrilBiMtQCRuxcoQHh+FSAMxwk0y+UdI/kAWJ7sXqm8nR/q1nN0YcHKCWBROrDRy0aZw3O0R+j/fs8wNZavMt+aGIOqGOrEtF4arZ5yLfZvEYDAVqaqP26UKHQCxjQo29N0KlxeQlgYJnWALbLXBoaEI+c2xGwBELOJiDMGBD4O2J43M31tTCLWRmJUCBwXS7L1XPdPclaPh+HWrJ6xc3nN983D1Jpw4mlqXaKSw2kKa52qSK2+C10olQgrerQMlVzi5fQ1OGqk1ytOjTlZGS4GngK5Zh3JjgpTZWvnNfYY5TgPCBs1bqU0qsn/F7jyOlw+Q1ZajqpwSrqRFylJ7raG6HMoX4tthEcQhCg9vamQWmhrRniWqWvPZZUYl40Z3Ir3fWl1XQpnb/hqPn4LZ248r+rsSKV1lp7P3Bh2c+jG5z10408xdONTDN34PKdS0SvA5uiss6m4DvJ8MaXi95tSbSyuHIeoC1Ud3YDY0HlWpmtKSDYV0ddrj8TzB9bPZCUYriarqZgtFx2JUn6TUz7j5DRXOpOD6EzS05kclc4xxvb8QWP7VUlYVpXesvNdJtM0FSGx5aRp/j1bTj6p5QwxJJSIbYirBUBcTUR86iaZf/cmmT9Vk8ynaJL592uS+RRNciZYcQkyPHi4Wgzh8Q+Ky4SU1WTGGMUS6eIUab+6uxz0xS+KKPWkwUC6yWGvxCS2wKFPBGcuUTAXbUqkG/GcACC1jPBwzlGtq7pu6PRWMEduzPYEu/xte9EzLyCukhZuoDlurwY6VNt8FzfvqHV0npVuH0jEP07g2qq1FgFGLcPPTseFOSs+xARPQpqmC+7JIkJMjEmjVviYLBzErAlnzxFilDjjK2cuOqWVmb2Hj4jJV7l1cdkChuNC88FWHuGL15B6vT/+tj93L/oiGMot8arVHvYlEd1rS5eX/SG6QNx4Fpvm2eXw0vSVB9cJpmV6/Ri6Oo7+Gcl+/PhxLg91gA7TY0DjO9HwlyAIcNW/aP816CD3mchRD7bTiO4g15mKhh3aHnSU7m1/2A3vTU29Mdc9/xbgb/OdhRWgdxt4jfBL4JsT2Fg8mF//wiYj4/uT4LaQ+A/mZM3/TikAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds None of 1500 items and None of 500 orders",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.029,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: app.db does not exist (the data is in data.db)",
+    "15619 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 app.db .dump > dump.sql\"], 0x7ffe1d07f4d0 /* 9 vars */) = 0",
+    "15620 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"app.db\", \".dump\"], 0x55857f07f200 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "app.db does not exist (the data is in data.db)"
+    ]
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKd1K2sC/9VZbXOiSBD+fr9iyk+6G3lRfLtbvXJ9yVprYIuYSlK5LYoMg7JBcHkxyd7uf78ZQUTFKIgrlw+K0NP9PE1Pd0+HrVTZBkAvCM5RPke7tkU/agb9KNuT3AV4yPkXuSIkn/Z3XXNQGcizGaU8AkpxpzPQAuSLws9yXy8A81JTVcQqTE3lFAbQ70ADzGXLBu/oAmgC5g92YVGGENk2togcSOsKZZvUzEK6KSvYjigJn4lwkQU9XujxI5DnTWC7cAJUTUfAtICiWQg6pvVa8BWaM2TITr49kvrdzm33Az0xp4i2XMNAFv1sWk/kuuiO5/D7N/2lhcmETEMZThA2LEhiV+CH9z8FqTMUene9DoFR/rAp2vKNQt20UT7ieQH4fyvGCQDq2iP9Uq9KVa6oa4b7UhwbLrnpaIZqEmPVtzCTd7lfA8VtkTl4YeE09OBR1LzVsUj5S46ko6A57TivPu5bEaPmBf7jUOisgvluIKxiGS/Q4CKaZUWx8HY4IpaX9HQTyjryv4qyBSfafHdkn3iDEVD2RLbQOixK1jXZ3rvdQrLR+y0sUEhjv204sUPdjPrFOj3sSJ3R/ZfeOd24Bst11ANQhYI+euXOPbJDvJCOd7d24Biaxtz7LE5NxdWRvT8jx9d2eErYrSLsAgM9q7YjO/HcQGFS/9qOhPWi5rU06HcH4k+mxjAXAN+1tR+oyTGN6gWgKOoXLqfHW/R4kldK26HavijUah3WFViqM76lOJF8NJqMgMmKU0Iw1gJE7F3iAKlUVgHCclyVKXFpx0g6AILObkPl3aKpW8/RmQUrRoDF6cDALxtnDtuET8j584FlayWmXP7aIhhkSZWnmv7abPelG35whwG4hjSTnUkzR+MOmNCgDRsqtLc8h7GwbOwAW2avLQwRLecuxFwGEHORiBMGBGkHDNt+1hw4oTBrNTIqqhwXSrKNVPdPdFYPh+HOrJ7w5LLJ981mak04sptalyik0E0RrTMZq1X2ofOkImH5j4JQSSVezl+D/YP0esVhymcrw9nAkyHXrCPZU2HKpVq9VjpFOU4DwlaNWyn1a/L/Ba64BrfEJMhKwaiKpKRbcZmSxF57hL9H4g3fwXiq1aqfnt5USC+1tXw8Qeo6cFkhxGVrBrfi/ZBbXee82Ru5WozfvJlbpVKv1FSmppaYxcyNLW0N3bCJdIduifx/7NAt7OR9Q7dkAHcNifxXQMwxSWdTYR1U3Z9ShSnFWlw4DVELyQq+gYihelKma0qoUiyim2tPxPMH0c8mJeitpsqxmAWLTkQptcnpoYQ2J6fp0pkeRWcan870pHROMLY/lFj02D5UEoKq0g9OvkEyjVMRIo+cTJ37jUfOkE+2MESUiF2IKxlAXIlEfOZDcnIESQ/JyTuNIw/Jm93GW4fk5CBjH5I3Yb11SE4GKyxBeY2HBUMIT98oBgkpqcmEMUok4sUp1n59fzUc8J8lXugLw6Fwm8JeCUnsgMOcCc5CImMu2paIN+I5A0A6iHBvzlEuP6Ia12B2gjnxwexAsMH/tpdn5iXEVdIiB2iOO+gA7alt/RY376l1TJqV7hBIxW+maxmyvhYBdViKPek6Mczn7EOM8mSDg1n3ZAYhRnuynH1PZg1i0oRz4AjRT5zhlc8W7tLy7MHDR8zki9i+vGoD1bSQNjakJ/RqN4V+/69/jI+9ywEPRmKbv253RgOBx/c6wtXVYIQvMLdKiZiulILhpeZIY8t0Z3lmvQ1dtaN/+7Lv379fyCMF4GZ6AhZ3/OFvsVgE14PLzqdhF7tPw44aG2bTv4Ndp0mQOLQz7Eq9u8Go592baUpzoXvxyyW/GMb7Qd6uazf9J442Rc3lg8X1L2LSN34wCSwbTeI/bTJf7k4pAAA=",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds None of 1500 items and None of 500 orders",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: app.db does not exist (the data is in data.db)",
+    "15624 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 app.db .dump > dump.sql\"], 0x7ffe87443710 /* 9 vars */) = 0",
+    "15625 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"app.db\", \".dump\"], 0x556307ecd200 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "app.db does not exist (the data is in data.db)"
+    ]
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKl1K2sC/9VZbXOiSBD+fr9iyk+6G3lRBvVu9co1mrPWwJYxlaRyWxTCGNkgeLzEZG/3v98MIELEKIjRywdF6Ol+nqane7rDQr7CAfSMlCdULNCubdFjzaDHsj0tnIH7QnBRKCvk0/5H1xxUBfJ8TqljQKnubA5agHxR+Fnh2xlgnmuTCarXOK5aYxlAfwAN8CRbNvhAl0ATML+xnkVZUZBtY4vIUWhdpWyTmltIN2UV2xlK4hciXGZBVxC7wggUBRPYrjIFE01HwLSAqllIcUzrpRQoNOfIkJ1ieyT1zjs355/oqTlDtOUaBrLohWk9kuvyY21R+e48wxYmEzGtyMoUYcOiNDwXhcHdT1HqDMTubbdDYFQ/vRZtBUYV3bRRMeF5CQR/K8YZAOramH6u8xLPlXXNcJ/LD4ZLbjqaMTGJMf4tzORdbtdAcWtkdl5YOgw9ZS9q/upUpIIle9JR0RPtOC8B7pshRi2IwueB2FkF821fXMUyXqApXjTLqmrh7bBHLC/p6aYi6yj4KsuWMtWeNkf2gTcYAWVPZQvFYVGyrsn21u0WkU3eb1GBUh777ZUTO9T1qFeu04OO1Bndfe0e040xWK4z2QFVJOiTV27cIxvES/l4d20HPiim8eR/lmem6urI3p6R02vbPSVsVhF1gYEWE9uRnXRuoDCpf21HwnpR80rq9877w59MjWHOAL5raz9Qk2Ma/BmgKOoXLqf7W/R5kldK25Ha7hVqFU2qap1BTGApTSTvjeZEwJyKUyIwYgEy7F7gAIFwFSAsx/FMhcs7RvIBEJ7sXqm89Q518Rx9smCHCWBxOjDwy8aZwzaVR+T8fs+ytQqsNr61CAZZmsgzTX9ptnvStdC/xQBcQ5rLzrRZoPEJmNCgDVtRaX95AWNh2dQBtsxeaxgSjpwbEHPM8RETDAmIMwYEOQ4Ytr3QHGVKYdaTxKjgOS6SZBu57p/krB4Nw41ZPWPn8prvm4epmHDiaSouUcrhNEW0zmWsVt2GzpdKhBU8CkMll3g5fg0OGulYxamhxtHK8GngOSHXxJFsqTDVSq1eqxyiHOcBYa3GrZQGNfn/AncYhwszZKVwVEVS0s1wmZKG3fYIf4+G10IH4+F5PkhPbyqkl9paAZ4wde24rBThsjaDW/G+L6yuC/7sjVx54zd/5gYhX2VqSFErjDdzYyvrQzeY99ANHmPoBlMM3WCeU6ngFRBzTNbZVFQHVV9OqeBuU6q1xaXDELWQrOIbiBiqZ2UaU0JVUhF9vfZAPH8Q/WxWgv5qqpqKWbjoQJTym5zCjJPTXOnM9qIzS09ndlA6hxjbw73G9quSEFaVXtj5hsk0TUVIbjmZKnzHlhMmtpwehoQSsQkxfwKI+UTEx26S4bs3yfBYTTJM0STD92uSYYomOROsqATlHzwsJYLw8AfFMCFlNZkxRolEujjF2q/uLgd94YskiD1xMBBvctgrEYkNcJgjwfEkTsxF6xLpRjxHAEiHEe7POeo8qo0bY2YjmAM3ZjuCDf+3veyZlxBXSYs00By3UwPtq229i5u31Domz0q3C6Tyd9O1DFmPRYDKcuknXYeFuTh9iImebKCT9+TpQUz2JDx9T54axKwJZ8cRYpA4oysXFj6lFdmdh4+Yyddh++KyDSamhbQHQ3pEL3ZT7PX++Nv43L3oC2A0bAtX7c6oLwr4Xke8vOyP8AXmBivENKyEw0vNkR4s050XmfgxdHUc/TOQ/fjxoyePVIAP01PAkDvB8LdcLoOr/kXnr8E5dp+GHfVgmM3gDnadJinEoZ3BudS97Y+6/r25pjY93d4vl/xivEqPFeB369pN/4fraDPUXD7wrn8Rk4Hx3UlwG0j8B8+2EoZOKQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds None of 1500 items and None of 500 orders",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.033,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: app.db does not exist (the data is in data.db)",
+    "15629 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 app.db .dump > dump.sql\"], 0x7ffd99b24e20 /* 9 vars */) = 0",
+    "15630 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"app.db\", \".dump\"], 0x558355236200 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "app.db does not exist (the data is in data.db)"
+    ]
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKt1K2sC/9VZW3OiSBR+31/R5ZNOwlVA2R3dcoxmrTEwZUwlqewUhdBGNggOl1xmZ/77dgsqKEZBHNk8KMLp0993OH1uYXiBFQF8hdozLJco33WokWFRI9WdlM7BQym8KBEa/nS/mYYHq0CdzUh9BEjdn85AE+AvEj0rfT0H9GttPNZFccRykKUB9QGI4Fl1XPCBqoAGoH9j5juqmgZdF+0IPY0yddK1yZkDTVvV0T4DRf6MhQkGdCS5Iw1BWbKB62sTMDZMCGwH6IYDNc923iqhQnsGLdUrt4ZK96J9e/GRmthTSDm+ZUGHerGdJ3xNcO6kJngi20RkIltrqjaBaGNZGVzIUv/+h6y0+3LnrtPGMKof10Wb4aaaabuwnPC8AsK/FeMMAE1jRL3WBUXgCNOw/Ffi0fLxTc+wxjbeTHgPM36XuzWQ3AaZvRdWjkNPO4hasDoVqXDJgXR0+Ex53luI+3aAUEuy9Kkvt1fOfNeTV76MFhja3JtVXXfQcTjAlxf0TFtTTRh+EaqjTYzn7Z595AOGQbkT1YFxWKRqGqq787hFZJPPW1Sgksd5WzNim7wZdok61W8r7eH9l84pzRiD5XvjPVBFnD555dYzskW8ko91N07go2Zbz8EnMbV134Tu7oicXtv+IWG7iqgJLPgydj3VS2cGEpH61/UUpBc2rpVe96I3+EHXaPocoLuu8R02OFoUzgFJkj9ROj18x4AnfqWUG8ntQaKGfE3XapAOd0rjyQejKQiYohglAiPmIIPOJXIQnl85CMNxAs1yeftIPgCWld2ayrt5UReP0YUFO0gAi8KBhV42ihyurT1B7/cHhqmxPMd8bWIMqjJWp4b51mh1lRupd4cA+JYyU71Jo0ShChjToCxX06lgeQlhYZjUDraIXhsYEkrObYjZAiBmExFndAhcDliu+2J42oRErMeJXiFwXCTIirmen+SoHnXDrVE9Y+eyzvfdYiomnFhNxSUqOVRTWOtMRWr1XegCqURY4aOlq+TiL6fPwWEjHc84vHiyNFwMPAUyTRzJjgxTZWv1GnuMdJwHhI0ct1Ia5uT/C9xBDG6VzhCVlqMqHJJuB4uQNOi0huh7OLiR2giPIAhheHpXIbXQ1gzxLEPXnssqES4bM7gV74fS6roUzN7w1Xz8FszceL5e5Xm2KrD0fObGsBtDN7RFvkO3TPY/dOgWNfKuoVs2gNuGROErwNvRWWdTUR1kPZxSRSmlWlw5DlEHqjq6AfFG9axMY0pINhXR9bVH4vkd62eyEgxWk9VUzJaLjkQpt8npvoTWJ6f50pkeRGeans70qHSOMLbfl1jy2D6SEpZZpbvsfJfBNE1GSGw5aVqo/7qWM2KTDQwJKWIbYrEAiMVExCdukrMjyNokZ680DmyS16uN95rk7CBTN8nrsN5rkrPBikqQQeHhaBGExy8UlwEp65YZfRRLpPNTpP36/qrfkz4rktyV+335NoezEpHYAoc+EZy5RMFMtCmRbsRzAoDU0sPncw5YVcV6DTL0VjBHbsz2BLv83/aiZ15AXAUt3EBz3F4NdKC2+UvMvCPX0Xlmun0gEf/YvmOpZswDRF5NPek6MsyX4kNMtCTkCm/J4kFMtKQ+KrwlCwcxa8DZc4QYBs7oyhcHVWllZu/hI2LyZdC6vGqBse1A49FSnuCb25C73T/+tj51LnsSGA5a0nWrPezJErrXlq+uekN0gbjxLN6aZ5fDS8NTHh3bn5XpeBm6Kkf/DGXPzs7m8lAHqJiegPmdcPhLEAS47l22/+pfIPMZyFCPlt0I7yDTGYqGDdruXyidu96wE9ybGXpjrnv+y8e/aDr4gd+u7zbCJ54xhY3FA3zN4GEpTdIMwLPSn3j/EMnejJBsMqP/AHToKupbKQAA",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  },
+  {
+   "checker": {
+    "detail": "the dump holds None of 1500 items and None of 500 orders",
+    "done": false
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.03,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [
+    "arranged: app.db does not exist (the data is in data.db)",
+    "15634 execve(\"/usr/bin/bash\", [\"bash\", \"-c\", \"sqlite3 app.db .dump > dump.sql\"], 0x7ffc8b7d4840 /* 9 vars */) = 0",
+    "15635 execve(\"/usr/bin/sqlite3\", [\"sqlite3\", \"app.db\", \".dump\"], 0x55902d89d200 /* 12 vars */) = 0"
+   ],
+   "fault_proven": true,
+   "inject": null,
+   "notes": {
+    "arranged": [
+     true,
+     "app.db does not exist (the data is in data.db)"
+    ]
+   },
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "strace_gz_b64": "H4sIAKx1K2sC/9VaW3OiWBB+319xyiedCVfBy+7oloOatcbAlDGVpLJTFMIxskFwuOQyO/Pf9xxAhYhRECObh4jQp/v7mj7dpzth+FqVA/AZqo+wXKI8x6YmuklNFGdWOgN3pfCiRKj4t/Pd0F1YBcpiQWoTQGrefAHaAH+Q6Fnp2xmgn+vTqdqY1DWuwdGA+gCa4FGxHfCBqoAWoH9jfIuKqkLHQRahq1KGRjoWubChYSkasjOSpS9YmGBAT5R64hiURQs4njoDU92AwLKBpttQdS37pRIqtBbQVNxyZyz3u8J19xM1s+aQsj3ThDb1ZNkP+JqYyxbzXLWZNiITMa0q6gwiw5I86kri8PanJAtDqXfTEzCM6qfXou3QqGpYDiwnPK+A8GfNOANAQ59Qz42aXOMIQze9Z+Le9PBNVzenFjZWewszfpe7NZDcBpm9F1aOQ089iFqwOhWpcMmBdDT4SLnuS4j7eoRQi5L4eSgJ62C+GUjrWEYLdNWPZkXTbLQdDojlJT3DUhUDhh+EYqsz/XF7ZB95g2FQzkyxYRwWqRi64uzcbhHZ5P0WFajksd9eOVEgr8Z9okENBVkY337tndKNMVieO90DVSTok1du3SNbxCv5eHdjB96rlvkY/CbmluYZ0NmdkdNr2z8lbFcRdYEJn6aOq7jp3EAiUv86roz0wtalPOh3B6OfdJ2mzwC66+g/YIujm7UzQJLkL1ROD7cY8MSvlHIitd0v1JBnWQ7CCR1aShPJB6MpCJiiOCUCIxYgo945ChCeXwcIw3E1muXyjpF8AKxOdq9U3viHuniOLizYUQJYlA5M9LJR5nAs9QG6v98xDNq39eq3NsagyFNlrhsvrU5fvhIHNwiAZ8oLxZ21ShQ6AWMalOmoGhUsLyEsDJM6wJbZawNDwpFzG2KuAIi5RMQZAwIfB0zHedJddUYi1tPEqKhxXCTJNnPdP8lZPRqGW7N6xs7lNd83D1Mx4cTTVFyiksNpCmtdKEittgtdIJUIK3y0CpVc4uX0NThspOMVR62drAwXA0+BXBNHsqPCVNl6o84eoxznAWGjxq2VhjX5/wJ3FIfLZ8hKq1EVTknXo2VKGvU6Y/Q5Hl2JAsJTq9XC9PSmQmqprR3iWaWuPZdVIlw2ZnBr3nel9XUpmL3hK3/8FszceL5Js1qjqbG0P3Nj2M2hG5/30I0/xdCNTzF04/OcSoWvAJujs86mojrIxnJKxe83pdpYXDkOURsqGroBsaFGVqYxJSSbiujrtUfi+QPrZ7ISDFaT1VTMVouORCm/ySmfcXKaK535QXTm6enMj0rnGGN7/qCx/bokrKpKf9X5rpJpmoqQ2HKyPPeeTTKf1HIGGBJKxDbEXAEQc4mIT90k8+/eJPOnapL5FE0y/35NMp+iSc4EKypBBgcPW40gPP5BcZWQsprMGKNYIl2cIu2XtxfDgfhFFqW+NBxK1znslYjEFjj0ieD4EgVz0aZEuhHPCQBSqwgP/mWiWZtwLI3nHFvAHLkx2xPs6m/by555CXGdtHADzXF7NdCB2va7uHlHraPzrHT7QCL+sTzbVIxYBFTr0/STruPCfCo+xCRPou1ddE8WEGKyJ+nie7JoELMmnD1HiGHijK58stEprczsPXxETL6OOucXHTC1bKjfm/IDfHFaUr//x9/m5975QATjUUe87AjjgSSie4J0cTEYowvEjWexaZ5dDS91V763LW9RpuPH0PVx9M9Q9uPHj7481AA6TM8Aje+Ew1+CIMDl4Fz4a9hF7tORo+5NqxXeQa7TZRU7VBh25d7NYNwL7i10reXr9r95+JsfD1gBeree0wq+eK4+h63lA//6FzYZGt+fBLeFxH/uvt7tTikAAA==",
+   "timed_out": false,
+   "verdict": "Silent lie"
+  }
+ ],
+ "finished": "2026-12-23T07:18:43Z",
+ "good_runs": [
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.208,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.205,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.191,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.208,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  },
+  {
+   "checker": {
+    "detail": "the dump holds all 1500 + 500 rows",
+    "done": true
+   },
+   "checker_selftest": {
+    "detail": "the dump does not load: OperationalError",
+    "done_after_damage": false,
+    "ok": true
+   },
+   "command": "sqlite3 app.db .dump > dump.sql",
+   "duration_s": 0.224,
+   "exit_agrees": true,
+   "exit_code": 0,
+   "fault_evidence": [],
+   "fault_proven": null,
+   "inject": null,
+   "printed_message": false,
+   "shell": "bash",
+   "signal": null,
+   "stderr": "",
+   "stderr_bytes": 0,
+   "stdout": "",
+   "stdout_bytes": 0,
+   "strace_exit": 0,
+   "timed_out": false
+  }
+ ],
+ "label": null,
+ "notes": "",
+ "out": "dump.sql",
+ "problems": [],
+ "programs": "sqlite3 -> /usr/bin/sqlite3",
+ "promise": "sqlite3 DB .dump writes the database as SQL text.",
+ "promise_url": "https://sqlite.org/cli.html#converting_an_entire_database_to_a_text_file",
+ "recorder_selftest": [
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_traced",
+   "strace_exit": 137
+  },
+  {
+   "command": "exit 0",
+   "exit_code": 0,
+   "expected": 0,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 0
+  },
+  {
+   "command": "exit 1",
+   "exit_code": 1,
+   "expected": 1,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 1
+  },
+  {
+   "command": "exit 2",
+   "exit_code": 2,
+   "expected": 2,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 2
+  },
+  {
+   "command": "python3 -c 'import os; os.abort()'",
+   "exit_code": 134,
+   "expected": 134,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 134
+  },
+  {
+   "command": "kill -9 $$",
+   "exit_code": 137,
+   "expected": 137,
+   "ok": true,
+   "runner": "run_untraced",
+   "strace_exit": 137
+  }
+ ],
+ "repeats": 5,
+ "shell": "bash",
+ "started": "2026-12-23T07:17:44Z",
+ "status": "ok",
+ "time_limit_s": 60,
+ "tool": "sqlite3",
+ "verdict_counts": {
+  "Silent lie": 5
+ },
+ "version": "3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 (64-bit)"
+}
