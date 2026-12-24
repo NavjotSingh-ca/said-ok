@@ -71,7 +71,7 @@ test("honest programs say so", () => {
 
 test("every case id named by the rules exists in the data", () => {
   const { byId } = data();
-  const missing = ALL_CASE_IDS().filter((id) => !byId.has(id));
+  const missing = ALL_CASE_IDS(readFileSync(join(ROOT, "bin", "rules.mjs"), "utf8")).filter((id) => !byId.has(id));
   assert.deepEqual(missing, []);
 });
 
@@ -199,7 +199,8 @@ test("a result counts only for the same form of a command", () => {
   assert.deepEqual(lies("openssl version"), []);
   assert.deepEqual(lies("openssl dgst -sha256 f > s"), ["tested"]);
   assert.deepEqual(lies("sqlite3 a.db 'select 1'"), []);
-  assert.match(render(lookup("openssl version")), /not tested in this form/);
+  assert.match(render(lookup("openssl version")), /openssl version: not tested/);
+  assert.match(render(lookup("gzip data.txt")), /gzip: not tested in this form/);
   assert.ok(!/tar/.test(render(lookup("wget -q https://example.com/a"))));
   assert.ok(!lies("strings a | grep x").includes("tested"));
 });

@@ -9,11 +9,6 @@ export const PROGRAMS = {
   "rscript-cat--dev-full",
   "rscript-cat--disk-full-middle"
  ],
- "apk": [
-  "apk-update--http-500",
-  "apk-update--http-cut",
-  "apk-update--mirror-down"
- ],
  "apt-get": [
   "apt-get-update--http-404",
   "apt-get-update--http-500",
@@ -79,6 +74,14 @@ export const PROGRAMS = {
  ],
  "cargo": [
   "cargo-test-filter--test-renamed"
+ ],
+ "cat": [
+  "cat--dev-full",
+  "cat--disk-full-middle",
+  "cat--file-size-limit",
+  "cat-n--dev-full",
+  "cat-n--disk-full-middle",
+  "cat-two--disk-full-middle"
  ],
  "cksum": [
   "cksum--dev-full",
@@ -159,9 +162,6 @@ export const PROGRAMS = {
   "elixir-io-puts--dev-full",
   "elixir-io-puts--disk-full-middle"
  ],
- "esbuild": [
-  "esbuild--disk-full-middle"
- ],
  "escript": [
   "escript-io-format--dev-full",
   "escript-io-format--disk-full-middle"
@@ -176,6 +176,10 @@ export const PROGRAMS = {
  "file": [
   "file-b--dev-full",
   "file-b--disk-full"
+ ],
+ "find": [
+  "find-print--dev-full",
+  "find-print--disk-full-middle"
  ],
  "fmt": [
   "fmt--dev-full",

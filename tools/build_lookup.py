@@ -8,7 +8,7 @@ import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = {"./app", "f()", "set", "trap", "ANIMAL=fox", "v/bin/python", "for", "while", "find", "cat", "seq", "yes"}
+SKIP = {"./app", "f()", "set", "trap", "ANIMAL=fox", "v/bin/python", "for", "while", "seq", "yes"}
 ALIAS = {"lua5.4": ["lua"], "batcat": ["bat"], "fdfind": ["fd"], "convert": ["magick"], "python3": ["python"]}
 
 
@@ -16,6 +16,8 @@ def main():
     doc = json.load(open(os.path.join(ROOT, "data", "commands.json")))
     m = {}
     for e in doc["entries"]:
+        if e["status"] != "ok":
+            continue
         cmd = e["command"] or ""
         words = cmd.split()
         if words and words[0] == "sudo":
